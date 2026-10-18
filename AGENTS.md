@@ -111,3 +111,17 @@ submodule-init step fails (`upload-pack: not our ref …`) and the whole pipelin
 whenever the main repo is pushed, ensure the pinned `sage` commit is already pushed to
 `git@github.com:sigmabeta/sage.git` first — `cd sage && git push origin beta`, then verify with
 `git branch -r --contains <pinned-hash>`.
+
+## Agent skills
+
+### Issue tracker
+
+Issues and specs live as local markdown under `.scratch/<feature-slug>/`. See `docs/agents/issue-tracker.md`.
+
+### Triage labels
+
+Five canonical roles, label strings equal to role names, recorded as `Status:` lines. See `docs/agents/triage-labels.md`.
+
+### Domain docs
+
+Single-context: root `GLOSSARY.md` + `docs/adr/`. See `docs/agents/domain.md`.
