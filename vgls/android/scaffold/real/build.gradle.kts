@@ -18,6 +18,7 @@ kotlin {
                 implementation(libs.metrox.viewmodel)
                 implementation(libs.metrox.viewmodel.compose)
                 implementation(libs.sage.common.di)
+                implementation(libs.sage.common.ui.listScreens)
                 implementation(libs.voyager.navigator)
                 implementation(libs.voyager.transitions)
 

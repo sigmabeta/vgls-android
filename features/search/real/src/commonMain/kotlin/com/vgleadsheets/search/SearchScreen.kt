@@ -8,13 +8,17 @@ import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.WindowInsets
+import androidx.compose.foundation.layout.WindowInsetsSides
 import androidx.compose.foundation.layout.add
 import androidx.compose.foundation.layout.asPaddingValues
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.navigationBars
+import androidx.compose.foundation.layout.only
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.statusBars
+import androidx.compose.foundation.layout.windowInsetsPadding
 import androidx.compose.foundation.lazy.grid.GridCells
 import androidx.compose.foundation.lazy.grid.GridItemSpan
 import androidx.compose.foundation.lazy.grid.LazyVerticalGrid
@@ -33,6 +37,7 @@ import androidx.compose.ui.unit.dp
 import net.sigmabeta.sage.appcomm.ActionSink
 import net.sigmabeta.sage.components.ListModel
 import net.sigmabeta.sage.ui.composables.Content
+import net.sigmabeta.sage.ui.list.LocalListSideInsets
 import kotlinx.collections.immutable.ImmutableList
 
 @Composable
@@ -51,14 +56,18 @@ fun SearchScreen(
     ) {
         val enoughToGetBelowSearchBar: Dp = 96.dp
         val topInsets = WindowInsets.statusBars
+        // This grid isn't one of SAGE's list screens, so it adds the scaffold's side insets (cutouts,
+        // landscape nav bar) and the nav bar clearance itself, like they do.
+        val sideInsets = LocalListSideInsets.current
         val sidePadding = WindowInsets(
             left = Dimensions.marginSide,
             right = Dimensions.marginSide,
-        )
+        ).add(sideInsets)
 
         val contentPadding: PaddingValues = WindowInsets(top = enoughToGetBelowSearchBar)
             .add(topInsets)
             .add(sidePadding)
+            .add(WindowInsets.navigationBars.only(WindowInsetsSides.Bottom))
             .asPaddingValues()
 
         val listState = rememberLazyGridState()
@@ -100,7 +109,9 @@ fun SearchScreen(
             text = query,
             textFieldUpdater = textFieldUpdater,
             actionSink = actionSink,
-            modifier = Modifier.padding(top = topPaddingForSearchBar + 16.dp),
+            modifier = Modifier
+                .windowInsetsPadding(sideInsets)
+                .padding(top = topPaddingForSearchBar + 16.dp),
         )
 
         // Scrim for android status bar

@@ -22,6 +22,7 @@ import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.windowInsetsPadding
 import androidx.compose.foundation.pager.PagerState
 import androidx.compose.foundation.pager.rememberPagerState
 import androidx.compose.foundation.shape.RoundedCornerShape
@@ -53,6 +54,7 @@ import androidx.compose.ui.platform.LocalWindowInfo
 import androidx.compose.ui.unit.IntSize
 import androidx.compose.ui.unit.dp
 import net.sigmabeta.sage.ui.composables.EmptyListIndicator
+import net.sigmabeta.sage.ui.list.LocalListSideInsets
 import com.vgleadsheets.composables.ZoomableFullDocItem
 import com.vgleadsheets.composables.ZoomableSheetPageItem
 import com.vgleadsheets.model.Song
@@ -340,6 +342,8 @@ private fun BoxScope.LyricsWarning() {
             .fillMaxWidth()
             .align(Alignment.BottomCenter)
             .background(Color(0, 0, 0, 160))
+            // The banner is full-bleed; its content isn't.
+            .windowInsetsPadding(LocalListSideInsets.current)
             .padding(horizontal = 8.dp)
     ) {
         Icon(
@@ -403,6 +407,8 @@ private fun BoxScope.DirectionButton(
     Box(
         modifier = Modifier
             .alpha(alphaState)
+            // The page stays full-bleed, but the buttons must clear cutouts and the landscape nav bar.
+            .windowInsetsPadding(LocalListSideInsets.current)
             .padding(8.dp)
             .fillMaxWidth(WIDTH_PERCENT_BUTTON)
             .fillMaxHeight(HEIGHT_PERCENT_BUTTON)

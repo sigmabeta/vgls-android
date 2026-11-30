@@ -3,6 +3,7 @@ package com.vgleadsheets.ui.licenses
 import android.os.Build
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.windowInsetsPadding
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -12,6 +13,7 @@ import net.sigmabeta.sage.ui.composables.EmptyListIndicator
 import com.vgleadsheets.strings.VglsStringId
 import net.sigmabeta.sage.ui.composables.text
 import net.sigmabeta.sage.components.ErrorStateListModel
+import net.sigmabeta.sage.ui.list.LocalListSideInsets
 
 @Composable
 actual fun LicenseScreen(
@@ -19,7 +21,8 @@ actual fun LicenseScreen(
     modifier: Modifier,
 ) {
     Box(
-        modifier = modifier
+        // Not a SAGE list screen: keep the page clear of side cutouts and the landscape nav bar.
+        modifier = modifier.windowInsetsPadding(LocalListSideInsets.current)
     ) {
         val url = state.licensePageUrl ?: return
         val webState = rememberWebViewState(url)
