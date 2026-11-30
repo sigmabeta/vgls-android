@@ -5,13 +5,13 @@ import android.net.Uri
 import android.os.Bundle
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
-import androidx.activity.enableEdgeToEdge
 import androidx.activity.viewModels
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.ui.Modifier
 import androidx.core.splashscreen.SplashScreen.Companion.installSplashScreen
 import androidx.core.view.WindowInsetsCompat
 import androidx.core.view.WindowInsetsControllerCompat
+import androidx.lifecycle.lifecycleScope
 import androidx.lifecycle.viewModelScope
 import dev.zacsweers.metrox.viewmodel.LocalMetroViewModelFactory
 import net.sigmabeta.sage.logging.Hatchet
@@ -21,6 +21,8 @@ import com.vgleadsheets.nav.SystemUiVisibility
 import com.vgleadsheets.pdf.subsample.LocalPdfSubsampler
 import com.vgleadsheets.pdf.subsample.PdfSubsampleSource
 import net.sigmabeta.sage.ui.perf.LocalLogger
+import net.sigmabeta.sage.ui.themes.ThemedSystemBars
+import com.vgleadsheets.scaffold.AppUiViewModel
 import com.vgleadsheets.scaffold.RemasterAppUi
 import com.vgleadsheets.scaffold.systemui.SystemUiState
 import com.vgleadsheets.scaffold.systemui.SystemUiViewModel
@@ -42,6 +44,11 @@ class RemasteredActivity : ComponentActivity() {
     private val navViewModel: NavViewModel by viewModels { activityGraph.metroViewModelFactory }
 
     private val systemUiViewModel: SystemUiViewModel by viewModels { activityGraph.metroViewModelFactory }
+
+    private val appUiViewModel: AppUiViewModel by viewModels { activityGraph.metroViewModelFactory }
+
+    // Edge-to-edge with bar icons that follow the app's own theme setting, not just the system's.
+    private val systemBars = ThemedSystemBars(this)
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
@@ -126,7 +133,12 @@ class RemasteredActivity : ComponentActivity() {
     }
 
     private fun setupEdgeToEdge() {
-        enableEdgeToEdge()
+        systemBars.enable()
+
+        // lifecycleScope, not the ViewModel's scope: this touches the Activity's window.
+        appUiViewModel.themeMode
+            .onEach { systemBars.setDarkTheme(it.darkThemeOverride()) }
+            .launchIn(lifecycleScope)
     }
 
     private fun printDisplayDetails() {

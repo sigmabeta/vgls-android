@@ -33,7 +33,6 @@ import net.sigmabeta.sage.appcomm.EventSink
 import net.sigmabeta.sage.appcomm.SageAction
 import net.sigmabeta.sage.list.WidthClass
 import com.vgleadsheets.nav.Destination
-import com.vgleadsheets.model.ThemeMode
 import com.vgleadsheets.ui.theme.AppTheme
 import com.vgleadsheets.ui.theme.LocalSheetColorMode
 
@@ -93,11 +92,7 @@ fun RemasterAppUi(
     }
 
     AppTheme(
-        darkTheme = when (themeMode) {
-            ThemeMode.LIGHT -> false
-            ThemeMode.DARK -> true
-            ThemeMode.SYSTEM -> null
-        },
+        darkTheme = themeMode.darkThemeOverride(),
     ) {
         CompositionLocalProvider(LocalSheetColorMode provides sheetColorMode) {
             AppContent(
