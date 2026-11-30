@@ -15,6 +15,7 @@ kotlin {
                 api(libs.androidx.lifecycle.runtimeCompose)
                 implementation(projects.vgls.common.strings.api)
                 implementation(projects.vgls.android.ui.components.api)
+                implementation(libs.sage.common.ui.composables)
                 implementation(projects.vgls.android.ui.list.api)
                 implementation(projects.vgls.common.nav.api)
                 implementation(projects.vgls.android.viewmodel.real)

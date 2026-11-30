@@ -32,8 +32,8 @@ fun rememberVglsStringProvider(): StringProvider {
     if (!resourcesReachable) {
         return remember {
             val placeholders = mutableMapOf<SageStringId, String>()
-            for (id in VglsStringId.entries) {
-                placeholders[id] = id.name
+            for ((id, name) in allStringIds) {
+                placeholders[id] = name
             }
             VglsStringProvider(placeholders)
         }
@@ -42,8 +42,8 @@ fun rememberVglsStringProvider(): StringProvider {
     lateinit var provider: StringProvider
     CompositionLocalProvider(LocalResourceReader provides ClasspathResourceReader) {
         val strings = mutableMapOf<SageStringId, String>()
-        for (id in VglsStringId.entries) {
-            strings[id] = stringResource(Res.allStringResources.getValue(id.name.lowercase()))
+        for ((id, name) in allStringIds) {
+            strings[id] = stringResource(Res.allStringResources.getValue(name.lowercase()))
         }
         provider = VglsStringProvider(strings)
     }

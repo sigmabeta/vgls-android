@@ -9,7 +9,7 @@ import androidx.compose.ui.platform.LocalDensity
 import net.sigmabeta.sage.appcomm.ActionSink
 import com.vgleadsheets.bitmaps.SheetConstants
 import net.sigmabeta.sage.components.ZoomableSheetPageListModel
-import com.vgleadsheets.composables.utils.ImageSize
+import net.sigmabeta.sage.ui.composables.utils.ImageSize
 import com.vgleadsheets.images.LoadingIndicatorConfig
 import me.saket.telephoto.zoomable.ZoomSpec
 

@@ -16,7 +16,7 @@ import com.vgleadsheets.jvm.di.JvmVglsGraph
 import com.vgleadsheets.nav.ActivityEvent
 import com.vgleadsheets.nav.NavViewModel
 import com.vgleadsheets.scaffold.RemasterAppUi
-import com.vgleadsheets.strings.LocalVglsStringProvider
+import com.vgleadsheets.composables.ProvideVglsRenderers
 import com.vgleadsheets.strings.VglsStringId
 import dev.zacsweers.metrox.viewmodel.LocalMetroViewModelFactory
 import dev.zacsweers.metrox.viewmodel.metroViewModel
@@ -58,9 +58,9 @@ fun runDesktop(graph: JvmVglsGraph) = application {
         }
         CompositionLocalProvider(
             LocalMetroViewModelFactory provides graph.metroViewModelFactory,
-            LocalVglsStringProvider provides graph.stringProvider,
             LocalViewModelStoreOwner provides rootStoreOwner,
         ) {
+            ProvideVglsRenderers(graph.stringProvider) {
             CompositionLocalProvider(LocalLogger provides graph.hatchet) {
                 val navViewModel = metroViewModel<NavViewModel>()
                 LaunchedEffect(navViewModel) {
@@ -73,6 +73,7 @@ fun runDesktop(graph: JvmVglsGraph) = application {
                     }
                 }
                 RemasterAppUi(modifier = Modifier.fillMaxSize())
+            }
             }
         }
     }

@@ -4,9 +4,9 @@ import androidx.compose.foundation.layout.Box
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import com.vgleadsheets.composables.EmptyListIndicator
+import net.sigmabeta.sage.ui.composables.EmptyListIndicator
 import com.vgleadsheets.strings.VglsStringId
-import com.vgleadsheets.strings.text
+import net.sigmabeta.sage.ui.composables.text
 import net.sigmabeta.sage.components.ErrorStateListModel
 
 // Desktop has no WebView yet; show a placeholder (a native/JCEF licenses view is a follow-up).

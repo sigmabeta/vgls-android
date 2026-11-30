@@ -17,7 +17,7 @@ import androidx.compose.ui.platform.LocalInspectionMode
 import androidx.compose.ui.platform.LocalWindowInfo
 import com.vgleadsheets.appcomm.VglsAction
 import com.vgleadsheets.composables.previews.PreviewSheet
-import com.vgleadsheets.composables.utils.ImageSize
+import net.sigmabeta.sage.ui.composables.utils.ImageSize
 import com.vgleadsheets.images.LoadingIndicatorConfig
 import com.vgleadsheets.pdf.subsample.LocalPdfSubsampler
 import com.vgleadsheets.ui.theme.LocalSheetColorMode

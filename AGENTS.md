@@ -52,6 +52,9 @@ Android (minSdk 26 / compileSdk 37) and desktop JVM (`:apps:jvm`).
   - Paparazzi screenshot tests live in `:vgls:android:ui:previews:real`, not per
     feature.
 
+- **List rows render through SAGE's `:common:ui:composables`**; VGLS's own rows/images are
+  registered in `VglsRenderers` (`vgls/android/ui/components/api`, installed with `ProvideVglsRenderers`).
+
 - **The `sage/` submodule** provides the base infrastructure every module builds on:
   `AppScope`/DI, coroutines (`SageDispatchers`), logging (`Hatchet`), base UI
   components/strings/icons, the analytics/connectivity/storage/perf/appinfo/time

@@ -36,7 +36,7 @@ import androidx.compose.ui.input.key.type
 import androidx.compose.ui.platform.LocalWindowInfo
 import androidx.compose.ui.unit.dp
 import com.vgleadsheets.bitmaps.SheetConstants
-import com.vgleadsheets.composables.EmptyListIndicator
+import net.sigmabeta.sage.ui.composables.EmptyListIndicator
 import com.vgleadsheets.composables.subs.CrossfadeSheet
 import com.vgleadsheets.images.LoadingIndicatorConfig
 import kotlinx.collections.immutable.ImmutableList

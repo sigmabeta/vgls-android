@@ -34,13 +34,13 @@ import coil3.request.ImageRequest
 import kotlinx.coroutines.delay
 import com.vgleadsheets.bitmaps.SheetConstants
 import net.sigmabeta.sage.components.ErrorStateListModel
-import com.vgleadsheets.composables.EmptyListIndicator
+import net.sigmabeta.sage.ui.composables.EmptyListIndicator
 import com.vgleadsheets.composables.previews.PreviewSheet
-import com.vgleadsheets.composables.utils.ImageSize
+import net.sigmabeta.sage.ui.composables.utils.ImageSize
 import com.vgleadsheets.images.LoadingIndicatorConfig
 import net.sigmabeta.sage.images.PdfSize
 import net.sigmabeta.sage.pdf.PdfConfigById
-import com.vgleadsheets.strings.text
+import net.sigmabeta.sage.ui.composables.text
 import com.vgleadsheets.strings.imageLoadErrorStringId
 import com.vgleadsheets.ui.theme.AppTheme
 import com.vgleadsheets.ui.theme.LocalSheetColorMode

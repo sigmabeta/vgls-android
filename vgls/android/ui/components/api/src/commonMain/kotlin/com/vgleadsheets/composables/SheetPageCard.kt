@@ -17,7 +17,7 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.unit.dp
 import com.vgleadsheets.composables.previews.PreviewActionSink
 import com.vgleadsheets.strings.VglsStringId
-import com.vgleadsheets.strings.text
+import net.sigmabeta.sage.ui.composables.text
 import com.vgleadsheets.ui.theme.AppTheme
 import kotlinx.collections.immutable.toImmutableList
 import net.sigmabeta.sage.appcomm.ActionSink
@@ -27,6 +27,7 @@ import net.sigmabeta.sage.components.SheetPageListModel
 import net.sigmabeta.sage.images.PdfSize
 import net.sigmabeta.sage.pdf.PdfConfigById
 import net.sigmabeta.sage.ui.Icon
+import net.sigmabeta.sage.ui.composables.EmptyListIndicator
 
 @Composable
 @Suppress("MagicNumber")

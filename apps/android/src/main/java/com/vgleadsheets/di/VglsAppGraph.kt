@@ -31,7 +31,7 @@ interface VglsAppGraph : ViewModelGraph {
     val activityDependencyInitializer: ActivityDependencyInitializer
     val pdfSubsampleSourceFactory: PdfSubsampleSource.Factory
 
-    // Provided as LocalVglsStringProvider at the Compose root (Android + Desktop mirror).
+    // Handed to ProvideVglsRenderers at the Compose root (Android + Desktop mirror).
     val stringProvider: StringProvider
 
     // Concrete impl so VglsApplication can bind/unbind the current Activity for window flags.

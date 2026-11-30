@@ -24,7 +24,7 @@ import net.sigmabeta.sage.ui.perf.LocalLogger
 import com.vgleadsheets.scaffold.RemasterAppUi
 import com.vgleadsheets.scaffold.systemui.SystemUiState
 import com.vgleadsheets.scaffold.systemui.SystemUiViewModel
-import com.vgleadsheets.strings.LocalVglsStringProvider
+import com.vgleadsheets.composables.ProvideVglsRenderers
 import kotlin.math.roundToInt
 import kotlinx.coroutines.flow.launchIn
 import kotlinx.coroutines.flow.onEach
@@ -66,13 +66,14 @@ class RemasteredActivity : ComponentActivity() {
             CompositionLocalProvider(
                 LocalPdfSubsampler provides pdfSubsampleSourceFactory,
                 LocalMetroViewModelFactory provides activityGraph.metroViewModelFactory,
-                LocalVglsStringProvider provides stringProvider,
             ) {
+                ProvideVglsRenderers(stringProvider) {
                 CompositionLocalProvider(LocalLogger provides hatchet) {
                     RemasterAppUi(
                         modifier = Modifier
                     )
                     // PdfTestScreen(modifier = Modifier)
+                }
                 }
             }
         }
