@@ -81,5 +81,14 @@ data class AppUpdate(
                 "List screens now load a small chunk of content immediately, and load the rest as you scroll."
             )
         )
+
+        val VERSION_2_2_1 = AppUpdate(
+            versionCode = 22001,
+            versionName = "2.2.1",
+            releaseDate = "November 30, 2026",
+            changes = listOf(
+                "Fixed sheets still showing an old PDF after they were updated.",
+            )
+        )
     }
 }
