@@ -9,6 +9,7 @@ import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.unit.dp
 import com.vgleadsheets.composables.subs.PdfThumbnail
 import com.vgleadsheets.images.BitmapGenerator
+import net.sigmabeta.sage.components.SectionHeaderListModel
 import net.sigmabeta.sage.components.SheetPageCardListModel
 import net.sigmabeta.sage.components.SheetPageListModel
 import net.sigmabeta.sage.components.SinglePageListModel
@@ -20,6 +21,14 @@ import net.sigmabeta.sage.ui.composables.ProvideSageRenderers
 import net.sigmabeta.sage.ui.composables.SageImageContent
 import net.sigmabeta.sage.ui.composables.SageRendererStyle
 import net.sigmabeta.sage.ui.composables.SageRenderers
+
+private val sectionHeaderContent: ListModelContent = { model, _, _, modifier, padding ->
+    SectionHeader(
+        name = (model as SectionHeaderListModel).title,
+        modifier = modifier,
+        padding = padding,
+    )
+}
 
 private val sheetPageCardContent: ListModelContent = { model, sink, debug, modifier, padding ->
     SheetPageCard(
@@ -69,11 +78,12 @@ private val previewImageContent: @Composable (SourceInfo, Modifier) -> Unit = { 
 
 private val HERO_MAX_HEIGHT = 384.dp
 
-/** VGLS's additions to SAGE's renderer suite: the sheet rows, PDF images and preview art. */
+/** VGLS's additions to SAGE's renderer suite: bordered section headers, the sheet rows, PDF images and preview art. */
 val VglsRenderers = SageRenderers(
     style = SageRendererStyle(heroMaxHeight = HERO_MAX_HEIGHT),
     contentFor = { model ->
         when (model) {
+            is SectionHeaderListModel -> sectionHeaderContent
             is SheetPageCardListModel -> sheetPageCardContent
             is SheetPageListModel -> sheetPageContent
             is SinglePageListModel -> singlePageContent
