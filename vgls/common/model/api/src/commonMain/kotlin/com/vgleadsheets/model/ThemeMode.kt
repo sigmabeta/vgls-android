@@ -10,6 +10,16 @@ enum class ThemeMode {
     SYSTEM,
     ;
 
+    /**
+     * The tri-state dark-theme flag the UI layers take: true pins dark, false pins light, and null
+     * follows the system setting.
+     */
+    fun darkThemeOverride(): Boolean? = when (this) {
+        LIGHT -> false
+        DARK -> true
+        SYSTEM -> null
+    }
+
     companion object {
         val DEFAULT: ThemeMode = SYSTEM
 
