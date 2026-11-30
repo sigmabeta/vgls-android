@@ -64,6 +64,26 @@ jobs:
           submodules: recursive
           fetch-depth: 0 # full history + tags for git-version's version code / name
 
+      # The play plugin uploads src/main/play/release-notes/<language>/<track>.txt as "What's new"; with
+      # no file it silently reuses the previous release's notes. Generated from AppUpdate.kt for the
+      # version being published (nearest tag, minus any pre-release suffix). Production must have an
+      # entry; a beta without one yet publishes the newest entry there is.
+      - name: Write Google Play release notes
+        run: |
+          tag=$(git describe --tags --abbrev=0)
+          version=${tag%%-*}
+          notes="apps/android/src/main/play/release-notes/en-US/$TRACK.txt"
+          mkdir -p "$(dirname "$notes")"
+          if ! python3 play-release-notes.py "$version" --strict > "$notes"; then
+            if [ "$TRACK" = production ]; then
+              echo "::error::No usable Play release notes for $version; add or fix its AppUpdate.kt entry."
+              exit 1
+            fi
+            echo "::warning::No usable Play release notes for $version; using the newest entry."
+            python3 play-release-notes.py --strict > "$notes"
+          fi
+          cat "$notes"
+
       - uses: actions/setup-java@v4
         with:
           distribution: temurin

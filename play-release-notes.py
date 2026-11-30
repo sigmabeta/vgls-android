@@ -143,6 +143,7 @@ def main() -> None:
         default=500,
         help="Google Play limit; warn above it, 0 to disable (default: 500)",
     )
+    parser.add_argument("--strict", action="store_true", help="fail instead of warning when over the limit")
     parser.add_argument("--list", action="store_true", help="list versions and exit")
     args = parser.parse_args()
 
@@ -170,6 +171,8 @@ def main() -> None:
             f"by {len(notes) - args.max_chars} — trim a change.",
             file=sys.stderr,
         )
+        if args.strict:
+            sys.exit(1)
     else:
         print(f"{update['versionName']}: {len(notes)} characters", file=sys.stderr)
 
