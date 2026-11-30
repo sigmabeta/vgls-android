@@ -53,7 +53,7 @@ internal fun Project.configureAndroidCompose(
 
 private fun Project.configureKotlinCompose() {
     extensions.configure<ComposeCompilerGradlePluginExtension> {
-        stabilityConfigurationFile.set(rootProject.layout.projectDirectory.file("compose-stability.conf"))
+        stabilityConfigurationFiles.add(rootProject.layout.projectDirectory.file("compose-stability.conf"))
         reportsDestination.set(project.layout.buildDirectory.dir("compose_compiler/reports"))
         metricsDestination.set(project.layout.buildDirectory.dir("compose_compiler/metrics"))
     }

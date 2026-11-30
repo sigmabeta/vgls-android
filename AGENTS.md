@@ -3,7 +3,7 @@
 Orientation for coding agents. Keep this file lean; update it when a load-bearing
 fact below stops being true.
 
-**Before doing any work, pull the latest `sage`:** `git -C sage pull --ff-only origin beta`. If it
+**Before doing any work, pull the latest `sage`:** `git -C sage fetch origin main && git -C sage merge --ff-only origin/main`. If it
 won't fast-forward (local sage changes or divergence), stop and ask rather than merging or resetting.
 
 ## What VGLeadSheets is
@@ -12,7 +12,7 @@ The mobile + desktop companion to www.vgleadsheets.com: browse and view sheet
 music (PDF lead sheets) for video-game music, tailored for jam sessions. It fetches
 the catalog from the live VGLS API, persists it to a Room database, and renders
 sheet PDFs on device. Kotlin Multiplatform with Compose Multiplatform UI, targeting
-Android (minSdk 26 / compileSdk 36) and desktop JVM (`:apps:jvm`).
+Android (minSdk 26 / compileSdk 37) and desktop JVM (`:apps:jvm`).
 
 ## Architecture at a glance (verified 2026-07-03)
 
@@ -109,5 +109,5 @@ Committing is fine when asked; pushing is gated on the above.
 main-repo commit whose gitlink points at a `sage` commit that isn't on the `sage` remote, CI's
 submodule-init step fails (`upload-pack: not our ref …`) and the whole pipeline goes red. So
 whenever the main repo is pushed, ensure the pinned `sage` commit is already pushed to
-`git@github.com:sigmabeta/sage.git` first — `cd sage && git push origin beta`, then verify with
+`git@github.com:sigmabeta/sage.git` first — `cd sage && git push origin HEAD:main`, then verify with
 `git branch -r --contains <pinned-hash>`.
