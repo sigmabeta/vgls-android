@@ -26,6 +26,7 @@ kotlin {
                 implementation(projects.vgls.android.nav.real)
                 implementation(libs.sage.common.ui.perfCompose)
                 implementation(projects.vgls.android.ui.components.api)
+                implementation(libs.sage.common.ui.composables)
                 implementation(libs.sage.common.ui.iconsReal)
                 implementation(projects.vgls.android.ui.list.api)
                 implementation(projects.vgls.android.ui.theme.api)

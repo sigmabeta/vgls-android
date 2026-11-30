@@ -2,7 +2,6 @@ package com.vgleadsheets.search
 
 import com.vgleadsheets.composables.Dimensions
 
-import com.vgleadsheets.composables.subs.platformSupportsElevationShadow
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
@@ -21,16 +20,15 @@ import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.alpha
-import androidx.compose.ui.draw.clip
 import androidx.compose.ui.draw.shadow
 import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.ui.focus.focusRequester
 import androidx.compose.ui.platform.LocalInspectionMode
 import androidx.compose.ui.graphics.SolidColor
 import androidx.compose.ui.unit.dp
-import com.vgleadsheets.composables.subs.MenuActionIcon
+import net.sigmabeta.sage.ui.composables.subs.MenuActionIcon
 import com.vgleadsheets.strings.VglsStringId
-import com.vgleadsheets.strings.text
+import net.sigmabeta.sage.ui.composables.text
 import net.sigmabeta.sage.appcomm.ActionSink
 import net.sigmabeta.sage.appcomm.SageAction
 import net.sigmabeta.sage.ui.Icon
@@ -49,14 +47,10 @@ fun SearchBar(
         .fillMaxWidth()
         .padding(horizontal = Dimensions.marginSide)
 
-    val actualModifier = if (platformSupportsElevationShadow()) {
-        commonModifier.shadow(
-            elevation = 4.dp,
-            shape = shape
-        )
-    } else {
-        commonModifier.clip(shape)
-    }
+    val actualModifier = commonModifier.shadow(
+        elevation = 4.dp,
+        shape = shape
+    )
 
     Surface(
         modifier = actualModifier,

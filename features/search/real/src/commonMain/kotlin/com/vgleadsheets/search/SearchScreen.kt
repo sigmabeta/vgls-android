@@ -31,7 +31,7 @@ import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import net.sigmabeta.sage.appcomm.ActionSink
 import net.sigmabeta.sage.components.ListModel
-import com.vgleadsheets.composables.Content
+import net.sigmabeta.sage.ui.composables.Content
 import kotlinx.collections.immutable.ImmutableList
 
 @Composable

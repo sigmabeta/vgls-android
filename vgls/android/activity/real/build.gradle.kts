@@ -14,9 +14,10 @@ dependencies {
     implementation(libs.sage.common.ui.perfCompose)
     implementation(projects.vgls.android.pdf.real)
     implementation(projects.vgls.android.scaffold.real)
+    implementation(projects.vgls.android.ui.components.api)
     implementation(projects.vgls.android.ui.theme.api)
 
-    // LocalVglsStringProvider (provided at the Compose root) + StringProvider type.
+    // StringProvider type, handed to ProvideVglsRenderers at the Compose root.
     implementation(projects.vgls.common.strings.api)
 
     implementation(projects.vgls.common.versions.real)

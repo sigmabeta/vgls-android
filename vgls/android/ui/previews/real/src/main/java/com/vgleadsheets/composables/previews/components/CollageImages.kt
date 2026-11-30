@@ -14,12 +14,12 @@ import androidx.compose.ui.unit.dp
 import coil3.annotation.ExperimentalCoilApi
 import coil3.compose.AsyncImagePreviewHandler
 import coil3.compose.LocalAsyncImagePreviewHandler
-import com.vgleadsheets.composables.subs.CrossfadeImage
 import com.vgleadsheets.ui.theme.AppTheme
 import kotlinx.coroutines.awaitCancellation
 import net.sigmabeta.sage.images.ImageCollage
 import net.sigmabeta.sage.images.SourceInfo
 import net.sigmabeta.sage.ui.Icon
+import net.sigmabeta.sage.ui.composables.subs.CrossfadeImage
 
 /**
  * Collages of 1-4 images rendered through [CrossfadeImage]'s real (Coil) path, not the fake-bitmap

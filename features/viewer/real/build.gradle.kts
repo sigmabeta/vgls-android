@@ -18,6 +18,7 @@ kotlin {
                 api(projects.vgls.common.nav.api)
                 implementation(projects.vgls.android.pdf.real)
                 implementation(projects.vgls.android.ui.components.api)
+                implementation(libs.sage.common.ui.composables)
                 implementation(projects.vgls.android.viewmodel.real)
                 implementation(projects.vgls.android.bitmaps.real)
                 implementation(libs.sage.common.appcomm)

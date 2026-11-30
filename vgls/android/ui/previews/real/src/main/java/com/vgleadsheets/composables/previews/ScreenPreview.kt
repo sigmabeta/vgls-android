@@ -18,10 +18,10 @@ import androidx.compose.ui.input.nestedscroll.nestedScroll
 import androidx.compose.ui.platform.LocalInspectionMode
 import com.vgleadsheets.bottombar.NavBarState
 import com.vgleadsheets.bottombar.NavBarVisibility
-import com.vgleadsheets.composables.Content
+import net.sigmabeta.sage.ui.composables.Content
 import com.vgleadsheets.scaffold.AppContent
 import com.vgleadsheets.scaffold.TopBarConfig
-import com.vgleadsheets.strings.LocalVglsStringProvider
+import com.vgleadsheets.composables.ProvideVglsRenderers
 import com.vgleadsheets.strings.rememberVglsStringProvider
 import com.vgleadsheets.topbar.TopBarState
 import com.vgleadsheets.topbar.TopBarVisibility
@@ -58,8 +58,8 @@ internal fun ListScreenPreview(
         CompositionLocalProvider(
             LocalInspectionMode provides true,
             LocalLogger provides BasicHatchet(),
-            LocalVglsStringProvider provides stringProvider,
         ) {
+            ProvideVglsRenderers(stringProvider) {
             AppChrome(
                 titleBarModel = state.title,
                 topBarVisibility = topBarVisibility,
@@ -81,6 +81,7 @@ internal fun ListScreenPreview(
                     }
                 },
             )
+            }
         }
     }
 }
@@ -99,8 +100,8 @@ internal fun ScreenPreview(
         CompositionLocalProvider(
             LocalInspectionMode provides true,
             LocalLogger provides BasicHatchet(),
-            LocalVglsStringProvider provides stringProvider,
         ) {
+            ProvideVglsRenderers(stringProvider) {
             AppChrome(
                 titleBarModel = TitleBarModel(),
                 topBarVisibility = topBarVisibility,
@@ -122,6 +123,7 @@ internal fun ScreenPreview(
                     }
                 },
             )
+            }
         }
     }
 }

@@ -18,7 +18,7 @@ interface ActivityGraph {
     val activityDependencyInitializer: ActivityDependencyInitializer
     val pdfSubsampleSourceFactory: PdfSubsampleSource.Factory
 
-    /** Provided as `LocalVglsStringProvider` at the Compose root so composables resolve `text()`. */
+    /** Handed to `ProvideVglsRenderers` at the Compose root so composables resolve `text()`. */
     val stringProvider: StringProvider
 
     /** Backs `metroViewModel()` / `assistedMetroViewModel()` in composition and `by viewModels { }`. */

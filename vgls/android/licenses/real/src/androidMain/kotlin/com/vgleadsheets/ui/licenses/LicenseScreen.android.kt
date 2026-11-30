@@ -8,9 +8,9 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import com.kevinnzou.web.WebView
 import com.kevinnzou.web.rememberWebViewState
-import com.vgleadsheets.composables.EmptyListIndicator
+import net.sigmabeta.sage.ui.composables.EmptyListIndicator
 import com.vgleadsheets.strings.VglsStringId
-import com.vgleadsheets.strings.text
+import net.sigmabeta.sage.ui.composables.text
 import net.sigmabeta.sage.components.ErrorStateListModel
 
 @Composable
