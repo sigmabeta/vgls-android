@@ -65,6 +65,7 @@ class RemasteredActivity : ComponentActivity() {
         val windowInsetController = WindowInsetsControllerCompat(window, window.decorView)
 
         setupNavEventListener()
+        handleLaunchLink(savedInstanceState)
         setupSystemUiListener(windowInsetController)
 
         setContent {
@@ -86,9 +87,35 @@ class RemasteredActivity : ComponentActivity() {
         }
     }
 
+    override fun onNewIntent(intent: Intent) {
+        super.onNewIntent(intent)
+        setIntent(intent)
+        openLinkFrom(intent)
+    }
+
     override fun onDestroy() {
         activityGraph.unbindActivity()
         super.onDestroy()
+    }
+
+    /**
+     * Opens the link this Activity was launched with, once. A recreated Activity (rotation, process
+     * death) gets the same intent back with a non-null saved state, and a task resumed from Recents
+     * is marked as launched from history; neither is a new request.
+     */
+    private fun handleLaunchLink(savedInstanceState: Bundle?) {
+        val fromHistory = intent.flags and Intent.FLAG_ACTIVITY_LAUNCHED_FROM_HISTORY != 0
+        if (savedInstanceState == null && !fromHistory) {
+            openLinkFrom(intent)
+        }
+    }
+
+    private fun openLinkFrom(intent: Intent) {
+        if (intent.action != Intent.ACTION_VIEW) return
+        val text = intent.dataString ?: return
+        if (!navViewModel.openLink(text)) {
+            hatchet.w("Ignoring invalid link: $text")
+        }
     }
 
     private fun restartApp() {
