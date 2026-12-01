@@ -40,6 +40,7 @@ import net.sigmabeta.sage.ui.composables.utils.ImageSize
 import com.vgleadsheets.images.LoadingIndicatorConfig
 import net.sigmabeta.sage.images.PdfSize
 import net.sigmabeta.sage.pdf.PdfConfigById
+import net.sigmabeta.sage.ui.composables.subs.TraceSection
 import net.sigmabeta.sage.ui.composables.text
 import com.vgleadsheets.strings.imageLoadErrorStringId
 import com.vgleadsheets.ui.theme.AppTheme
@@ -51,8 +52,10 @@ import kotlin.math.roundToInt
 
 private const val RESIZE_DEBOUNCE_MS = 100L
 
+/** Trace section around [CrossfadeSheet]'s composition; constant so a benchmark can sum it by name. */
+const val CROSSFADE_SHEET_TRACE_SECTION = "VGLS.CrossfadeSheet"
+
 @Composable
-@Suppress("LongMethod", "ReturnCount")
 fun CrossfadeSheet(
     pdfConfigById: PdfConfigById,
     contentDescription: String?,
@@ -61,6 +64,30 @@ fun CrossfadeSheet(
     showDebug: Boolean,
     modifier: Modifier,
     simulateError: Boolean = false
+) {
+    TraceSection(CROSSFADE_SHEET_TRACE_SECTION) {
+        CrossfadeSheetContent(
+            pdfConfigById,
+            contentDescription,
+            loadingIndicatorConfig,
+            sheetId,
+            showDebug,
+            modifier,
+            simulateError,
+        )
+    }
+}
+
+@Composable
+@Suppress("LongMethod", "ReturnCount")
+private fun CrossfadeSheetContent(
+    pdfConfigById: PdfConfigById,
+    contentDescription: String?,
+    loadingIndicatorConfig: LoadingIndicatorConfig,
+    sheetId: Long,
+    showDebug: Boolean,
+    modifier: Modifier,
+    simulateError: Boolean,
 ) {
     if (pdfConfigById.pdfSize == PdfSize.FILL) {
         BoxWithConstraints {

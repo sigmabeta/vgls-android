@@ -19,8 +19,19 @@ class PdfToBitmapRenderer(
     private var pdfPath: String? = null
     private var pdfRenderer: PdfRenderer? = null
 
-    @Suppress("TooGenericExceptionCaught")
+    // Nothing in the render suspends, so the section begins and ends on one thread.
     override suspend fun renderToBitmap(
+        pdfFile: Path?,
+        pageNumber: Int,
+        width: Int,
+        height: Int,
+        zoom: Float,
+    ): Bitmap = traceSection(PdfTraceSections.RENDER_PAGE) {
+        renderPage(pdfFile, pageNumber, width, height, zoom)
+    }
+
+    @Suppress("TooGenericExceptionCaught")
+    private fun renderPage(
         pdfFile: Path?,
         pageNumber: Int,
         width: Int,

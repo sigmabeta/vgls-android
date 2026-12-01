@@ -26,8 +26,19 @@ class PdfToBitmapFullDocAsyncRenderer(
         return bitmapSizeInfo.docWidth to bitmapSizeInfo.pageHeight
     }
 
-    @Suppress("TooGenericExceptionCaught")
+    // Nothing in the render suspends, so the section begins and ends on one thread.
     override suspend fun renderToBitmap(
+        width: Int,
+        height: Int,
+        zoom: Float,
+        dXPixels: Int,
+        dYPixels: Int,
+    ): Bitmap = traceSection(PdfTraceSections.RENDER_REGION) {
+        renderRegion(width, height, zoom, dXPixels, dYPixels)
+    }
+
+    @Suppress("TooGenericExceptionCaught")
+    private fun renderRegion(
         width: Int,
         height: Int,
         zoom: Float,

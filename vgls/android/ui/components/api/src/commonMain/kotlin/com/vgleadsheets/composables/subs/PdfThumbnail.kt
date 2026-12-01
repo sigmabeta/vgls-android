@@ -24,12 +24,28 @@ import net.sigmabeta.sage.pdf.PdfConfigById
 import net.sigmabeta.sage.ui.Icon
 import net.sigmabeta.sage.ui.composables.subs.ErrorImage
 import net.sigmabeta.sage.ui.composables.subs.PlaceHolderImage
+import net.sigmabeta.sage.ui.composables.subs.TraceSection
 import net.sigmabeta.sage.ui.composables.utils.ImageSize
 import kotlin.math.roundToInt
+
+/** Trace section around [PdfThumbnail]'s composition; constant so a benchmark can sum it by name. */
+const val PDF_THUMBNAIL_TRACE_SECTION = "VGLS.PdfThumbnail"
 
 /** Draws a [PdfConfigById] source as a paper-coloured, thumbnail-sized page. */
 @Composable
 fun PdfThumbnail(
+    sourceInfo: SourceInfo,
+    imagePlaceholder: Icon,
+    contentDescription: String?,
+    modifier: Modifier,
+) {
+    TraceSection(PDF_THUMBNAIL_TRACE_SECTION) {
+        PdfThumbnailContent(sourceInfo, imagePlaceholder, contentDescription, modifier)
+    }
+}
+
+@Composable
+private fun PdfThumbnailContent(
     sourceInfo: SourceInfo,
     imagePlaceholder: Icon,
     contentDescription: String?,
