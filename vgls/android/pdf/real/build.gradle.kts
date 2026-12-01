@@ -20,6 +20,7 @@ kotlin {
                 implementation(libs.okio)
                 implementation(projects.vgls.common.downloader.api)
                 implementation(projects.vgls.common.urlinfo.real)
+                implementation(projects.vgls.common.trace.api)
             }
         }
         named("androidMain") {

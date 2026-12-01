@@ -145,6 +145,7 @@ include(
     ":vgls:common:fixture:fake",
     ":vgls:common:fixture:reset:real",
     ":vgls:common:strings:api",
+    ":vgls:common:trace:api",
     ":vgls:common:database:api",
     ":vgls:common:nav:api",
     ":vgls:common:downloader:api",

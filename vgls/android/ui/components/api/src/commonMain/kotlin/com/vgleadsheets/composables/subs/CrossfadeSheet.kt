@@ -31,6 +31,7 @@ import androidx.compose.ui.unit.dp
 import coil3.compose.AsyncImagePainter
 import coil3.compose.rememberAsyncImagePainter
 import coil3.request.ImageRequest
+import com.vgleadsheets.trace.TraceSections
 import kotlinx.coroutines.delay
 import com.vgleadsheets.bitmaps.SheetConstants
 import net.sigmabeta.sage.components.ErrorStateListModel
@@ -52,9 +53,6 @@ import kotlin.math.roundToInt
 
 private const val RESIZE_DEBOUNCE_MS = 100L
 
-/** Trace section around [CrossfadeSheet]'s composition; constant so a benchmark can sum it by name. */
-const val CROSSFADE_SHEET_TRACE_SECTION = "VGLS.CrossfadeSheet"
-
 @Composable
 fun CrossfadeSheet(
     pdfConfigById: PdfConfigById,
@@ -66,7 +64,7 @@ fun CrossfadeSheet(
     simulateError: Boolean = false
 ) {
     ReportFirstContent()
-    TraceSection(CROSSFADE_SHEET_TRACE_SECTION) {
+    TraceSection(TraceSections.CROSSFADE_SHEET) {
         CrossfadeSheetContent(
             pdfConfigById,
             contentDescription,

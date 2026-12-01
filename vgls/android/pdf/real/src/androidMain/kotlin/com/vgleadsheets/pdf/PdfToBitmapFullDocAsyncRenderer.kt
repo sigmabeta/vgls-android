@@ -4,6 +4,7 @@ import android.graphics.Bitmap
 import android.graphics.pdf.PdfRenderer
 import com.vgleadsheets.bitmaps.BitmapSizeInfo
 import com.vgleadsheets.bitmaps.BitmapUtils
+import com.vgleadsheets.trace.TraceSections
 import net.sigmabeta.sage.debug.RenderOverlayProvider
 import net.sigmabeta.sage.logging.Hatchet
 import kotlin.math.max
@@ -33,7 +34,7 @@ class PdfToBitmapFullDocAsyncRenderer(
         zoom: Float,
         dXPixels: Int,
         dYPixels: Int,
-    ): Bitmap = traceSection(PdfTraceSections.RENDER_REGION) {
+    ): Bitmap = traceSection(TraceSections.PDF_RENDER_REGION) {
         renderRegion(width, height, zoom, dXPixels, dYPixels)
     }
 

@@ -5,6 +5,7 @@ import android.graphics.Matrix
 import android.graphics.pdf.PdfRenderer
 import android.os.ParcelFileDescriptor
 import com.vgleadsheets.bitmaps.BitmapUtils
+import com.vgleadsheets.trace.TraceSections
 import net.sigmabeta.sage.logging.Hatchet
 import okio.FileSystem
 import okio.Path
@@ -26,7 +27,7 @@ class PdfToBitmapRenderer(
         width: Int,
         height: Int,
         zoom: Float,
-    ): Bitmap = traceSection(PdfTraceSections.RENDER_PAGE) {
+    ): Bitmap = traceSection(TraceSections.PDF_RENDER_PAGE) {
         renderPage(pdfFile, pageNumber, width, height, zoom)
     }
 

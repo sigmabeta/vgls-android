@@ -16,6 +16,7 @@ import coil3.compose.AsyncImagePainter
 import coil3.compose.LocalPlatformContext
 import coil3.compose.rememberAsyncImagePainter
 import coil3.request.ImageRequest
+import com.vgleadsheets.trace.TraceSections
 import com.vgleadsheets.ui.theme.LocalSheetColorMode
 import com.vgleadsheets.ui.theme.contentColorFilter
 import com.vgleadsheets.ui.theme.paperColor
@@ -28,9 +29,6 @@ import net.sigmabeta.sage.ui.composables.subs.TraceSection
 import net.sigmabeta.sage.ui.composables.utils.ImageSize
 import kotlin.math.roundToInt
 
-/** Trace section around [PdfThumbnail]'s composition; constant so a benchmark can sum it by name. */
-const val PDF_THUMBNAIL_TRACE_SECTION = "VGLS.PdfThumbnail"
-
 /** Draws a [PdfConfigById] source as a paper-coloured, thumbnail-sized page. */
 @Composable
 fun PdfThumbnail(
@@ -40,7 +38,7 @@ fun PdfThumbnail(
     modifier: Modifier,
 ) {
     ReportFirstContent()
-    TraceSection(PDF_THUMBNAIL_TRACE_SECTION) {
+    TraceSection(TraceSections.PDF_THUMBNAIL) {
         PdfThumbnailContent(sourceInfo, imagePlaceholder, contentDescription, modifier)
     }
 }

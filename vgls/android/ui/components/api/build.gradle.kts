@@ -30,6 +30,7 @@ kotlin {
                 implementation(libs.sage.common.ui.perfCompose)
                 implementation(projects.vgls.android.ui.theme.api)
                 implementation(projects.vgls.common.strings.api)
+                implementation(projects.vgls.common.trace.api)
                 implementation(libs.jetbrains.compose.resources)
             }
         }
