@@ -268,8 +268,9 @@ internal object VglsScenarios {
             TraceSections.CROSSFADE_SHEET,
         ),
         gesture = { cycles -> pageThroughSong(cycles) },
-        // The pager settles by itself once its first page shows; nothing here scrolls vertically.
-        settleOn = null,
+        // The first page slides into place after it appears (the bars hide, the image lands), so its position
+        // must hold still before it becomes the start every cycle is checked against.
+        settleOn = ScrollerKind.HORIZONTAL,
         scrollerFinder = pagerFinder,
     )
 
