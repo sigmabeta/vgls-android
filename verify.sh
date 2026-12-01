@@ -18,10 +18,11 @@
 #     a separate CI workflow, not yet ported from CircleCI. `shared-build` (:apps:jvm:classes) compiles
 #     the desktop/JVM target — cheap insurance against android-only leaks in commonMain.
 #
-# The on-device `device-ui` task (scripts/benchmark/device-ui.sh) is NOT part of CI and is opt-in via
-# --device-ui: it builds the minified benchmark APK, runs it on every attached phone and gates on a
-# regression against each phone's own local Baseline. The script exits 3 for "skipped: no device",
-# which is reported as SKIP and does not fail the run. Never use it where a farm run is in progress.
+# The on-device `device-ui` and `device-startup` tasks (scripts/benchmark/device-{ui,startup}.sh) are NOT part
+# of CI and are opt-in via --device-ui / --device-startup: each builds the minified benchmark APK, runs it on
+# every attached phone and gates on a regression against each phone's own local Baseline. They are
+# independent: one failing does not discard the other's result. A script exits 3 for "skipped: no device",
+# which is reported as SKIP and does not fail the run. Never use them where a farm run is in progress.
 #
 # Usage:
 #   ./verify.sh                       # run everything
@@ -30,6 +31,7 @@
 #   ./verify.sh --skip-apps           # everything except the heavy android builds (debug + release APK)
 #   ./verify.sh --rerun               # force every task to re-run (Gradle --rerun-tasks)
 #   ./verify.sh --device-ui           # also run the on-device Home scroll benchmark (opt-in, see below)
+#   ./verify.sh --device-startup      # also run the on-device cold and warm launch benchmark (opt-in)
 #   ./verify.sh --list                # list task names
 #   VERIFY_OUT=/tmp/v ./verify.sh     # override the output folder
 #
@@ -67,11 +69,13 @@ filter=()
 skip_apps=0
 rerun=0
 device_ui=0
+device_startup=0
 for arg in "$@"; do
   case "$arg" in
     -h|--help) awk 'NR>1 && /^#/ {sub(/^# ?/, ""); print; next} NR>1 {exit}' "${BASH_SOURCE[0]}"; exit 0 ;;
-    --list) printf '%s\n' "${ALL_TASKS[@]%%|*}" device-ui; exit 0 ;;
+    --list) printf '%s\n' "${ALL_TASKS[@]%%|*}" device-ui device-startup; exit 0 ;;
     --device-ui) device_ui=1 ;;
+    --device-startup) device_startup=1 ;;
     --skip-apps) skip_apps=1 ;;
     --rerun|--rerun-tasks) rerun=1 ;;
     -*) echo "unknown option: $arg" >&2; exit 2 ;;
@@ -93,6 +97,9 @@ done
 # The device task is opt-in; a name filter naming it also selects it.
 if [ "$device_ui" = 1 ] || [[ " ${filter[*]:-} " == *" device-ui "* ]]; then
   selected+=("device-ui|shell|scripts/benchmark/device-ui.sh")
+fi
+if [ "$device_startup" = 1 ] || [[ " ${filter[*]:-} " == *" device-startup "* ]]; then
+  selected+=("device-startup|shell|scripts/benchmark/device-startup.sh")
 fi
 if [ "${#selected[@]}" -eq 0 ]; then echo "no tasks selected" >&2; exit 2; fi
 
@@ -126,7 +133,7 @@ for entry in "${selected[@]}"; do
   if [ "$rc" -eq 0 ]; then
     printf '    %sPASS%s in %ds\n' "$G" "$Z" "$dur"
     results+=("$name|PASS|$dur")
-  elif [ "$rc" -eq 3 ] && [ "$name" = device-ui ]; then
+  elif [ "$rc" -eq 3 ] && [[ "$name" == device-* ]]; then
     # The device script's "no device attached" flag: not a failure.
     printf '    SKIP in %ds (see %s)\n' "$dur" "$LOGS/$name.log"
     results+=("$name|SKIP|$dur")
@@ -163,6 +170,10 @@ fi
 if [[ "$ran" == *" device-ui "* ]] && [ -d build/perfbench-device/ui/current ]; then
   mkdir -p "$OUT/device-ui"; cp -r build/perfbench-device/ui/current/. "$OUT/device-ui/"
 fi
+# On-device startup result (current run's document).
+if [[ "$ran" == *" device-startup "* ]] && [ -d build/perfbench-device/startup/current ]; then
+  mkdir -p "$OUT/device-startup"; cp -r build/perfbench-device/startup/current/. "$OUT/device-startup/"
+fi
 # Release APK (dev-signed, no Firebase).
 if [[ "$ran" == *" apk-release "* ]] && [ -d apps/android/build/outputs/apk/release ]; then
   mkdir -p "$OUT/apk-release"; cp -r apps/android/build/outputs/apk/release/. "$OUT/apk-release/"
@@ -190,6 +201,7 @@ summary="$OUT/summary.txt"
   desc apk         "debug APK (apps/android)"
   desc apk-release "release APK (apps/android, dev-signed)"
   desc device-ui   "on-device ui-axis result (only when --device-ui ran)"
+  desc device-startup "on-device startup-axis result (only when --device-startup ran)"
 } >"$summary"
 
 echo

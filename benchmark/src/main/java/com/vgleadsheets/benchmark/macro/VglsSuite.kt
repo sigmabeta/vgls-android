@@ -2,6 +2,7 @@ package com.vgleadsheets.benchmark.macro
 
 import androidx.benchmark.macro.MacrobenchmarkScope
 import androidx.test.uiautomator.By
+import androidx.test.uiautomator.BySelector
 import androidx.test.uiautomator.UiDevice
 import androidx.test.uiautomator.Until
 import com.vgleadsheets.fixture.FixtureConstants
@@ -26,6 +27,8 @@ import net.sigmabeta.sage.perfbench.device.Seed
 import net.sigmabeta.sage.perfbench.device.ScrollerFinder
 import net.sigmabeta.sage.perfbench.device.SettleState
 import net.sigmabeta.sage.perfbench.device.SettleTracker
+import net.sigmabeta.sage.perfbench.device.StartupKind
+import net.sigmabeta.sage.perfbench.device.StartupSpec
 import net.sigmabeta.sage.perfbench.device.StartPoint
 import net.sigmabeta.sage.perfbench.device.Stroke
 import net.sigmabeta.sage.perfbench.device.StrokeDirection
@@ -66,6 +69,18 @@ internal object VglsSuite {
         "Jump Back In|Songs You're Stuck On|Frequently Played (Games|Composers|Tags)|" +
             "Popular Games|Prolific Composers|Try These Songs|RNG Take the Wheel",
     )
+
+    /**
+     * Content that exists only once Home has an image-bearing row: a game's cover, whose accessibility
+     * description is the game's name (every Fixture game name ends in one of the same suffixes). A section
+     * title is not content (it shows while the section loads), and neither is a skeleton row. This only holds
+     * the trace open so the report lands inside the measured window; the time itself is the app's own report.
+     */
+    private val HOME_CONTENT: BySelector = By.desc(
+        Pattern.compile(".* (${FixtureConstants.GAME_NAME_SUFFIXES.joinToString("|")})"),
+    )
+
+    private const val CONTENT_TIMEOUT_MS = 20_000L
 
     /**
      * Strokes toward the end per Home cycle: Home is several screens tall, so one stroke never leaves
@@ -115,8 +130,15 @@ internal object VglsSuite {
         listOf(homeScroll(), gamesScroll(), songsScroll(), composersScroll(), gameDetailScroll(), sheetPaging())
     }
 
+    val startupScenarios: List<StartupSpec> by lazy {
+        listOf(
+            startup(id = "startup.cold", testName = "coldStartup", kind = StartupKind.COLD),
+            startup(id = "startup.warm", testName = "warmStartup", kind = StartupKind.WARM),
+        )
+    }
+
     /** Every Scenario id, so a test class can tell another class's id from a typo. */
-    val allIds: List<String> by lazy { uiScenarios.map { it.id } }
+    val allIds: List<String> by lazy { uiScenarios.map { it.id } + startupScenarios.map { it.id } }
 
     private fun homeScroll(): UiSpec = uiSpec(
         id = "ui.home_scroll",
@@ -250,6 +272,42 @@ internal object VglsSuite {
             }
             checkReturned(ScrollerKind.HORIZONTAL, "The viewer", start, "after cycle ${cycle + 1} of $cycles")
         }
+    }
+
+    /**
+     * A launch measured up to Time to first content: the benchmark build reports the Activity fully drawn when
+     * Home composes its first image-bearing row, loaded or not, and `StartupTimingMetric` records that as
+     * `timeToFullDisplayMs`. The launcher intent is used because the launch is what is measured.
+     *
+     * - **Seed** (once, after the compilation reset, unmeasured): restore, force-stop, then one launch to Home's
+     *   content, so the databases, the images and the sheets Home shows exist as files and the app has run once.
+     *   For [StartupKind.COLD] the library then kills the process and drops the page cache itself.
+     * - **beforeEach**: none for COLD, because COLD kills the process before the setup block runs and a reset
+     *   broadcast would start it again, making the launch not cold. Startup launches write no user content, so
+     *   nothing needs resetting. WARM keeps the process, so Coil's memory cache would otherwise carry Home's
+     *   images from one iteration into the next; the reset clears it and finishes the old Activity, so every
+     *   iteration launches a new Activity into the same memory state.
+     */
+    private fun startup(id: String, testName: String, kind: StartupKind) = StartupSpec(
+        id = id,
+        testName = testName,
+        kind = kind,
+        awaitContent = HOME_CONTENT,
+        awaitContentTimeoutMs = CONTENT_TIMEOUT_MS,
+        seed = Seed { scope -> seedStartup(scope.device) },
+        beforeEach = if (kind == StartupKind.WARM) ::resetWarmProcess else null,
+    )
+
+    private fun resetWarmProcess(scope: MacrobenchmarkScope) = reset(scope.device)
+
+    private fun seedStartup(device: UiDevice) {
+        restore(device)
+        device.executeShellCommand("am force-stop $TARGET_PACKAGE")
+        device.executeShellCommand(app.launchCommand(StartPoint.Launcher))
+        check(device.wait(Until.hasObject(HOME_CONTENT), CONTENT_TIMEOUT_MS)) {
+            "The seed launch never showed Home's content (focused package ${device.currentPackageName})"
+        }
+        device.waitForIdle()
     }
 
     /**

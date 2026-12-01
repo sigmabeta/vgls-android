@@ -13,6 +13,7 @@ import com.vgleadsheets.offline.WorkManagerOfflineWorkScheduler
 import com.vgleadsheets.pdf.subsample.PdfSubsampleSource
 import com.vgleadsheets.remaster.ActivityDependencyInitializer
 import com.vgleadsheets.remaster.ActivityGraph
+import com.vgleadsheets.remaster.FirstContentReporterFactory
 import dev.zacsweers.metro.createGraphFactory
 import dev.zacsweers.metrox.viewmodel.MetroViewModelFactory
 import net.sigmabeta.sage.logging.Hatchet
@@ -46,6 +47,7 @@ class VglsApplication :
         get() = appGraph.pdfSubsampleSourceFactory
     override val metroViewModelFactory: MetroViewModelFactory get() = appGraph.metroViewModelFactory
     override val stringProvider: StringProvider get() = appGraph.stringProvider
+    override val firstContentReporterFactory: FirstContentReporterFactory get() = appGraph.firstContentReporterFactory
 
     override fun bindActivity(activity: Activity) = appGraph.wakeLockManager.bindActivity(activity)
     override fun unbindActivity() = appGraph.wakeLockManager.bindActivity(null)

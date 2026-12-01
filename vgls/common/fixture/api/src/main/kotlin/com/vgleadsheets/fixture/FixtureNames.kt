@@ -10,11 +10,6 @@ internal object FixtureNames {
         "la", "mor", "nel", "or", "pax", "quin", "rho", "sol", "tir", "um", "vex", "wyn", "xa", "yor", "zel",
     )
 
-    private val GAME_SUFFIXES = listOf(
-        "Quest", "Legends", "Tactics", "Odyssey", "Rising", "Frontier", "Chronicles", "Kingdom", "Racers",
-        "Blast", "Saga", "Tales", "Island", "Heroes", "Arena", "Dungeon", "Skies", "Tide", "Forge", "Wanderers",
-    )
-
     private val SURNAME_ENDINGS = listOf("son", "ner", "vik", "ley", "stad", "hart", "ford", "mont")
 
     private val ADJECTIVES = listOf(
@@ -38,7 +33,8 @@ internal object FixtureNames {
     private val ALIAS_TAILS = listOf("Remix", "Reprise", "Short Version", "Alt", "Extended")
 
     fun game(random: Random, taken: MutableSet<String>): String = unique(taken) {
-        "${coined(random, 2 + random.nextInt(2))} ${GAME_SUFFIXES[random.nextInt(GAME_SUFFIXES.size)]}"
+        val suffixes = FixtureConstants.GAME_NAME_SUFFIXES
+        "${coined(random, 2 + random.nextInt(2))} ${suffixes[random.nextInt(suffixes.size)]}"
     }
 
     fun composer(random: Random, taken: MutableSet<String>): String = unique(taken) {

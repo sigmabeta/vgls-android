@@ -196,7 +196,56 @@ change the others' ids or order.
   "Viewing full screen" overlay does not cover the first viewer launch and take UiAutomator's focus. This is a
   device setting that stays after the run; the key is the same before and after API 30.
 
-The startup axis gets its own test class next to `UiScrollBenchmark`; Scenario ids all live in `VglsSuite`.
+Scenario ids for both axes live in `VglsSuite`; the startup axis has its own test class (below).
+
+## Measuring cold and warm launch
+
+`./scripts/benchmark/device-startup.sh` measures the `startup` axis: Time to first content, cold and warm. It is its own
+test class (`StartupBenchmark`), wrapper and verify task, and shares nothing with the `ui` axis, so either runs and
+fails without the other (a failed axis keeps its own failure artifacts and does not touch the other's result file).
+
+```sh
+scripts/benchmark/device-startup.sh                          # first run records a Baseline, later runs compare
+scripts/benchmark/device-startup.sh --scenario startup.cold  # one Scenario (or startup.warm); never records or compares
+./verify.sh --device-startup                                  # opt-in; "no device" (exit 3) is SKIP, not FAIL
+```
+
+### What "first content" is, and who reports it
+
+The benchmark build reports the Activity fully drawn (`Activity.reportFullyDrawn()`) when Home composes its first
+image-bearing row, whether or not the image has loaded; the macrobenchmark's `StartupTimingMetric` records that as
+`timeToFullDisplayMs`, and that is the Scenario's Time to first content.
+
+- SAGE's `CrossfadeImage` and the app's `CrossfadeSheet` and `PdfThumbnail` ask for the report through SAGE's
+  `LocalFirstContentReporter` the first time they compose (`ReportFirstContent`). Loading skeleton rows
+  (`LoadingItem`, `LoadingTextItem`) use none of them, so a skeleton is not content.
+- `RemasteredActivity` provides the local from `ActivityGraph.firstContentReporterFactory`, which keeps the activity
+  module the same in every build type. The app module binds it per variant: `src/benchmark/.../FirstContentModule`
+  returns a reporter that calls `reportFullyDrawn()` through `OnceReporter` (host-tested in `:vgls:common:fixture:api`:
+  once per Activity however many rows compose, again for a recreated Activity), and the `src/nonBenchmark` twin returns
+  null. In debug and release the local stays null: a null check per image, no `OnceReporter` class, no report.
+  Desktop never provides it.
+
+### Scenarios
+
+| Scenario | Launch | Per iteration |
+| --- | --- | --- |
+| `startup.cold` | launcher intent, process killed and page cache dropped first (by the library) | nothing |
+| `startup.warm` | launcher intent, process alive, new Activity | reset broadcast (clears Coil's memory cache, finishes the old Activity) |
+
+- **Seed** (once per Scenario, after the compilation reset, unmeasured): restore broadcast, require `FIXTURE_READY`,
+  force-stop, then one launch that waits for Home's content, so databases, images and sheets exist as files. For cold,
+  the library then kills the process and drops the page cache, so the measured launch starts cold.
+- **Why cold has no reset**: a cold start kills the process *before* the setup block, and a reset broadcast would start
+  it again. Startup launches write no user content, so nothing needs resetting. Warm keeps the process, so without the
+  reset Coil's memory cache would hand Home's images to the next iteration; with it every warm iteration starts from the
+  same image memory state.
+- **Content wait**: the measured block holds the trace open until a game cover is on screen (accessibility description
+  ending in one of `FixtureConstants.GAME_NAME_SUFFIXES`), so the report lands inside the window even when the first
+  frame is blank. It only holds the trace; the time is the app's own report. A section title is not content.
+- The launcher intent must resolve for `com.vgleadsheets.benchmark`: `RemasteredActivity` has the MAIN/LAUNCHER filter in
+  the library manifest, merged into the benchmark build.
+- **Result**: carries the Fixture hash (from the restore's `FIXTURE_READY` line).
 
 ### Gotchas
 

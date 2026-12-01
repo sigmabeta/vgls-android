@@ -20,6 +20,7 @@ import com.vgleadsheets.nav.NavViewModel
 import com.vgleadsheets.nav.SystemUiVisibility
 import com.vgleadsheets.pdf.subsample.LocalPdfSubsampler
 import com.vgleadsheets.pdf.subsample.PdfSubsampleSource
+import net.sigmabeta.sage.ui.composables.subs.LocalFirstContentReporter
 import net.sigmabeta.sage.ui.perf.LocalLogger
 import net.sigmabeta.sage.ui.themes.ThemedSystemBars
 import com.vgleadsheets.scaffold.AppUiViewModel
@@ -46,6 +47,12 @@ class RemasteredActivity : ComponentActivity() {
     private val systemUiViewModel: SystemUiViewModel by viewModels { activityGraph.metroViewModelFactory }
 
     private val appUiViewModel: AppUiViewModel by viewModels { activityGraph.metroViewModelFactory }
+
+    // Per Activity, so a warm launch's recreated Activity reports its own first content. Null outside the
+    // benchmark build, which costs the image composables a null check.
+    private val firstContentReporter: (() -> Unit)? by lazy {
+        activityGraph.firstContentReporterFactory.create(this)
+    }
 
     // Edge-to-edge with bar icons that follow the app's own theme setting, not just the system's.
     private val systemBars = ThemedSystemBars(this)
@@ -74,6 +81,7 @@ class RemasteredActivity : ComponentActivity() {
             CompositionLocalProvider(
                 LocalPdfSubsampler provides pdfSubsampleSourceFactory,
                 LocalMetroViewModelFactory provides activityGraph.metroViewModelFactory,
+                LocalFirstContentReporter provides firstContentReporter,
             ) {
                 ProvideVglsRenderers(stringProvider) {
                 CompositionLocalProvider(LocalLogger provides hatchet) {

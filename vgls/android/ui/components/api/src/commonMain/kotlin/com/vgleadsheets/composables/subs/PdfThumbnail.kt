@@ -39,6 +39,7 @@ fun PdfThumbnail(
     contentDescription: String?,
     modifier: Modifier,
 ) {
+    ReportFirstContent()
     TraceSection(PDF_THUMBNAIL_TRACE_SECTION) {
         PdfThumbnailContent(sourceInfo, imagePlaceholder, contentDescription, modifier)
     }

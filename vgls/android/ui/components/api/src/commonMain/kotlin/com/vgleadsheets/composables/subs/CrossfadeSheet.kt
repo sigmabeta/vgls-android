@@ -65,6 +65,7 @@ fun CrossfadeSheet(
     modifier: Modifier,
     simulateError: Boolean = false
 ) {
+    ReportFirstContent()
     TraceSection(CROSSFADE_SHEET_TRACE_SECTION) {
         CrossfadeSheetContent(
             pdfConfigById,
