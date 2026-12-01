@@ -10,6 +10,7 @@ dependencies {
     implementation(libs.kotlinx.coroutines.core)
 
     testImplementation(libs.junit4)
+    testImplementation(libs.pdfbox)
 }
 
 // Writes both Room databases and the manifest for the benchmark Fixture. The task classpath holds the
@@ -36,5 +37,30 @@ val fixtureDatabases by configurations.creating {
 artifacts {
     add(fixtureDatabases.name, fixtureOutputDir) {
         builtBy(generateFixtureDatabases)
+    }
+}
+
+// Writes the sheet PDFs, cover and photo JPEGs and their index. Same inputs as the databases task: the
+// classpath holds the generator, so a change to it (or to the PDF/image code) reruns this.
+val fixtureFilesDir = layout.buildDirectory.dir("fixture/files")
+
+val generateFixtureFiles = tasks.register<JavaExec>("generateFixtureFiles") {
+    group = "verification"
+    description = "Generates the Fixture's sheet PDFs and images, and the index of which request gets which file."
+    classpath = sourceSets["main"].runtimeClasspath
+    mainClass.set("com.vgleadsheets.fixture.real.GenerateFixtureFilesKt")
+    args(fixtureFilesDir.get().asFile.absolutePath)
+    outputs.dir(fixtureFilesDir)
+    outputs.cacheIf { true }
+}
+
+val fixtureFiles by configurations.creating {
+    isCanBeConsumed = true
+    isCanBeResolved = false
+}
+
+artifacts {
+    add(fixtureFiles.name, fixtureFilesDir) {
+        builtBy(generateFixtureFiles)
     }
 }

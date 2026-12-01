@@ -7,12 +7,13 @@ import java.security.MessageDigest
  * escaped, so it depends on the content and never on column order, schema or database bytes.
  */
 object FixtureHash {
-    fun of(catalog: FixtureCatalog): String {
-        val digest = MessageDigest.getInstance("SHA-256").digest(canonicalText(catalog).toByteArray(Charsets.UTF_8))
+    fun of(catalog: FixtureCatalog, files: FixtureFiles = catalog.files): String {
+        val text = canonicalText(catalog, files)
+        val digest = MessageDigest.getInstance("SHA-256").digest(text.toByteArray(Charsets.UTF_8))
         return digest.joinToString("") { byte -> "%02x".format(byte) }
     }
 
-    fun canonicalText(catalog: FixtureCatalog): String = buildString {
+    fun canonicalText(catalog: FixtureCatalog, files: FixtureFiles = catalog.files): String = buildString {
         line("fixture", catalog.seed, catalog.clockMs)
         catalog.games.forEach { line("game", it.id, it.name, it.igdbImageId, it.hasVocalSongs, it.aliases) }
         catalog.composers.forEach {
@@ -31,9 +32,12 @@ object FixtureHash {
         line("favoriteSongs", catalog.favoriteSongIds)
         line("favoriteGames", catalog.favoriteGameIds)
         line("favoriteComposers", catalog.favoriteComposerIds)
+        files.canonicalLines().forEach { fields -> line(fields) }
     }
 
-    private fun StringBuilder.line(vararg fields: Any?) {
+    private fun StringBuilder.line(vararg fields: Any?) = line(fields.toList())
+
+    private fun StringBuilder.line(fields: List<Any?>) {
         fields.joinTo(this, separator = "|") { field -> escape(render(field)) }
         append('\n')
     }

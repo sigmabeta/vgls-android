@@ -76,4 +76,7 @@ data class FixtureCatalog(
     val hash: String by lazy { FixtureHash.of(this) }
 
     val songsById: Map<Long, FixtureSong> by lazy { songs.associateBy { it.id } }
+
+    /** The sheet and image files the catalog's requests resolve to; derived, so never stored. */
+    val files: FixtureFiles by lazy { FixtureFiles.of(this) }
 }

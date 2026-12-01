@@ -1,6 +1,7 @@
 package com.vgleadsheets.fixture.real
 
 import com.vgleadsheets.fixture.FixtureCatalog
+import com.vgleadsheets.fixture.FixtureFile
 import java.io.File
 
 /** The small JSON file stored beside the databases: the hash, seed and fixed clock results are keyed by. */
@@ -14,7 +15,9 @@ object FixtureManifest {
           "userContentSchemaVersion": ${FixtureDatabaseWriter.USER_CONTENT_SCHEMA_VERSION},
           "games": ${catalog.games.size},
           "composers": ${catalog.composers.size},
-          "songs": ${catalog.songs.size}
+          "songs": ${catalog.songs.size},
+          "sheetFiles": ${catalog.files.files.count { it.kind == FixtureFile.Kind.PDF }},
+          "imageFiles": ${catalog.files.files.count { it.kind == FixtureFile.Kind.IMAGE }}
         }
     """.trimIndent() + "\n"
 
