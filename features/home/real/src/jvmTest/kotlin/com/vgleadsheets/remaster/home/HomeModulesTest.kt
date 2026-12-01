@@ -41,12 +41,15 @@ import net.sigmabeta.sage.time.TimeProvider
 import net.sigmabeta.sage.ui.SageStringId
 import net.sigmabeta.sage.ui.StringProvider
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNotEquals
+import org.junit.Assert.assertTrue
 import org.junit.Test
 import java.lang.reflect.Proxy
 import kotlin.coroutines.EmptyCoroutineContext
 import kotlin.random.Random
 import kotlin.time.Duration.Companion.days
+import kotlin.time.Duration.Companion.milliseconds
 import kotlin.time.Instant
 
 class HomeModulesTest {
@@ -107,6 +110,84 @@ class HomeModulesTest {
         val provider = SystemRandomProvider()
 
         assertNotEquals(provider.randomFor("a").nextLong(), provider.randomFor("a").nextLong())
+    }
+
+    @Test
+    fun recentSongsHideWhenEveryPlayIsJustOutsideTheLastFourDays() {
+        val state = recentSongsState(NOW, listOf(NOW - FOUR_DAYS - 1.milliseconds, NOW - FOUR_DAYS - 1.days))
+
+        assertFalse(state.shouldShow)
+    }
+
+    @Test
+    fun recentSongsShowWhenAPlayIsJustInsideTheLastFourDays() {
+        val state = recentSongsState(NOW, listOf(NOW - FOUR_DAYS + 1.milliseconds, NOW - FOUR_DAYS + 2.milliseconds))
+
+        assertTrue(state.shouldShow)
+    }
+
+    @Test
+    fun recentSongsShowWhenTheNewestPlayIsExactlyFourDaysOldAsWithinIncludesTheBoundary() {
+        val state = recentSongsState(NOW, listOf(NOW - FOUR_DAYS, NOW - FOUR_DAYS - 1.days))
+
+        assertTrue(state.shouldShow)
+    }
+
+    @Test
+    fun recentSongsHideWhenNoSongWasEverPlayed() {
+        assertFalse(recentSongsState(NOW, emptyList()).shouldShow)
+    }
+
+    @Test
+    fun recentSongsShowWhenOnlyOneOfSeveralPlaysFallsInsideTheLastFourDays() {
+        val state = recentSongsState(
+            NOW,
+            listOf(NOW - 1.days, NOW - FOUR_DAYS - 1.milliseconds, NOW - 30.days),
+        )
+
+        assertTrue(state.shouldShow)
+    }
+
+    @Test
+    fun recentSongsShowWhenAPlayHasAFutureTimestampFromClockSkew() {
+        assertTrue(recentSongsState(NOW, listOf(NOW + 1.days, NOW + 2.days)).shouldShow)
+    }
+
+    private fun recentSongsState(now: Instant, playTimes: List<Instant>): HomeModuleState {
+        val songs = SONGS.associateBy { it.id }
+        val history = SongHistoryRepository(
+            songHistoryDataSource = stub<SongHistoryDataSource>(
+                "getRecentSongs" to {
+                    flowOf(
+                        playTimes.mapIndexed { index, playTime ->
+                            val song = SONGS[index % SONGS.size]
+                            SongHistoryEntry(song.id, playTime.ms(), index.toLong())
+                        }
+                    )
+                },
+            ),
+            gamePlayCountDataSource = stub(),
+            composerPlayCountDataSource = stub(),
+            songPlayCountDataSource = stub(),
+            tagValuePlayCountDataSource = stub(),
+            gameDataSource = stub(),
+            composerDataSource = stub(),
+            tagValueDataSource = stub(),
+            songDataSource = stub("getOneByIdSync" to { args -> songs.getValue(args[0] as Long) }),
+            coroutineScope = CoroutineScope(EmptyCoroutineContext),
+            dispatchers = SageDispatchers(Dispatchers.Unconfined, Dispatchers.Unconfined, Dispatchers.Unconfined, Dispatchers.Unconfined),
+            hatchet = stub(fallback = { null }),
+        )
+        val module = RecentSongsModule(
+            history,
+            stub<StringProvider>("getString" to { args -> (args[0] as SageStringId).toString() }),
+            FakeTime(now),
+            stub<DelayManager>("shouldDelay" to { false }),
+        )
+
+        return runBlocking {
+            (module.setup().toList().last() as LCE.Content).data
+        }
     }
 
     private fun combinedOutput(now: Instant, randomProvider: RandomProvider): Map<String, HomeModuleState> {
@@ -215,6 +296,7 @@ class HomeModulesTest {
 
         private val NOW = Instant.parse("2026-06-15T12:00:00Z")
         private val PLAY_TIME = Instant.parse("2026-06-14T12:00:00Z")
+        private val FOUR_DAYS = 4.days
 
         private val SHUFFLED_MODULES = listOf(
             "MostPlaysSongsModule",
