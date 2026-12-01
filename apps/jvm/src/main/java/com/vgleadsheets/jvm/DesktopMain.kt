@@ -32,7 +32,7 @@ import java.net.URI
  * `exitApplication` here. Sheet rendering is wired via the graph's Coil [ImageLoader] (PDFBox-backed
  * decoder), registered as the process singleton before the first composition.
  */
-fun runDesktop(graph: JvmVglsGraph) = application {
+fun runDesktop(graph: JvmVglsGraph, args: Array<String> = emptyArray()) = application {
     // Mirror android's ImagesModule: make the graph's PDF ImageLoader the singleton the shared UI's
     // AsyncImage/rememberAsyncImagePainter pick up. Set before any sheet composes.
     SingletonImageLoader.setSafe { graph.imageLoader }
@@ -71,6 +71,15 @@ fun runDesktop(graph: JvmVglsGraph) = application {
                             ActivityEvent.Restart -> Unit
                         }
                     }
+                }
+                // A link given on the command line opens over Home; the VM holds it until the
+                // navigator attaches. Invalid or absent: the app opens normally.
+                LaunchedEffect(navViewModel) {
+                    openLaunchLink(
+                        args = args,
+                        openLink = navViewModel::openLink,
+                        onInvalid = { graph.hatchet.w("Ignoring invalid link: $it") },
+                    )
                 }
                 RemasterAppUi(modifier = Modifier.fillMaxSize())
             }
