@@ -1,6 +1,9 @@
 package com.vgleadsheets.di
 
 import com.vgleadsheets.fixture.FixtureConstants
+import com.vgleadsheets.remaster.home.HomeModuleProvider
+import com.vgleadsheets.remaster.home.HomeSectionOrder
+import com.vgleadsheets.remaster.home.ProviderHomeSectionOrder
 import com.vgleadsheets.remaster.home.RandomProvider
 import com.vgleadsheets.remaster.home.SeededRandomProvider
 import dev.zacsweers.metro.BindingContainer
@@ -30,4 +33,10 @@ object ClockModule {
     @Provides
     @SingleIn(AppScope::class)
     fun provideHomeRandomProvider(): RandomProvider = SeededRandomProvider(FixtureConstants.SEED)
+
+    /** Equal-priority Home sections in module order, not in whichever order their modules finish loading. */
+    @Provides
+    @SingleIn(AppScope::class)
+    fun provideHomeSectionOrder(provider: HomeModuleProvider): HomeSectionOrder =
+        ProviderHomeSectionOrder.of(provider)
 }
