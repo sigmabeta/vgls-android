@@ -119,11 +119,12 @@ whenever the main repo is pushed, ensure the pinned `sage` commit is already pus
 
 ### Issue tracker
 
-Issues and specs live as local markdown under `.scratch/<feature-slug>/`. See `docs/agents/issue-tracker.md`.
+Configured in the agent's machine-level instructions, not in this repo. `.scratch/` is read-only
+legacy history; never write new tickets there.
 
 ### Triage labels
 
-Five canonical roles, label strings equal to role names, recorded as `Status:` lines. See `docs/agents/triage-labels.md`.
+Five canonical roles, label strings equal to role names. See `docs/agents/triage-labels.md`.
 
 ### Domain docs
 

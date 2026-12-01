@@ -14,7 +14,4 @@ label strings used in this repo's issue tracker.
 When a skill mentions a role (e.g. "apply the AFK-ready triage label"), use the corresponding label
 string from this table.
 
-This repo tracks issues as local markdown (see `issue-tracker.md`), so the label string is recorded
-as the value of a `Status:` line near the top of each issue file rather than as a tracker label.
-
 Edit the "Label in our tracker" column to match whatever vocabulary you actually use.

@@ -75,5 +75,5 @@ ktlint.html
 # Kotlin 2.0
 .kotlin/
 
-# Local-markdown issue tracker
+# Legacy local issue notes
 .scratch/
