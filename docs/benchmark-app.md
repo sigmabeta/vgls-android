@@ -86,7 +86,7 @@ What it does, in order:
    list/collage composables (`CrossfadeImage`, `CollageLayout`) hold bitmaps only for as long as they are composed
    (they read Coil's cache, they don't keep their own), so destroying the activities drops them. The receiver does not read
    an `ImageLoader` from the graph: the graph builds a new one per read (a second disk cache on the same directory).
-3. **Rewrites user content in place** (`UserContentResetter`, `:vgls:common:fixture:reset`). The pristine
+3. **Rewrites user content in place** (`UserContentResetter`, `:vgls:common:fixture:reset:real`). The pristine
    `user-content-database` is copied from the APK's assets to the cache directory and opened as a second Room database
    (rollback journal, closed and deleted afterwards). Its rows are read into memory, then every table (plays, counts,
    favorites, searches, offline marks, settings, and the AUTOINCREMENT counters) is emptied and refilled with bound values
@@ -175,7 +175,7 @@ change the others' ids or order.
 ### `ui.sheet_paging`
 
 - **Start**: the Deep link `songs/viewer/<id>/0` (sent to the benchmark package explicitly), for the lowest-id Fixture
-  song with six pages (the maximum; chosen by `firstSongWithPageCount` in `:vgls:common:fixture:api`, host-tested). The
+  song with six pages (the maximum; chosen by `firstSongWithPageCount` in `:vgls:common:fixture:api`, host-tested in `:vgls:common:fixture:real`). The
   seed refuses to run if the app restored a different Fixture than the one the test generates, since the id would be
   wrong.
 - **Ready**: page 1's content description (`<title> from <game>, page 1`; every pager page carries one, and it is the only
@@ -221,7 +221,7 @@ image-bearing row, whether or not the image has loaded; the macrobenchmark's `St
   (`LoadingItem`, `LoadingTextItem`) use none of them, so a skeleton is not content.
 - `RemasteredActivity` provides the local from `ActivityGraph.firstContentReporterFactory`, which keeps the activity
   module the same in every build type. The app module binds it per variant: `src/benchmark/.../FirstContentModule`
-  returns a reporter that calls `reportFullyDrawn()` through `OnceReporter` (host-tested in `:vgls:common:fixture:api`:
+  returns a reporter that calls `reportFullyDrawn()` through `OnceReporter` (host-tested in `:vgls:common:fixture:real`:
   once per Activity however many rows compose, again for a recreated Activity), and the `src/nonBenchmark` twin returns
   null. In debug and release the local stays null: a null check per image, no `OnceReporter` class, no report.
   Desktop never provides it.
@@ -254,3 +254,18 @@ image-bearing row, whether or not the image has loaded; the macrobenchmark's `St
 - **Immersive confirmation**: Android's first-time "viewing full screen" prompt can cover a touch when a screen goes
   immersive. Home does not trigger it; the viewer does, and the seed pre-confirms it (see `ui.sheet_paging`).
 - `adb uninstall com.vgleadsheets.benchmark` and `com.vgleadsheets.benchmark.macro` remove both packages.
+
+## Modules
+
+The Fixture is split by layer, each with a README:
+
+| Module | Holds |
+|---|---|
+| `:vgls:common:fixture:api` | Constants, catalog value types, request resolver, broadcast parsing, Scenario target helpers |
+| `:vgls:common:fixture:real` | Generator, sheet PDFs and images, the hash, the restorer, `OnceReporter` |
+| `:vgls:common:fixture:database:real` | Room writer, manifest and file writer, the generator Gradle tasks and their consumable configurations |
+| `:vgls:common:fixture:fake` | `FixtureVglsApi`, the benchmark variant's API stand-in |
+| `:vgls:common:fixture:reset:real` | `UserContentResetter` |
+| `:benchmark` | The Scenarios and test classes |
+
+Only the app's `benchmark` variant depends on them; debug and release contain no fixture class or asset.

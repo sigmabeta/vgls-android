@@ -66,7 +66,7 @@ class FixtureFiles private constructor(
     /** The file for an image URL: an IGDB cover at any size, or a composer photo. */
     @Suppress("ReturnCount")
     fun image(url: String): FixtureFile? {
-        IGDB_URL.matchEntire(url)?.let { match ->
+        FixtureConstants.IGDB_URL.matchEntire(url)?.let { match ->
             val gameId = gameIdByImageId[match.groupValues[1]] ?: return null
             return byPath[coverPath(gameId)]
         }
@@ -148,10 +148,9 @@ class FixtureFiles private constructor(
         const val PHOTO_WIDTH = 480
         const val PHOTO_HEIGHT = 640
 
-        const val VOCALS = "Vocals"
-        val PARTS = listOf("C", "Bb", "Eb", "F", "G", "Alto", "Bass", VOCALS)
+        const val VOCALS = FixtureConstants.VOCALS_PART
+        val PARTS = FixtureConstants.SHEET_PARTS
 
-        private val IGDB_URL = Regex("""https://images\.igdb\.com/igdb/image/upload/t_[^/]+/([A-Za-z0-9_-]+)\.[a-z]+""")
         private val COMPOSER_URL = Regex("""https://fixture\.invalid/composer/(\d+)\.jpg""")
 
         fun pdfPath(pages: Int, variant: Int) = "pdf/p$pages-v${variant.toString().padStart(2, '0')}.pdf"

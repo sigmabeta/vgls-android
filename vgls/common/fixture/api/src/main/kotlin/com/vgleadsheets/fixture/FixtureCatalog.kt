@@ -1,5 +1,8 @@
 package com.vgleadsheets.fixture
 
+import java.util.concurrent.ConcurrentHashMap
+import java.util.concurrent.ConcurrentMap
+
 data class FixtureGame(
     val id: Long,
     val name: String,
@@ -72,11 +75,11 @@ data class FixtureCatalog(
     val favoriteGameIds: List<Long>,
     val favoriteComposerIds: List<Long>,
 ) {
-    /** Hash of the logical content above; unaffected by how it is stored. */
-    val hash: String by lazy { FixtureHash.of(this) }
-
     val songsById: Map<Long, FixtureSong> by lazy { songs.associateBy { it.id } }
 
-    /** The sheet and image files the catalog's requests resolve to; derived, so never stored. */
-    val files: FixtureFiles by lazy { FixtureFiles.of(this) }
+    /**
+     * Values other modules derive from this catalog (the hash, the files), kept so each is computed
+     * once. Not part of the catalog's equality; see `FixtureCatalog.hash` and `.files` in `:fixture:real`.
+     */
+    val derived: ConcurrentMap<String, Any> = ConcurrentHashMap()
 }

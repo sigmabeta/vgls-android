@@ -2,6 +2,8 @@ package com.vgleadsheets.fixture.real
 
 import com.vgleadsheets.fixture.FixtureFile
 import com.vgleadsheets.fixture.FixtureGenerator
+import com.vgleadsheets.fixture.files
+import com.vgleadsheets.fixture.hash
 import org.apache.pdfbox.Loader
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNotNull

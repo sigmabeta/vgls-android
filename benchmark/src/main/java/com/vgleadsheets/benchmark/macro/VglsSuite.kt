@@ -8,6 +8,7 @@ import androidx.test.uiautomator.Until
 import com.vgleadsheets.fixture.FixtureConstants
 import com.vgleadsheets.fixture.FixtureGenerator
 import com.vgleadsheets.fixture.ScrollTargets
+import com.vgleadsheets.fixture.hash
 import com.vgleadsheets.fixture.paging.ViewerControlsGate
 import com.vgleadsheets.fixture.paging.firstPageDescription
 import com.vgleadsheets.fixture.paging.firstSongWithPageCount

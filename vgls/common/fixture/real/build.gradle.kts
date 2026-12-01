@@ -2,65 +2,13 @@ plugins {
     alias(libs.plugins.sage.jvm)
 }
 
+// The Fixture's content and its host-side machinery: the generator, the sheet PDFs and images, the hash,
+// the restorer and the once-only reporter. Generated from a seed in model terms, so neither Room nor
+// Android is involved.
 dependencies {
     api(projects.vgls.common.fixture.api)
-    implementation(projects.vgls.android.database.real)
-    implementation(libs.room.runtime)
-    implementation(libs.sqlite.bundled)
-    implementation(libs.kotlinx.coroutines.core)
 
     testImplementation(libs.junit4)
+    // The desktop app's own PDF reader, as an independent check that the generated sheets are valid.
     testImplementation(libs.pdfbox)
-}
-
-// Writes both Room databases and the manifest for the benchmark Fixture. The task classpath holds the
-// generator and the Room entities/databases, so a content or schema change reruns it; nothing else is
-// an input, and the outputs are cacheable.
-val fixtureOutputDir = layout.buildDirectory.dir("fixture/databases")
-
-val generateFixtureDatabases = tasks.register<JavaExec>("generateFixtureDatabases") {
-    group = "verification"
-    description = "Generates the Fixture's catalog and user-content databases and manifest."
-    classpath = sourceSets["main"].runtimeClasspath
-    mainClass.set("com.vgleadsheets.fixture.real.GenerateFixtureDatabasesKt")
-    args(fixtureOutputDir.get().asFile.absolutePath)
-    outputs.dir(fixtureOutputDir)
-    outputs.cacheIf { true }
-}
-
-// Consumers (the benchmark build's assets) wire this directory without knowing how it is produced.
-val fixtureDatabases by configurations.creating {
-    isCanBeConsumed = true
-    isCanBeResolved = false
-}
-
-artifacts {
-    add(fixtureDatabases.name, fixtureOutputDir) {
-        builtBy(generateFixtureDatabases)
-    }
-}
-
-// Writes the sheet PDFs, cover and photo JPEGs and their index. Same inputs as the databases task: the
-// classpath holds the generator, so a change to it (or to the PDF/image code) reruns this.
-val fixtureFilesDir = layout.buildDirectory.dir("fixture/files")
-
-val generateFixtureFiles = tasks.register<JavaExec>("generateFixtureFiles") {
-    group = "verification"
-    description = "Generates the Fixture's sheet PDFs and images, and the index of which request gets which file."
-    classpath = sourceSets["main"].runtimeClasspath
-    mainClass.set("com.vgleadsheets.fixture.real.GenerateFixtureFilesKt")
-    args(fixtureFilesDir.get().asFile.absolutePath)
-    outputs.dir(fixtureFilesDir)
-    outputs.cacheIf { true }
-}
-
-val fixtureFiles by configurations.creating {
-    isCanBeConsumed = true
-    isCanBeResolved = false
-}
-
-artifacts {
-    add(fixtureFiles.name, fixtureFilesDir) {
-        builtBy(generateFixtureFiles)
-    }
 }

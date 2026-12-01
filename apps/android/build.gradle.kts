@@ -65,8 +65,8 @@ val fixtureFiles by configurations.creating {
 }
 
 dependencies {
-    fixtureDatabases(project(path = ":vgls:common:fixture:real", configuration = "fixtureDatabases"))
-    fixtureFiles(project(path = ":vgls:common:fixture:real", configuration = "fixtureFiles"))
+    fixtureDatabases(project(path = ":vgls:common:fixture:database:real", configuration = "fixtureDatabases"))
+    fixtureFiles(project(path = ":vgls:common:fixture:database:real", configuration = "fixtureFiles"))
 }
 
 // Fixture part -> where it lands under the benchmark APK's assets. Adding a part is one entry here.
@@ -324,9 +324,10 @@ dependencies {
 
     // The Fixture, its restore code and its API stand-ins exist only in the benchmark variant.
     add("benchmarkImplementation", projects.vgls.common.fixture.api)
-    add("benchmarkImplementation", projects.vgls.common.fixture.network)
+    add("benchmarkImplementation", projects.vgls.common.fixture.real)
+    add("benchmarkImplementation", projects.vgls.common.fixture.fake)
     add("benchmarkImplementation", libs.support.sqlite)
-    add("benchmarkImplementation", projects.vgls.common.fixture.reset)
+    add("benchmarkImplementation", projects.vgls.common.fixture.reset.real)
     add("benchmarkImplementation", projects.vgls.android.database.real)
     add("benchmarkImplementation", libs.room.runtime)
     add("benchmarkImplementation", libs.kotlinx.coroutines.core)

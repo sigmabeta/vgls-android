@@ -9,6 +9,7 @@ import com.vgleadsheets.fixture.FixtureConstants
 import com.vgleadsheets.fixture.FixtureConstants.CLOCK_MS
 import com.vgleadsheets.fixture.FixtureConstants.MS_PER_DAY
 import com.vgleadsheets.fixture.FixtureGenerator
+import com.vgleadsheets.fixture.hash
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.runBlocking
 import org.junit.Assert.assertEquals

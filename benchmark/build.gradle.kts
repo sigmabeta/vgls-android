@@ -60,4 +60,6 @@ dependencies {
     implementation(projects.vgls.common.nav.api)
     // The restore/reset broadcast parsers and the Fixture hash recorder (host-tested there).
     implementation(projects.vgls.common.fixture.api)
+    // The Fixture itself: the benchmark picks its Scenarios' targets from the generated catalog.
+    implementation(projects.vgls.common.fixture.real)
 }

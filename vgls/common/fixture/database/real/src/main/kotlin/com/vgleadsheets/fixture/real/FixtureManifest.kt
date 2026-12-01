@@ -2,6 +2,8 @@ package com.vgleadsheets.fixture.real
 
 import com.vgleadsheets.fixture.FixtureCatalog
 import com.vgleadsheets.fixture.FixtureFile
+import com.vgleadsheets.fixture.files
+import com.vgleadsheets.fixture.hash
 import java.io.File
 
 /** The small JSON file stored beside the databases: the hash, seed and fixed clock results are keyed by. */

@@ -9,6 +9,7 @@ dependencies {
     implementation(libs.kotlinx.coroutines.core)
 
     testImplementation(projects.vgls.common.fixture.api)
+    testImplementation(projects.vgls.common.fixture.database.real)
     testImplementation(projects.vgls.common.fixture.real)
     testImplementation(projects.vgls.android.database.real)
     testImplementation(libs.sqlite.bundled)

@@ -2,6 +2,7 @@ package com.vgleadsheets.fixture.real
 
 import com.vgleadsheets.fixture.FixtureCatalog
 import com.vgleadsheets.fixture.FixtureFile
+import com.vgleadsheets.fixture.files
 import java.awt.image.BufferedImage
 import java.io.File
 import javax.imageio.IIOImage

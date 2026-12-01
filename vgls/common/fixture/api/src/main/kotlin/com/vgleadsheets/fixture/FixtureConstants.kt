@@ -37,6 +37,15 @@ object FixtureConstants {
     /** Repeated plays are spread over this many days before the clock, starting at the minimum age + 1. */
     const val OLDEST_PLAY_DAYS = 90
 
+    /** The Vocals part: a song's sheet for it follows its lyric page count. */
+    const val VOCALS_PART = "Vocals"
+
+    /** Every part a sheet can be requested for, as the downloader names them. */
+    val SHEET_PARTS = listOf("C", "Bb", "Eb", "F", "G", "Alto", "Bass", VOCALS_PART)
+
+    /** An IGDB cover URL at any size; group 1 is the image id. The app requests these, so the Fixture serves them. */
+    val IGDB_URL = Regex("""https://images\.igdb\.com/igdb/image/upload/t_[^/]+/([A-Za-z0-9_-]+)\.[a-z]+""")
+
     const val CATALOG_DATABASE_NAME = "vgls-database"
     const val USER_CONTENT_DATABASE_NAME = "user-content-database"
     const val MANIFEST_NAME = "fixture-manifest.json"

@@ -2,8 +2,9 @@ package com.vgleadsheets.fixture
 
 /**
  * Answers "which bundled file serves this request?" from the generated `index.json`, so the benchmark app
- * needs no catalog. It mirrors [FixtureFiles.sheet] and [FixtureFiles.image] (a host test compares the two
- * over every request the catalog can produce). Results are paths relative to the files directory.
+ * needs no catalog. It mirrors `FixtureFiles.sheet` and `FixtureFiles.image` in `:vgls:common:fixture:real`
+ * (a host test there compares the two over every request the catalog can produce). Results are paths
+ * relative to the files directory.
  *
  * Anything the index doesn't list is null: the caller must fail loudly rather than fall back to the network.
  */
@@ -22,12 +23,12 @@ class FixtureRequestResolver private constructor(
         val stem = fileName.removeSuffix(PDF_SUFFIX)
         val isAlternate = stem.endsWith(ALT_SUFFIX)
         val paths = sheets[stem.removeSuffix(ALT_SUFFIX)]
-        val valid = partApiId in FixtureFiles.PARTS && fileName.endsWith(PDF_SUFFIX)
+        val valid = partApiId in FixtureConstants.SHEET_PARTS && fileName.endsWith(PDF_SUFFIX)
         return when {
             paths == null || !valid -> null
 
             // Alternate Vocals resolves like Vocals: the page count follows the lyric sheet.
-            partApiId == FixtureFiles.VOCALS -> paths.lyric
+            partApiId == FixtureConstants.VOCALS_PART -> paths.lyric
 
             isAlternate -> paths.alt
 
@@ -37,15 +38,13 @@ class FixtureRequestResolver private constructor(
 
     /** The file for an image URL (an IGDB cover at any size, or a composer photo). */
     fun image(url: String): String? {
-        IGDB_URL.matchEntire(url)?.let { return covers[it.groupValues[1]] }
+        FixtureConstants.IGDB_URL.matchEntire(url)?.let { return covers[it.groupValues[1]] }
         return composerPhotos[url]
     }
 
     companion object {
         private const val PDF_SUFFIX = ".pdf"
         private const val ALT_SUFFIX = " [ALT]"
-
-        private val IGDB_URL = Regex("""https://images\.igdb\.com/igdb/image/upload/t_[^/]+/([A-Za-z0-9_-]+)\.[a-z]+""")
 
         private val SHEET_ENTRY = Regex(
             """"([^"]+)":\s*\{"main":\s*(null|"[^"]*"),\s*"alt":\s*(null|"[^"]*"),\s*"lyric":\s*(null|"[^"]*")\}""",
