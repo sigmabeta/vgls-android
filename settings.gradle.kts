@@ -138,6 +138,8 @@ include(
     ":vgls:common:analytics:fake",
     ":vgls:common:conversion:api",
     ":vgls:common:environment:api",
+    ":vgls:common:fixture:api",
+    ":vgls:common:fixture:real",
     ":vgls:common:strings:api",
     ":vgls:common:database:api",
     ":vgls:common:nav:api",
