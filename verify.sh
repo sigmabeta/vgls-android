@@ -20,6 +20,7 @@
 #
 # Usage:
 #   ./verify.sh                       # run everything
+#   ./verify.sh host-test             # JVM unit tests only (every module's jvmTest/test; not Paparazzi)
 #   ./verify.sh detekt screenshot     # run only the named task(s)
 #   ./verify.sh --skip-apps           # everything except the heavy android builds (debug + release APK)
 #   ./verify.sh --rerun               # force every task to re-run (Gradle --rerun-tasks)
@@ -42,6 +43,7 @@ ALL_TASKS=(
   "ktlint|gradle|ktlintCheck --continue"
   "detekt|gradle|detekt --continue"
   "screenshot|gradle|:vgls:android:ui:previews:real:verifyPaparazziDebug --continue"
+  "host-test|gradle|hostTest --continue"
   "shared-build|gradle|:apps:jvm:classes"
   "apk|gradle|:apps:android:assembleDebug"
   "apk-release|gradle|:apps:android:assembleRelease"

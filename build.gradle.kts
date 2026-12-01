@@ -50,3 +50,19 @@ subprojects {
         }
     }
 }
+
+// Host (JVM) tests for every module, picked up automatically: KMP `jvmTest` and plain JVM `test`.
+// android `testDebugUnitTest` is left out (nothing uses it). The Paparazzi previews module is excluded: its snapshot tests have their own job and need the LFS goldens.
+val hostTestTaskNames = setOf("jvmTest", "test")
+val hostTestExcludedPaths = setOf(":vgls:android:ui:previews:real")
+tasks.register("hostTest") {
+    group = "verification"
+    description = "Runs every module's JVM unit tests (not Paparazzi screenshot tests)."
+    subprojects
+        .filter { it.path !in hostTestExcludedPaths }
+        .forEach { sub ->
+            // Name-based lookup via withType keeps this lazy: a broad `tasks.matching` would realize
+            // every registered task, including android ones that fail to create outside a real build.
+            dependsOn(sub.tasks.withType<Test>().matching { it.name in hostTestTaskNames })
+        }
+}
