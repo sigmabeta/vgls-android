@@ -58,6 +58,8 @@ dependencies {
     implementation(libs.sage.testing.perfbenchDevice)
     // `DeepLink.SCHEME`, so the benchmark names the scheme the app registers rather than a copy that can drift.
     implementation(projects.vgls.common.nav.api)
+    // The trace-section names the app opens, so a Scenario sums the same strings.
+    implementation(projects.vgls.common.trace.api)
     // The restore/reset broadcast parsers and the Fixture hash recorder (host-tested there).
     implementation(projects.vgls.common.fixture.api)
     // The Fixture itself: the benchmark picks its Scenarios' targets from the generated catalog.

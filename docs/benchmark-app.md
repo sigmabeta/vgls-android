@@ -109,7 +109,7 @@ variant's assets through the AGP variant API.
 
 `./scripts/benchmark/device-ui.sh` measures the `ui` axis on every attached phone and compares each with its own
 Baseline. The `:benchmark` module (`com.android.test`, self-instrumenting, matches the app's `benchmark` build type)
-holds only what is VGLeadSheets': the app under test and each Scenario's recipe (`VglsSuite`), and a test class that
+holds only what is VGLeadSheets': the app under test and each Scenario's recipe (`VglsScenarios`), and a test class that
 hands them to SAGE's `DeviceBench`. Launching, settling, strokes, position checks, measuring and writing the result
 are SAGE's `perfbench-device`; the Baseline flow is SAGE's `device-common.sh`. The test APK is non-debuggable, like the
 app: a debuggable APK runs the harness's own Kotlin several times slower.
@@ -156,9 +156,9 @@ change the others' ids or order.
 
 | Scenario | Deep link | Ready when | Trace sections |
 | --- | --- | --- | --- |
-| `ui.games_scroll` | `games` | "Browse by Game" | `GridImage`, `CrossfadeImage` |
-| `ui.songs_scroll` | `songs` | "Browse All Sheets" | `VGLS.PdfThumbnail`, `VGLS.CrossfadeSheet`, `VGLS.PdfRenderPage` |
-| `ui.composers_scroll` | `composers` | "Browse by Composer" | `GridImage`, `CrossfadeImage` |
+| `ui.games_scroll` | `games` | "Browse by Game" | all five |
+| `ui.songs_scroll` | `songs` | "Browse All Sheets" | all five |
+| `ui.composers_scroll` | `composers` | "Browse by Composer" | all five |
 | `ui.game_detail_scroll` | `games/<id>` | "Composers on VGLS" or "Sheets on VGLS" | all five |
 
 - Every one is launched by Deep link to the benchmark package (SAGE's `StartPoint.DeepLink` names the package
@@ -170,7 +170,9 @@ change the others' ids or order.
 - A Deep link to a pushed screen clears the task and puts Home beneath it, so Home's loads also run during the
   landing. The seed pass has warmed them and the settle wait covers them, but Home work can in principle bleed into
   a measured frame; Home draws nothing while covered. If a phone run shows noise only on these Scenarios, look there first.
-- Whether `pages = 2` reaches new rows on each screen, and that every listed section is non-zero, needs a phone.
+- Every one asks for all five sections, so each result carries the image, sheet-thumbnail and PDF sections; a
+  section a screen never composes is left out of its result. Whether `pages = 2` reaches new rows on each screen, and
+  that the sections that should appear are non-zero, needs a phone.
 
 ### `ui.sheet_paging`
 
@@ -196,7 +198,7 @@ change the others' ids or order.
   "Viewing full screen" overlay does not cover the first viewer launch and take UiAutomator's focus. This is a
   device setting that stays after the run; the key is the same before and after API 30.
 
-Scenario ids for both axes live in `VglsSuite`; the startup axis has its own test class (below).
+Scenario ids for both axes live in `VglsScenarios`; the startup axis has its own test class (below).
 
 ## Measuring cold and warm launch
 

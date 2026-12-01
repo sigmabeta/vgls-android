@@ -17,6 +17,7 @@ import com.vgleadsheets.fixture.restore.BenchmarkBroadcast
 import com.vgleadsheets.fixture.restore.FixtureHashRecorder
 import com.vgleadsheets.nav.DeepLink
 import com.vgleadsheets.nav.Destination
+import com.vgleadsheets.trace.TraceSections
 import java.util.regex.Pattern
 import kotlinx.serialization.json.buildJsonObject
 import kotlinx.serialization.json.put
@@ -34,6 +35,7 @@ import net.sigmabeta.sage.perfbench.device.StartPoint
 import net.sigmabeta.sage.perfbench.device.Stroke
 import net.sigmabeta.sage.perfbench.device.StrokeDirection
 import net.sigmabeta.sage.perfbench.device.UiSpec
+import net.sigmabeta.sage.perfbench.device.launchChecked
 
 /**
  * What is specific to VGLeadSheets: the app under test, its Scenario ids and each Scenario's recipe.
@@ -49,7 +51,7 @@ import net.sigmabeta.sage.perfbench.device.UiSpec
  * - **Reset** (before every iteration): puts user content back and clears Coil's memory cache in the
  *   running process, so each iteration starts from the same state with a warm process.
  */
-internal object VglsSuite {
+internal object VglsScenarios {
     const val TARGET_PACKAGE = "com.vgleadsheets.benchmark"
 
     private const val RESTORE_RECEIVER = "$TARGET_PACKAGE/com.vgleadsheets.benchmark.BenchmarkRestoreReceiver"
@@ -108,7 +110,17 @@ internal object VglsSuite {
 
     // Image sections: SAGE's GridImage/CrossfadeImage; sheet sections: the app's own.
     private val IMAGE_SECTIONS = listOf("GridImage", "CrossfadeImage")
-    private val SHEET_SECTIONS = listOf("VGLS.PdfThumbnail", "VGLS.CrossfadeSheet", "VGLS.PdfRenderPage")
+    private val SHEET_SECTIONS = listOf(
+        TraceSections.PDF_THUMBNAIL,
+        TraceSections.CROSSFADE_SHEET,
+        TraceSections.PDF_RENDER_PAGE,
+    )
+
+    /**
+     * What every list Scenario asks for, so each result carries the image, sheet-thumbnail and PDF sections
+     * (a section the screen never composes is simply left out of its result).
+     */
+    private val ALL_SECTIONS = IMAGE_SECTIONS + SHEET_SECTIONS
 
     /** The Fixture game with the most songs, so its detail screen is long enough to scroll. */
     private val gameDetailId: Long by lazy { ScrollTargets.gameWithMostSongs(FixtureGenerator.generate()) }
@@ -152,7 +164,7 @@ internal object VglsSuite {
         start = StartPoint.DeepLink(Destination.HOME.noArgs()),
         ready = Ready(landing = By.text(HOME_SECTION_TITLES)),
         // Image sections come from SAGE's GridImage/CrossfadeImage; the sheet sections are the app's own.
-        traceSections = IMAGE_SECTIONS + SHEET_SECTIONS,
+        traceSections = ALL_SECTIONS,
         gesture = { cycles -> cycle(ScrollerKind.VERTICAL, cycles, "Home", pages = HOME_PAGES) },
     )
 
@@ -164,42 +176,39 @@ internal object VglsSuite {
      * nothing, yet its image requests are not traced as this screen's sections.
      */
 
-    private fun gamesScroll(): UiSpec = uiSpec(
-        id = "ui.games_scroll",
-        testName = "gamesScroll",
-        start = StartPoint.DeepLink(Destination.GAMES_LIST.noArgs()),
-        ready = Ready(landing = By.text(GAMES_TITLE)),
-        traceSections = IMAGE_SECTIONS,
-        gesture = { cycles -> cycle(ScrollerKind.VERTICAL, cycles, "Games", pages = LIST_PAGES) },
+    private fun gamesScroll(): UiSpec =
+        listScroll("games_scroll", "gamesScroll", "Games", Destination.GAMES_LIST.noArgs(), GAMES_TITLE)
+
+    private fun songsScroll(): UiSpec =
+        listScroll("songs_scroll", "songsScroll", "Songs", Destination.SONGS_LIST.noArgs(), SONGS_TITLE)
+
+    private fun composersScroll(): UiSpec = listScroll(
+        "composers_scroll",
+        "composersScroll",
+        "Composers",
+        Destination.COMPOSERS_LIST.noArgs(),
+        COMPOSERS_TITLE,
     )
 
-    private fun songsScroll(): UiSpec = uiSpec(
-        id = "ui.songs_scroll",
-        testName = "songsScroll",
-        start = StartPoint.DeepLink(Destination.SONGS_LIST.noArgs()),
-        ready = Ready(landing = By.text(SONGS_TITLE)),
-        traceSections = SHEET_SECTIONS,
-        gesture = { cycles -> cycle(ScrollerKind.VERTICAL, cycles, "Songs", pages = LIST_PAGES) },
+    // The game is computed from the generator rather than copied, and checked by a host test (ScrollTargetsTest).
+    private fun gameDetailScroll(): UiSpec = listScroll(
+        "game_detail_scroll",
+        "gameDetailScroll",
+        "Game detail",
+        Destination.GAME_DETAIL.forId(gameDetailId),
+        GAME_DETAIL_HEADERS,
     )
 
-    private fun composersScroll(): UiSpec = uiSpec(
-        id = "ui.composers_scroll",
-        testName = "composersScroll",
-        start = StartPoint.DeepLink(Destination.COMPOSERS_LIST.noArgs()),
-        ready = Ready(landing = By.text(COMPOSERS_TITLE)),
-        traceSections = IMAGE_SECTIONS,
-        gesture = { cycles -> cycle(ScrollerKind.VERTICAL, cycles, "Composers", pages = LIST_PAGES) },
-    )
-
-    private fun gameDetailScroll(): UiSpec = uiSpec(
-        id = "ui.game_detail_scroll",
-        testName = "gameDetailScroll",
-        // Computed from the generator rather than copied, and checked by a host test (ScrollTargetsTest).
-        start = StartPoint.DeepLink(Destination.GAME_DETAIL.forId(gameDetailId)),
-        ready = Ready(landing = By.text(GAME_DETAIL_HEADERS)),
-        traceSections = IMAGE_SECTIONS + SHEET_SECTIONS,
-        gesture = { cycles -> cycle(ScrollerKind.VERTICAL, cycles, "Game detail", pages = LIST_PAGES) },
-    )
+    /** A screen that is one tall vertical list, opened by a Deep link and scrolled [LIST_PAGES] strokes and back. */
+    private fun listScroll(idSuffix: String, testName: String, label: String, route: String, landing: Pattern): UiSpec =
+        uiSpec(
+            id = "ui.$idSuffix",
+            testName = testName,
+            start = StartPoint.DeepLink(route),
+            ready = Ready(landing = By.text(landing)),
+            traceSections = ALL_SECTIONS,
+            gesture = { cycles -> cycle(ScrollerKind.VERTICAL, cycles, label, pages = LIST_PAGES) },
+        )
 
     /**
      * The viewer's six-page (maximum) song: the lowest-id one in the Fixture. The app is the one that
@@ -254,7 +263,11 @@ internal object VglsSuite {
         ),
         // The seed's unmeasured pass pages through every page and back (see seed), then reset clears the
         // in-memory caches, so each iteration renders again. The 10 s play record is undone by reset.
-        traceSections = listOf("VGLS.PdfRenderPage", "VGLS.PdfRenderRegion", "VGLS.CrossfadeSheet"),
+        traceSections = listOf(
+            TraceSections.PDF_RENDER_PAGE,
+            TraceSections.PDF_RENDER_REGION,
+            TraceSections.CROSSFADE_SHEET,
+        ),
         gesture = { cycles -> pageThroughSong(cycles) },
         // The pager settles by itself once its first page shows; nothing here scrolls vertically.
         settleOn = null,
@@ -300,16 +313,17 @@ internal object VglsSuite {
         kind = kind,
         awaitContent = HOME_CONTENT,
         awaitContentTimeoutMs = CONTENT_TIMEOUT_MS,
-        seed = Seed { scope -> seedStartup(scope.device) },
+        seed = Seed { scope -> seedStartup(scope) },
         beforeEach = if (kind == StartupKind.WARM) ::resetWarmProcess else null,
     )
 
     private fun resetWarmProcess(scope: MacrobenchmarkScope) = reset(scope.device)
 
-    private fun seedStartup(device: UiDevice) {
+    private fun seedStartup(scope: MacrobenchmarkScope) {
+        val device = scope.device
         restore(device)
         device.executeShellCommand("am force-stop $TARGET_PACKAGE")
-        device.executeShellCommand(app.launchCommand(StartPoint.Launcher))
+        scope.launchChecked(app, StartPoint.Launcher)
         check(device.wait(Until.hasObject(HOME_CONTENT), CONTENT_TIMEOUT_MS)) {
             "The seed launch never showed Home's content (focused package ${device.currentPackageName})"
         }
@@ -368,7 +382,7 @@ internal object VglsSuite {
         restore(device)
         device.executeShellCommand("am force-stop $TARGET_PACKAGE")
 
-        device.executeShellCommand(app.launchCommand(start))
+        scope.launchChecked(app, start)
         check(device.wait(Until.hasObject(ready.landing), ready.timeoutMs)) {
             "The seed pass never reached its first screen (focused package ${device.currentPackageName})"
         }
@@ -399,7 +413,7 @@ internal object VglsSuite {
         }
     }
 
-    /** Ticket 20's reset: fails the Scenario unless the app answers `RESET_READY`. */
+    /** The reset broadcast: fails the Scenario unless the app answers `RESET_READY`. */
     private fun reset(device: UiDevice) {
         BenchmarkBroadcast.requireResetReady(device.executeShellCommand("am broadcast -n $RESET_RECEIVER"))
     }
