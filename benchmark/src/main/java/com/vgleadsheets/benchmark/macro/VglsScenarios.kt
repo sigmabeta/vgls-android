@@ -226,11 +226,10 @@ internal object VglsScenarios {
 
     /**
      * One stroke's length as a share of the pager's gesture area (its width minus the gesture margins
-     * on both sides, 80% of the screen). A no-fling drag turns the page when it passes half a page
-     * (the pager's snap threshold, with no velocity to decide it); 0.9 x 0.8 = 72% of a page does,
-     * and cannot reach two pages.
+     * on both sides, 80% of the screen). On a phone, a no-fling drag of 30 to 49% of a page turned exactly
+     * one, and one past 50% turned two. 0.5 x 0.8 = 40% of a page sits between the two limits.
      */
-    private const val PAGING_STROKE_PERCENT = 0.9f
+    private const val PAGING_STROKE_PERCENT = 0.5f
 
     private val pagingControlsGate = ViewerControlsGate()
 
