@@ -141,6 +141,7 @@ include(
     ":vgls:common:fixture:api",
     ":vgls:common:fixture:real",
     ":vgls:common:fixture:network",
+    ":vgls:common:fixture:reset",
     ":vgls:common:strings:api",
     ":vgls:common:database:api",
     ":vgls:common:nav:api",

@@ -326,6 +326,10 @@ dependencies {
     add("benchmarkImplementation", projects.vgls.common.fixture.api)
     add("benchmarkImplementation", projects.vgls.common.fixture.network)
     add("benchmarkImplementation", libs.support.sqlite)
+    add("benchmarkImplementation", projects.vgls.common.fixture.reset)
+    add("benchmarkImplementation", projects.vgls.android.database.real)
+    add("benchmarkImplementation", libs.room.runtime)
+    add("benchmarkImplementation", libs.kotlinx.coroutines.core)
 
     // Memory leak detection (Uncomment to enable)
     // debugImplementation(LeakCanary.library)

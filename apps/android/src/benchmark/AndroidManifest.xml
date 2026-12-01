@@ -22,5 +22,19 @@
             android:name="com.vgleadsheets.benchmark.BenchmarkRestoreReceiver"
             android:exported="true"
             android:permission="android.permission.DUMP" />
+
+        <!--
+            Between-iteration reset (see BenchmarkResetReceiver); same protection as the restore receiver.
+        -->
+        <receiver
+            android:name="com.vgleadsheets.benchmark.BenchmarkResetReceiver"
+            android:exported="true"
+            android:permission="android.permission.DUMP" />
+
+        <!-- Starts counting activities before the first one exists; the reset waits for them to be destroyed. -->
+        <provider
+            android:name="com.vgleadsheets.benchmark.BenchmarkTrackerInstaller"
+            android:authorities="${applicationId}.benchmark-tracker"
+            android:exported="false" />
     </application>
 </manifest>
