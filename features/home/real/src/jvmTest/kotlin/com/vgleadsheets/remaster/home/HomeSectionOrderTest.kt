@@ -5,7 +5,6 @@ import net.sigmabeta.sage.components.SectionHeaderListModel
 import net.sigmabeta.sage.ui.StringProvider
 import org.junit.Assert.assertEquals
 import org.junit.Test
-import java.lang.reflect.Proxy
 
 class HomeSectionOrderTest {
     private val names = listOf("Alpha", "Bravo", "Charlie", "Delta")
@@ -57,10 +56,7 @@ class HomeSectionOrderTest {
         ModuleDetails(name, priority) to LCE.Content(HomeModuleState(name, shouldShow = true, title = name))
 
     private fun titles(state: State): List<String> {
-        val strings = Proxy.newProxyInstance(
-            StringProvider::class.java.classLoader,
-            arrayOf(StringProvider::class.java)
-        ) { _, _, _ -> error("unused") } as StringProvider
+        val strings = stub<StringProvider>()
 
         return state.toListItems(strings).filterIsInstance<SectionHeaderListModel>().map { it.title }
     }

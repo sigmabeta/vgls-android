@@ -45,7 +45,6 @@ import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNotEquals
 import org.junit.Assert.assertTrue
 import org.junit.Test
-import java.lang.reflect.Proxy
 import kotlin.coroutines.EmptyCoroutineContext
 import kotlin.random.Random
 import kotlin.time.Duration.Companion.days
@@ -269,25 +268,6 @@ class HomeModulesTest {
             java.time.Instant.ofEpochMilli(timestamp).atZone(java.time.ZoneOffset.UTC).toLocalDate().toString()
 
         override fun longDateTimeText(instant: Instant) = instant.toString()
-    }
-
-    @Suppress("UNCHECKED_CAST")
-    private inline fun <reified T : Any> stub(
-        vararg handlers: Pair<String, (Array<Any?>) -> Any?>,
-        noinline fallback: ((String) -> Any?)? = null,
-    ): T {
-        val byName = handlers.toMap()
-        return Proxy.newProxyInstance(T::class.java.classLoader, arrayOf(T::class.java)) { proxy, method, args ->
-            val handler = byName[method.name]
-            when {
-                handler != null -> handler(args ?: emptyArray())
-                method.name == "toString" -> "stub<${T::class.simpleName}>"
-                method.name == "hashCode" -> System.identityHashCode(proxy)
-                method.name == "equals" -> proxy === args[0]
-                fallback != null -> fallback(method.name)
-                else -> error("Unexpected call to ${T::class.simpleName}.${method.name}")
-            }
-        } as T
     }
 
     private companion object {
