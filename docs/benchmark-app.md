@@ -105,7 +105,7 @@ in one long session, and a stopped-then-restored database file never has to be r
 configuration holding the generated files. Adding an entry stages that directory and adds it to the benchmark
 variant's assets through the AGP variant API.
 
-## Measuring Home scrolling on a phone
+## Measuring list scrolling on a phone
 
 `./scripts/benchmark/device-ui.sh` measures the `ui` axis on every attached phone and compares each with its own
 Baseline. The `:benchmark` module (`com.android.test`, self-instrumenting, matches the app's `benchmark` build type)
@@ -117,7 +117,8 @@ app: a debuggable APK runs the harness's own Kotlin several times slower.
 ```sh
 scripts/benchmark/device-ui.sh                              # first run records a Baseline, later runs compare
 scripts/benchmark/device-ui.sh --record                     # median of 3 passes becomes the Baseline
-scripts/benchmark/device-ui.sh --scenario ui.home_scroll    # one Scenario; never records or compares
+scripts/benchmark/device-ui.sh --scenario ui.home_scroll    # one Scenario (also ui.games_scroll, ui.songs_scroll,
+                                                            # ui.composers_scroll, ui.game_detail_scroll); never records or compares
 scripts/benchmark/device-ui.sh --iterations 5 --threshold 0.95
 ./verify.sh --device-ui                                     # opt-in in the full suite; "no device" (exit 3) is SKIP, not FAIL
 ```
@@ -145,6 +146,31 @@ runs on a device.
   fails the Scenario. After a reset the task is gone, so each launch is a fresh Activity in a warm process.
 - **Result**: carries the Fixture hash, read from the restore's `FIXTURE_READY` line (the app that is measured), never
   recomputed. The broadcast parsing is host-tested in `:vgls:common:fixture:api` (`BenchmarkBroadcast`).
+
+### Games, songs, composers and game detail
+
+`ui.games_scroll`, `ui.songs_scroll`, `ui.composers_scroll` and `ui.game_detail_scroll` use the same protocol as Home
+(`uiSpec`: seed pass, reset before each iteration, no warm-up cycle, `cycle(VERTICAL, 3, pages = 2)` with the exact
+return check). They run after Home, in that order; each can be run alone with `--scenario`, and one failing does not
+change the others' ids or order.
+
+| Scenario | Deep link | Ready when | Trace sections |
+| --- | --- | --- | --- |
+| `ui.games_scroll` | `games` | "Browse by Game" | `GridImage`, `CrossfadeImage` |
+| `ui.songs_scroll` | `songs` | "Browse All Sheets" | `VGLS.PdfThumbnail`, `VGLS.CrossfadeSheet`, `VGLS.PdfRenderPage` |
+| `ui.composers_scroll` | `composers` | "Browse by Composer" | `GridImage`, `CrossfadeImage` |
+| `ui.game_detail_scroll` | `games/<id>` | "Composers on VGLS" or "Sheets on VGLS" | all five |
+
+- Every one is launched by Deep link to the benchmark package (SAGE's `StartPoint.DeepLink` names the package
+  explicitly).
+- `<id>` is the Fixture game with the most songs (`ScrollTargets.gameWithMostSongs`, host-tested to have at least 12
+  songs; the lists' catalog sizes are host-tested too). It is derived from the generator at test time, not copied.
+- Titles can sit in the top bar and show while a list still loads; the settle wait on the list position does the
+  "lands last" work. Game detail's section headers appear only once their data has loaded.
+- A Deep link to a pushed screen clears the task and puts Home beneath it, so Home's loads also run during the
+  landing. The seed pass has warmed them and the settle wait covers them, but Home work can in principle bleed into
+  a measured frame; Home draws nothing while covered. If a phone run shows noise only on these Scenarios, look there first.
+- Whether `pages = 2` reaches new rows on each screen, and that every listed section is non-zero, needs a phone.
 
 The startup axis gets its own test class next to `UiScrollBenchmark`; Scenario ids all live in `VglsSuite`.
 

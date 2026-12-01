@@ -4,6 +4,8 @@ import androidx.benchmark.macro.MacrobenchmarkScope
 import androidx.test.uiautomator.By
 import androidx.test.uiautomator.UiDevice
 import androidx.test.uiautomator.Until
+import com.vgleadsheets.fixture.FixtureGenerator
+import com.vgleadsheets.fixture.ScrollTargets
 import com.vgleadsheets.fixture.restore.BenchmarkBroadcast
 import com.vgleadsheets.fixture.restore.FixtureHashRecorder
 import com.vgleadsheets.nav.DeepLink
@@ -63,6 +65,26 @@ internal object VglsSuite {
      */
     private const val HOME_PAGES = 2
 
+    /** Browse lists are many screens tall; two strokes out is the same reach as Home's. */
+    private const val LIST_PAGES = 2
+
+    private val GAMES_TITLE = Pattern.compile("Browse by Game")
+    private val SONGS_TITLE = Pattern.compile("Browse All Sheets")
+    private val COMPOSERS_TITLE = Pattern.compile("Browse by Composer")
+
+    /**
+     * Game detail's section headers. They are only emitted once their section's data has loaded, so
+     * (unlike a title) they prove the screen's own content landed, and no Home or Browse row carries them.
+     */
+    private val GAME_DETAIL_HEADERS = Pattern.compile("Composers on VGLS|Sheets on VGLS")
+
+    // Image sections: SAGE's GridImage/CrossfadeImage; sheet sections: the app's own.
+    private val IMAGE_SECTIONS = listOf("GridImage", "CrossfadeImage")
+    private val SHEET_SECTIONS = listOf("VGLS.PdfThumbnail", "VGLS.CrossfadeSheet", "VGLS.PdfRenderPage")
+
+    /** The Fixture game with the most songs, so its detail screen is long enough to scroll. */
+    private val gameDetailId: Long by lazy { ScrollTargets.gameWithMostSongs(FixtureGenerator.generate()) }
+
     private val fixture = FixtureHashRecorder()
 
     val app = BenchApp(
@@ -77,7 +99,8 @@ internal object VglsSuite {
         },
     )
 
-    val uiScenarios = listOf(homeScroll())
+    /** Home first, then the four browse Scenarios; the order is the order in the result file. */
+    val uiScenarios = listOf(homeScroll(), gamesScroll(), songsScroll(), composersScroll(), gameDetailScroll())
 
     /** Every Scenario id, so a test class can tell another class's id from a typo. */
     val allIds: List<String> = uiScenarios.map { it.id }
@@ -88,14 +111,53 @@ internal object VglsSuite {
         start = StartPoint.DeepLink(Destination.HOME.noArgs()),
         ready = Ready(landing = By.text(HOME_SECTION_TITLES)),
         // Image sections come from SAGE's GridImage/CrossfadeImage; the sheet sections are the app's own.
-        traceSections = listOf(
-            "GridImage",
-            "CrossfadeImage",
-            "VGLS.PdfThumbnail",
-            "VGLS.CrossfadeSheet",
-            "VGLS.PdfRenderPage",
-        ),
+        traceSections = IMAGE_SECTIONS + SHEET_SECTIONS,
         gesture = { cycles -> cycle(ScrollerKind.VERTICAL, cycles, "Home", pages = HOME_PAGES) },
+    )
+
+    /*
+     * The four Scenarios below are opened by a Deep link to a pushed screen. The launch clears the task
+     * and puts Home beneath it, so Home's loads run during the landing too; they have settled (and the
+     * seed's pass has warmed them) by the time the settle wait on the pushed screen's list returns,
+     * but a late Home emission could still land inside a measured frame. Home is covered, so it draws
+     * nothing, yet its image requests are not traced as this screen's sections.
+     */
+
+    private fun gamesScroll(): UiSpec = uiSpec(
+        id = "ui.games_scroll",
+        testName = "gamesScroll",
+        start = StartPoint.DeepLink(Destination.GAMES_LIST.noArgs()),
+        ready = Ready(landing = By.text(GAMES_TITLE)),
+        traceSections = IMAGE_SECTIONS,
+        gesture = { cycles -> cycle(ScrollerKind.VERTICAL, cycles, "Games", pages = LIST_PAGES) },
+    )
+
+    private fun songsScroll(): UiSpec = uiSpec(
+        id = "ui.songs_scroll",
+        testName = "songsScroll",
+        start = StartPoint.DeepLink(Destination.SONGS_LIST.noArgs()),
+        ready = Ready(landing = By.text(SONGS_TITLE)),
+        traceSections = SHEET_SECTIONS,
+        gesture = { cycles -> cycle(ScrollerKind.VERTICAL, cycles, "Songs", pages = LIST_PAGES) },
+    )
+
+    private fun composersScroll(): UiSpec = uiSpec(
+        id = "ui.composers_scroll",
+        testName = "composersScroll",
+        start = StartPoint.DeepLink(Destination.COMPOSERS_LIST.noArgs()),
+        ready = Ready(landing = By.text(COMPOSERS_TITLE)),
+        traceSections = IMAGE_SECTIONS,
+        gesture = { cycles -> cycle(ScrollerKind.VERTICAL, cycles, "Composers", pages = LIST_PAGES) },
+    )
+
+    private fun gameDetailScroll(): UiSpec = uiSpec(
+        id = "ui.game_detail_scroll",
+        testName = "gameDetailScroll",
+        // Computed from the generator rather than copied, and checked by a host test (ScrollTargetsTest).
+        start = StartPoint.DeepLink(Destination.GAME_DETAIL.forId(gameDetailId)),
+        ready = Ready(landing = By.text(GAME_DETAIL_HEADERS)),
+        traceSections = IMAGE_SECTIONS + SHEET_SECTIONS,
+        gesture = { cycles -> cycle(ScrollerKind.VERTICAL, cycles, "Game detail", pages = LIST_PAGES) },
     )
 
     /**
