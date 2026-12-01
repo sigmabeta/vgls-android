@@ -17,6 +17,7 @@ import dev.zacsweers.metro.createGraphFactory
 import dev.zacsweers.metrox.viewmodel.MetroViewModelFactory
 import net.sigmabeta.sage.logging.Hatchet
 import net.sigmabeta.sage.ui.StringProvider
+import net.sigmabeta.sage.ui.perf.isPerfMeasurementEnabled
 
 /**
  * Owns the application-wide Metro [VglsAppGraph] (the replacement for Hilt's `@HiltAndroidApp`).
@@ -51,6 +52,9 @@ class VglsApplication :
 
     override fun onCreate() {
         super.onCreate()
+        // Shared components and screens wrap their work in SAGE's perf measurement; keep that
+        // visibility in debug builds and skip the timing overhead in release.
+        isPerfMeasurementEnabled = BuildConfig.DEBUG
         WorkManagerOfflineWorkScheduler(this).schedulePeriodicDownload()
     }
 
