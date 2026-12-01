@@ -71,13 +71,17 @@ internal object VglsSuite {
     )
 
     /**
-     * Content that exists only once Home has an image-bearing row: a game's cover, whose accessibility
-     * description is the game's name (every Fixture game name ends in one of the same suffixes). A section
+     * Content that exists only once Home has an image-bearing row: a sheet ("<title> from <game>, page N",
+     * from `SheetPageItem`, which Home's sheet cards wrap; the Fixture's first Home row is sheets) or a game's
+     * cover, whose accessibility description is the game's name (every Fixture game name ends in one of the
+     * same suffixes). A section
      * title is not content (it shows while the section loads), and neither is a skeleton row. This only holds
      * the trace open so the report lands inside the measured window; the time itself is the app's own report.
      */
     private val HOME_CONTENT: BySelector = By.desc(
-        Pattern.compile(".* (${FixtureConstants.GAME_NAME_SUFFIXES.joinToString("|")})"),
+        Pattern.compile(
+            "(.* (${FixtureConstants.GAME_NAME_SUFFIXES.joinToString("|")}))|(.+ from .+, page \\d+)",
+        ),
     )
 
     private const val CONTENT_TIMEOUT_MS = 20_000L
@@ -112,6 +116,7 @@ internal object VglsSuite {
 
     val app = BenchApp(
         targetPackage = TARGET_PACKAGE,
+        launcherActivity = "com.vgleadsheets.remaster.RemasteredActivity",
         deepLinkScheme = DeepLink.SCHEME,
         fixtureHash = { fixture.hash() },
         provenance = {
