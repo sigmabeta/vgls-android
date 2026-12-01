@@ -4,8 +4,13 @@ import androidx.benchmark.macro.MacrobenchmarkScope
 import androidx.test.uiautomator.By
 import androidx.test.uiautomator.UiDevice
 import androidx.test.uiautomator.Until
+import com.vgleadsheets.fixture.FixtureConstants
 import com.vgleadsheets.fixture.FixtureGenerator
 import com.vgleadsheets.fixture.ScrollTargets
+import com.vgleadsheets.fixture.paging.ViewerControlsGate
+import com.vgleadsheets.fixture.paging.firstPageDescription
+import com.vgleadsheets.fixture.paging.firstSongWithPageCount
+import com.vgleadsheets.fixture.paging.showsSheetPage
 import com.vgleadsheets.fixture.restore.BenchmarkBroadcast
 import com.vgleadsheets.fixture.restore.FixtureHashRecorder
 import com.vgleadsheets.nav.DeepLink
@@ -18,9 +23,12 @@ import net.sigmabeta.sage.perfbench.device.Gestures
 import net.sigmabeta.sage.perfbench.device.Ready
 import net.sigmabeta.sage.perfbench.device.ScrollerKind
 import net.sigmabeta.sage.perfbench.device.Seed
+import net.sigmabeta.sage.perfbench.device.ScrollerFinder
 import net.sigmabeta.sage.perfbench.device.SettleState
 import net.sigmabeta.sage.perfbench.device.SettleTracker
 import net.sigmabeta.sage.perfbench.device.StartPoint
+import net.sigmabeta.sage.perfbench.device.Stroke
+import net.sigmabeta.sage.perfbench.device.StrokeDirection
 import net.sigmabeta.sage.perfbench.device.UiSpec
 
 /**
@@ -99,11 +107,16 @@ internal object VglsSuite {
         },
     )
 
-    /** Home first, then the four browse Scenarios; the order is the order in the result file. */
-    val uiScenarios = listOf(homeScroll(), gamesScroll(), songsScroll(), composersScroll(), gameDetailScroll())
+    /**
+     * Home first, then the four browse Scenarios, then sheet paging; the order is the order in the result file.
+     * Lazy: the recipes read properties declared further down, which are not initialised yet here.
+     */
+    val uiScenarios: List<UiSpec> by lazy {
+        listOf(homeScroll(), gamesScroll(), songsScroll(), composersScroll(), gameDetailScroll(), sheetPaging())
+    }
 
     /** Every Scenario id, so a test class can tell another class's id from a typo. */
-    val allIds: List<String> = uiScenarios.map { it.id }
+    val allIds: List<String> by lazy { uiScenarios.map { it.id } }
 
     private fun homeScroll(): UiSpec = uiSpec(
         id = "ui.home_scroll",
@@ -161,6 +174,85 @@ internal object VglsSuite {
     )
 
     /**
+     * The viewer's six-page (maximum) song: the lowest-id one in the Fixture. The app is the one that
+     * restores the Fixture; this only needs to name the same song, which the seed checks by hash.
+     */
+    private val fixtureCatalog by lazy { FixtureGenerator.generate() }
+    private val pagedSong by lazy { fixtureCatalog.firstSongWithPageCount(FixtureConstants.MAX_PAGE_COUNT) }
+
+    /**
+     * Paging strokes per direction in a cycle: all the way to the last page and back, so every page's
+     * render lands inside the measured window (the first two come from the viewer's own prefetch
+     * and are the only ones the unmeasured seed pass leaves cached).
+     */
+    private val pagingStrokes = FixtureConstants.MAX_PAGE_COUNT - 1
+
+    /**
+     * One stroke's length as a share of the pager's gesture area (its width minus the gesture margins
+     * on both sides, 80% of the screen). A no-fling drag turns the page when it passes half a page
+     * (the pager's snap threshold, with no velocity to decide it); 0.9 x 0.8 = 72% of a page does,
+     * and cannot reach two pages.
+     */
+    private const val PAGING_STROKE_PERCENT = 0.9f
+
+    private val pagingControlsGate = ViewerControlsGate()
+
+    /**
+     * The viewer is a full-screen pager, taller than wide, which SAGE's default scroller finder
+     * takes for a list; it is the only scrollable on screen, so the biggest one is it.
+     */
+    private val pagerFinder = ScrollerFinder { device, _ ->
+        device.findObjects(By.scrollable(true))
+            .mapNotNull { node -> runCatching { node.visibleBounds }.getOrNull()?.let { node to it } }
+            .maxByOrNull { (_, bounds) -> bounds.width() * bounds.height() }
+            ?.first
+            ?: error("The viewer exposed no scrollable pager")
+    }
+
+    private fun sheetPaging(): UiSpec = uiSpec(
+        id = "ui.sheet_paging",
+        testName = "sheetPaging",
+        start = StartPoint.DeepLink(Destination.SONG_VIEWER.forTwoArgs(pagedSong.id, 0)),
+        // Each page's image carries "<title> from <game>, page N", the one text the viewer shows once
+        // its controls have hidden; it is also what the position check reads.
+        ready = Ready(
+            landing = By.desc(firstPageDescription()),
+            // The chrome and then the page buttons hide on timers after the screen opens; measuring
+            // before that would include their fades.
+            until = { device ->
+                val barsHidden = !device.hasObject(By.pkg(SYSTEM_UI_PACKAGE))
+                pagingControlsGate.observe(System.nanoTime() / NANOS_PER_MILLI, barsHidden)
+            },
+        ),
+        // The seed's unmeasured pass pages through every page and back (see seed), then reset clears the
+        // in-memory caches, so each iteration renders again. The 10 s play record is undone by reset.
+        traceSections = listOf("VGLS.PdfRenderPage", "VGLS.PdfRenderRegion", "VGLS.CrossfadeSheet"),
+        gesture = { cycles -> pageThroughSong(cycles) },
+        // The pager settles by itself once its first page shows; nothing here scrolls vertically.
+        settleOn = null,
+        scrollerFinder = pagerFinder,
+    )
+
+    /** Turns every page of the song and back, [cycles] times, failing unless each stroke turned exactly one page. */
+    private fun Gestures.pageThroughSong(cycles: Int) {
+        val start = position(ScrollerKind.HORIZONTAL)
+        check(start.showsSheetPage(1)) { "The viewer did not start on page 1: $start" }
+        repeat(cycles) { cycle ->
+            for (direction in listOf(StrokeDirection.RIGHT, StrokeDirection.LEFT)) {
+                repeat(pagingStrokes) { step ->
+                    stroke(ScrollerKind.HORIZONTAL, Stroke(direction, PAGING_STROKE_PERCENT))
+                    val expected = if (direction == StrokeDirection.RIGHT) step + 2 else pagingStrokes - step
+                    val now = position(ScrollerKind.HORIZONTAL)
+                    check(now.showsSheetPage(expected)) {
+                        "Stroke ${step + 1} $direction of cycle ${cycle + 1} did not land on page $expected: $now"
+                    }
+                }
+            }
+            checkReturned(ScrollerKind.HORIZONTAL, "The viewer", start, "after cycle ${cycle + 1} of $cycles")
+        }
+    }
+
+    /**
      * A `ui` Scenario with the app's seed and reset protocol attached. The seed needs the Scenario's own
      * start, ready signal and gesture (its unmeasured pass), which is why it is built here.
      */
@@ -171,6 +263,8 @@ internal object VglsSuite {
         ready: Ready,
         traceSections: List<String>,
         gesture: Gestures.(cycles: Int) -> Unit,
+        settleOn: ScrollerKind? = ScrollerKind.VERTICAL,
+        scrollerFinder: ScrollerFinder = ScrollerFinder.Default,
     ) = UiSpec(
         id = id,
         testName = testName,
@@ -178,7 +272,9 @@ internal object VglsSuite {
         ready = ready,
         traceSections = traceSections,
         gesture = gesture,
-        seed = Seed { scope -> seed(scope, start, ready, gesture) },
+        seed = Seed { scope -> seed(scope, start, ready, gesture, scrollerFinder, settleOn) },
+        settleOn = settleOn,
+        scrollerFinder = scrollerFinder,
         beforeEach = { scope -> reset(scope.device) },
         // The spec: its files are on disk before measuring (the seed's pass), not loaded by a warm-up
         // cycle inside every iteration.
@@ -200,8 +296,11 @@ internal object VglsSuite {
         start: StartPoint,
         ready: Ready,
         gesture: Gestures.(cycles: Int) -> Unit,
+        finder: ScrollerFinder,
+        settleOn: ScrollerKind?,
     ) {
         val device = scope.device
+        confirmImmersiveMode(device)
         restore(device)
         device.executeShellCommand("am force-stop $TARGET_PACKAGE")
 
@@ -212,14 +311,28 @@ internal object VglsSuite {
         check(device.wait(Until.hasObject(By.scrollable(true)), ready.timeoutMs)) {
             "The seed pass's screen exposed no scrollable content"
         }
-        val gestures = Gestures(scope)
-        awaitSettled(gestures)
+        val gestures = Gestures(scope, finder)
+        settleOn?.let { awaitSettled(gestures, it) }
         gestures.gesture(SEED_CYCLES)
+    }
+
+    /**
+     * Android shows a one-time "Viewing full screen" overlay the first time an app hides the system bars
+     * (the viewer does); it covers the screen and takes UiAutomator's focus. Marking it as confirmed is
+     * a device setting that outlives the run (the shell may write it; the key is the same before and
+     * after API 30).
+     */
+    private fun confirmImmersiveMode(device: UiDevice) {
+        device.executeShellCommand("settings put secure immersive_mode_confirmations confirmed")
     }
 
     private fun restore(device: UiDevice) {
         val output = device.executeShellCommand("am broadcast -f $INCLUDE_STOPPED_PACKAGES -n $RESTORE_RECEIVER")
         fixture.record(BenchmarkBroadcast.requireFixtureReady(output))
+        // A Scenario that names a song by id needs the app's Fixture to be the one this test generates.
+        check(fixture.hash() == fixtureCatalog.hash) {
+            "The app restored Fixture ${fixture.hash()}, but this test's recipes are for ${fixtureCatalog.hash}"
+        }
     }
 
     /** Ticket 20's reset: fails the Scenario unless the app answers `RESET_READY`. */
@@ -228,12 +341,12 @@ internal object VglsSuite {
     }
 
     /** The library's settle rule, for a pass of ours that runs before the library's own wait does. */
-    private fun awaitSettled(gestures: Gestures) {
+    private fun awaitSettled(gestures: Gestures, kind: ScrollerKind) {
         val clockStart = System.nanoTime()
         val tracker = SettleTracker(startMs = 0)
         while (true) {
             val now = (System.nanoTime() - clockStart) / NANOS_PER_MILLI
-            val reading = runCatching { gestures.position(ScrollerKind.VERTICAL) }.getOrNull()
+            val reading = runCatching { gestures.position(kind) }.getOrNull()
             when (val state = tracker.observe(now, reading).state) {
                 SettleState.Settled -> return
                 SettleState.Waiting -> Thread.sleep(SettleTracker.SETTLE_POLL_MS)
@@ -242,6 +355,7 @@ internal object VglsSuite {
         }
     }
 
+    private const val SYSTEM_UI_PACKAGE = "com.android.systemui"
     private const val SEED_CYCLES = 1
     private const val NANOS_PER_MILLI = 1_000_000L
 }

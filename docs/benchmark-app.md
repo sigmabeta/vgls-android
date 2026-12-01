@@ -172,6 +172,30 @@ change the others' ids or order.
   a measured frame; Home draws nothing while covered. If a phone run shows noise only on these Scenarios, look there first.
 - Whether `pages = 2` reaches new rows on each screen, and that every listed section is non-zero, needs a phone.
 
+### `ui.sheet_paging`
+
+- **Start**: the Deep link `songs/viewer/<id>/0` (sent to the benchmark package explicitly), for the lowest-id Fixture
+  song with six pages (the maximum; chosen by `firstSongWithPageCount` in `:vgls:common:fixture:api`, host-tested). The
+  seed refuses to run if the app restored a different Fixture than the one the test generates, since the id would be
+  wrong.
+- **Ready**: page 1's content description (`<title> from <game>, page 1`; every pager page carries one, and it is the only
+  text the viewer shows once its controls hide), then the controls have hidden. The chrome hides about 1.5 s after the
+  screen opens and the page buttons 1 s after that; nothing in the accessibility tree says so, so `ViewerControlsGate`
+  waits until the system bars have been out of the tree for 1.5 s, or 4 s after the wait began if they never read as
+  hidden. Measuring starts after that.
+- **Gesture**: five no-fling strokes of 0.9 (of the 80% of the screen width left by the gesture margins, so 72% of a
+  page: past the pager's half-page snap point with no fling velocity, short of two pages) toward the end, then five back.
+  After **every** stroke the page the description names must be the expected one; a stroke that snapped back, or moved
+  two pages, fails the Scenario. At the end of each cycle the position must equal the start exactly. Three cycles.
+- **Sections**: `VGLS.PdfRenderPage`, `VGLS.PdfRenderRegion` and `VGLS.CrossfadeSheet`. Reset clears the in-memory
+  image cache before every iteration, so rendering occurs inside the measured window.
+- **The 10 s play record** (the viewer saves a play after ten seconds): it is a database write, undone by the reset
+  before the next iteration (and the viewer's timer is not running at the start of an iteration, since the reset kills
+  its activity).
+- **Immersive**: the seed runs `settings put secure immersive_mode_confirmations confirmed`, so Android's one-time
+  "Viewing full screen" overlay does not cover the first viewer launch and take UiAutomator's focus. This is a
+  device setting that stays after the run; the key is the same before and after API 30.
+
 The startup axis gets its own test class next to `UiScrollBenchmark`; Scenario ids all live in `VglsSuite`.
 
 ### Gotchas
@@ -179,5 +203,5 @@ The startup axis gets its own test class next to `UiScrollBenchmark`; Scenario i
 - **Wireless adb**: a phone attached over two transports (mDNS and IP) is run twice and collides, so the script skips it
   with a flag. Use one transport per phone.
 - **Immersive confirmation**: Android's first-time "viewing full screen" prompt can cover a touch when a screen goes
-  immersive. Home is not expected to trigger it; the viewer Scenarios will have to deal with it.
+  immersive. Home does not trigger it; the viewer does, and the seed pre-confirms it (see `ui.sheet_paging`).
 - `adb uninstall com.vgleadsheets.benchmark` and `com.vgleadsheets.benchmark.macro` remove both packages.
