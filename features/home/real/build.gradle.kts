@@ -26,6 +26,14 @@ kotlin {
                 implementation(libs.sage.common.di)
             }
         }
+        named("jvmTest") {
+            dependencies {
+                implementation(libs.junit4)
+                implementation(libs.kotlinx.coroutines.core)
+                implementation(projects.vgls.common.database.api)
+                implementation(projects.vgls.common.model.api)
+            }
+        }
         // notif is pure-JVM (sage.jvm); HomeViewModel + the MostPlays*/Notif home modules stay here.
         named("jvmSharedMain") {
             dependencies {

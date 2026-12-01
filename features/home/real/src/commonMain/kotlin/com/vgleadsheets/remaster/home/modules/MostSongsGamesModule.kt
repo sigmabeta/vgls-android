@@ -5,6 +5,7 @@ import com.vgleadsheets.remaster.home.Action
 import com.vgleadsheets.remaster.home.HomeModule
 import com.vgleadsheets.remaster.home.HomeModuleState
 import com.vgleadsheets.remaster.home.Priority
+import com.vgleadsheets.remaster.home.RandomProvider
 import com.vgleadsheets.repository.GameRepository
 import com.vgleadsheets.strings.VglsStringId
 import kotlinx.coroutines.flow.map
@@ -20,6 +21,7 @@ import dev.zacsweers.metro.Inject
 class MostSongsGamesModule @Inject constructor(
     private val gameRepository: GameRepository,
     private val stringProvider: StringProvider,
+    private val randomProvider: RandomProvider,
     delayManager: DelayManager,
 ) : HomeModule(
     priority = Priority.LOW,
@@ -32,7 +34,7 @@ class MostSongsGamesModule @Inject constructor(
     @Suppress("MagicNumber")
     override fun state() = gameRepository
         .getMostSongsGames()
-        .map { it.shuffled().take(10) }
+        .map { it.shuffled(randomProvider.randomFor("MostSongsGamesModule")).take(10) }
         .map { games ->
             LCE.Content(
                 HomeModuleState(

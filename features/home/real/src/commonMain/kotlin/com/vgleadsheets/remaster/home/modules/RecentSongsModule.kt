@@ -18,6 +18,7 @@ import net.sigmabeta.sage.components.SheetPageListModel
 import net.sigmabeta.sage.images.PdfSize
 import net.sigmabeta.sage.list.DelayManager
 import net.sigmabeta.sage.pdf.PdfConfigById
+import net.sigmabeta.sage.time.TimeProvider
 import net.sigmabeta.sage.ui.StringProvider
 import dev.zacsweers.metro.Inject
 import kotlin.time.DurationUnit
@@ -26,6 +27,7 @@ import kotlin.time.toDuration
 class RecentSongsModule @Inject constructor(
     private val songHistoryRepository: SongHistoryRepository,
     private val stringProvider: StringProvider,
+    private val timeProvider: TimeProvider,
     delayManager: DelayManager,
 ) : HomeModule(
     priority = Priority.HIGH,
@@ -85,7 +87,7 @@ class RecentSongsModule @Inject constructor(
     }
 
     private fun List<Pair<SongHistoryEntry, Song>>.areNewEnough(): Boolean {
-        val currentTime = System.currentTimeMillis()
+        val currentTime = timeProvider.now().toEpochMilliseconds()
         return !none {
             (it.first.timeMs - currentTime) < MAXIMUM_AGE_DAYS.toDuration(DurationUnit.DAYS).inWholeMilliseconds
         }
