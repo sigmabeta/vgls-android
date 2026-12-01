@@ -186,7 +186,7 @@ change the others' ids or order.
   waits until the system bars have been out of the tree for 1.5 s, or 4 s after the wait began if they never read as
   hidden. Measuring starts after that.
 - **Gesture**: five no-fling strokes of 0.5 (of the 80% of the screen width left by the gesture margins, so 40% of a
-  page: past the pager's half-page snap point with no fling velocity, short of two pages) toward the end, then five back.
+  page: on a phone 30 to 49% turned exactly one page, and past 50% turned two) toward the end, then five back.
   After **every** stroke the page the description names must be the expected one; a stroke that snapped back, or moved
   two pages, fails the Scenario. At the end of each cycle the position must equal the start exactly. Three cycles.
 - **Sections**: `VGLS.PdfRenderPage`, `VGLS.PdfRenderRegion` and `VGLS.CrossfadeSheet`. Reset clears the in-memory
