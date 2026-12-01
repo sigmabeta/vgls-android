@@ -104,3 +104,54 @@ in one long session, and a stopped-then-restored database file never has to be r
 `apps/android/build.gradle.kts` has `benchmarkFixtureAssets`, a map from an assets sub-path to a Gradle
 configuration holding the generated files. Adding an entry stages that directory and adds it to the benchmark
 variant's assets through the AGP variant API.
+
+## Measuring Home scrolling on a phone
+
+`./scripts/benchmark/device-ui.sh` measures the `ui` axis on every attached phone and compares each with its own
+Baseline. The `:benchmark` module (`com.android.test`, self-instrumenting, matches the app's `benchmark` build type)
+holds only what is VGLeadSheets': the app under test and each Scenario's recipe (`VglsSuite`), and a test class that
+hands them to SAGE's `DeviceBench`. Launching, settling, strokes, position checks, measuring and writing the result
+are SAGE's `perfbench-device`; the Baseline flow is SAGE's `device-common.sh`. The test APK is non-debuggable, like the
+app: a debuggable APK runs the harness's own Kotlin several times slower.
+
+```sh
+scripts/benchmark/device-ui.sh                              # first run records a Baseline, later runs compare
+scripts/benchmark/device-ui.sh --record                     # median of 3 passes becomes the Baseline
+scripts/benchmark/device-ui.sh --scenario ui.home_scroll    # one Scenario; never records or compares
+scripts/benchmark/device-ui.sh --iterations 5 --threshold 0.95
+./verify.sh --device-ui                                     # opt-in in the full suite; "no device" (exit 3) is SKIP, not FAIL
+```
+
+Defaults: 5 iterations, threshold 0.95, median of 3 for `--record`. Baselines live under
+`build/perfbench-baseline/device` (never committed); `VGLS_PERF_BASELINE` points elsewhere.
+CI compiles `:benchmark` (`:benchmark:compileBenchmarkKotlin`) and lints it; it neither assembles the minified APK nor
+runs on a device.
+
+### `ui.home_scroll`
+
+- **Start**: the launcher intent, so what is measured is Home itself. Ready when one of Home's section titles shows.
+  A title shows while its content still loads, so the settle wait (the list's position, which changes as sections land,
+  must hold still for 1 s) is what waits for Home to finish.
+- **Gesture**: SAGE's no-fling `cycle` on the vertical list: two strokes toward the end, then back past the top; the
+  texts and offsets must be identical at the end of every cycle, or the Scenario fails. Three cycles per iteration.
+- **Sections**: `GridImage`, `CrossfadeImage` (SAGE's image composables) and `VGLS.PdfThumbnail`, `VGLS.CrossfadeSheet`,
+  `VGLS.PdfRenderPage` (the app's). A section that recorded nothing is left out of the result, so check on a
+  device that all five are present with non-zero sums.
+- **Seed** (once per Scenario, after the compilation reset, unmeasured): restore broadcast with `-f 32`
+  (`FLAG_INCLUDE_STOPPED_PACKAGES`, because a fresh install is a stopped package) and require `FIXTURE_READY`; force-stop;
+  one unmeasured pass of the Scenario so the images and sheets it shows are on disk. There is **no warm-up cycle per
+  iteration** (`warmUpCycles = 0`).
+- **Before every iteration**: the reset broadcast above, which must answer `RESET_READY`; `RESET_FAILED` or no answer
+  fails the Scenario. After a reset the task is gone, so each launch is a fresh Activity in a warm process.
+- **Result**: carries the Fixture hash, read from the restore's `FIXTURE_READY` line (the app that is measured), never
+  recomputed. The broadcast parsing is host-tested in `:vgls:common:fixture:api` (`BenchmarkBroadcast`).
+
+The startup axis gets its own test class next to `UiScrollBenchmark`; Scenario ids all live in `VglsSuite`.
+
+### Gotchas
+
+- **Wireless adb**: a phone attached over two transports (mDNS and IP) is run twice and collides, so the script skips it
+  with a flag. Use one transport per phone.
+- **Immersive confirmation**: Android's first-time "viewing full screen" prompt can cover a touch when a screen goes
+  immersive. Home is not expected to trigger it; the viewer Scenarios will have to deal with it.
+- `adb uninstall com.vgleadsheets.benchmark` and `com.vgleadsheets.benchmark.macro` remove both packages.

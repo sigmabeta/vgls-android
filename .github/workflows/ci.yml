@@ -158,6 +158,10 @@ jobs:
       # job compiles. Compile only; the minified benchmark APK is built when measuring.
       - name: Compile benchmark sources
         run: ./gradlew :apps:android:compileBenchmarkKotlin --build-cache --no-configuration-cache --no-daemon --max-workers=4
+      # The :benchmark test module (Scenarios, driver glue). Compile only: nothing assembles the minified APK
+      # or runs on a device in CI. Its ktlint and detekt run in the static-analysis job with every module's.
+      - name: Compile benchmark test module
+        run: ./gradlew :benchmark:compileBenchmarkKotlin --build-cache --no-configuration-cache --no-daemon --max-workers=4
       - uses: actions/upload-artifact@v4
         with:
           name: debug-apk

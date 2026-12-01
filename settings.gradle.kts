@@ -104,6 +104,7 @@ rootProject.name = "VGLeadSheets"
 include(
     ":apps:android",
     ":apps:jvm",
+    ":benchmark",
 
     ":vgls:android:activity:real",
     ":vgls:android:bitmaps:real",

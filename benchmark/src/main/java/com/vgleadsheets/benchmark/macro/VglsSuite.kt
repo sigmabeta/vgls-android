@@ -1,0 +1,185 @@
+package com.vgleadsheets.benchmark.macro
+
+import androidx.benchmark.macro.MacrobenchmarkScope
+import androidx.test.uiautomator.By
+import androidx.test.uiautomator.UiDevice
+import androidx.test.uiautomator.Until
+import com.vgleadsheets.fixture.restore.BenchmarkBroadcast
+import com.vgleadsheets.fixture.restore.FixtureHashRecorder
+import com.vgleadsheets.nav.DeepLink
+import com.vgleadsheets.nav.Destination
+import java.util.regex.Pattern
+import kotlinx.serialization.json.buildJsonObject
+import kotlinx.serialization.json.put
+import net.sigmabeta.sage.perfbench.device.BenchApp
+import net.sigmabeta.sage.perfbench.device.Gestures
+import net.sigmabeta.sage.perfbench.device.Ready
+import net.sigmabeta.sage.perfbench.device.ScrollerKind
+import net.sigmabeta.sage.perfbench.device.Seed
+import net.sigmabeta.sage.perfbench.device.SettleState
+import net.sigmabeta.sage.perfbench.device.SettleTracker
+import net.sigmabeta.sage.perfbench.device.StartPoint
+import net.sigmabeta.sage.perfbench.device.UiSpec
+
+/**
+ * What is specific to VGLeadSheets: the app under test, its Scenario ids and each Scenario's recipe.
+ * Launching, settling, strokes, position checks, measuring and writing the result are SAGE's
+ * perfbench-device.
+ *
+ * The app is the minified `benchmark` build (`com.vgleadsheets.benchmark`), which opens on the
+ * generated Fixture and has no network. Everything a Scenario needs from it goes through the two
+ * broadcast receivers documented in `docs/benchmark-app.md`:
+ *
+ * - **Restore** (once per Scenario, in the seed): puts the Fixture databases in place. The result's
+ *   Fixture hash is the one the app reports here, not one computed by the test.
+ * - **Reset** (before every iteration): puts user content back and clears Coil's memory cache in the
+ *   running process, so each iteration starts from the same state with a warm process.
+ */
+internal object VglsSuite {
+    const val TARGET_PACKAGE = "com.vgleadsheets.benchmark"
+
+    private const val RESTORE_RECEIVER = "$TARGET_PACKAGE/com.vgleadsheets.benchmark.BenchmarkRestoreReceiver"
+    private const val RESET_RECEIVER = "$TARGET_PACKAGE/com.vgleadsheets.benchmark.BenchmarkResetReceiver"
+
+    /**
+     * `Intent.FLAG_INCLUDE_STOPPED_PACKAGES`: a freshly installed app is in the stopped state and
+     * would not get the broadcast.
+     */
+    private const val INCLUDE_STOPPED_PACKAGES = 32
+
+    /**
+     * Home's section titles (the app's `home_section_*` strings). A title shows while its content is
+     * still loading, so it proves Home composed, not that its modules finished; the settle wait that
+     * follows is what waits for sections to land (see [homeScroll]).
+     */
+    private val HOME_SECTION_TITLES = Pattern.compile(
+        "Jump Back In|Songs You're Stuck On|Frequently Played (Games|Composers|Tags)|" +
+            "Popular Games|Prolific Composers|Try These Songs|RNG Take the Wheel",
+    )
+
+    /**
+     * Strokes toward the end per Home cycle: Home is several screens tall, so one stroke never leaves
+     * the first one. Check on a device that the image and sheet sections come out non-zero.
+     */
+    private const val HOME_PAGES = 2
+
+    private val fixture = FixtureHashRecorder()
+
+    val app = BenchApp(
+        targetPackage = TARGET_PACKAGE,
+        deepLinkScheme = DeepLink.SCHEME,
+        fixtureHash = { fixture.hash() },
+        provenance = {
+            buildJsonObject {
+                put("build", "benchmark")
+                put("fixtureReady", fixture.ready().data)
+            }
+        },
+    )
+
+    val uiScenarios = listOf(homeScroll())
+
+    /** Every Scenario id, so a test class can tell another class's id from a typo. */
+    val allIds: List<String> = uiScenarios.map { it.id }
+
+    private fun homeScroll(): UiSpec = uiSpec(
+        id = "ui.home_scroll",
+        testName = "homeScroll",
+        start = StartPoint.DeepLink(Destination.HOME.noArgs()),
+        ready = Ready(landing = By.text(HOME_SECTION_TITLES)),
+        // Image sections come from SAGE's GridImage/CrossfadeImage; the sheet sections are the app's own.
+        traceSections = listOf(
+            "GridImage",
+            "CrossfadeImage",
+            "VGLS.PdfThumbnail",
+            "VGLS.CrossfadeSheet",
+            "VGLS.PdfRenderPage",
+        ),
+        gesture = { cycles -> cycle(ScrollerKind.VERTICAL, cycles, "Home", pages = HOME_PAGES) },
+    )
+
+    /**
+     * A `ui` Scenario with the app's seed and reset protocol attached. The seed needs the Scenario's own
+     * start, ready signal and gesture (its unmeasured pass), which is why it is built here.
+     */
+    private fun uiSpec(
+        id: String,
+        testName: String,
+        start: StartPoint,
+        ready: Ready,
+        traceSections: List<String>,
+        gesture: Gestures.(cycles: Int) -> Unit,
+    ) = UiSpec(
+        id = id,
+        testName = testName,
+        start = start,
+        ready = ready,
+        traceSections = traceSections,
+        gesture = gesture,
+        seed = Seed { scope -> seed(scope, start, ready, gesture) },
+        beforeEach = { scope -> reset(scope.device) },
+        // The spec: its files are on disk before measuring (the seed's pass), not loaded by a warm-up
+        // cycle inside every iteration.
+        warmUpCycles = 0,
+    )
+
+    /**
+     * Runs once per Scenario, after the compilation reset (which reinstalls the app) and unmeasured:
+     *
+     * 1. restore the Fixture and require its ready signal;
+     * 2. force-stop, because a database must not be replaced under a live process;
+     * 3. one unmeasured pass of the Scenario, so the images and sheets it shows are on disk
+     *    (downloaded from the Fixture, rendered and cached) before the first measured iteration.
+     *
+     * The app is left running; the reset that precedes every iteration then returns it to the known state.
+     */
+    private fun seed(
+        scope: MacrobenchmarkScope,
+        start: StartPoint,
+        ready: Ready,
+        gesture: Gestures.(cycles: Int) -> Unit,
+    ) {
+        val device = scope.device
+        restore(device)
+        device.executeShellCommand("am force-stop $TARGET_PACKAGE")
+
+        device.executeShellCommand(app.launchCommand(start))
+        check(device.wait(Until.hasObject(ready.landing), ready.timeoutMs)) {
+            "The seed pass never reached its first screen (focused package ${device.currentPackageName})"
+        }
+        check(device.wait(Until.hasObject(By.scrollable(true)), ready.timeoutMs)) {
+            "The seed pass's screen exposed no scrollable content"
+        }
+        val gestures = Gestures(scope)
+        awaitSettled(gestures)
+        gestures.gesture(SEED_CYCLES)
+    }
+
+    private fun restore(device: UiDevice) {
+        val output = device.executeShellCommand("am broadcast -f $INCLUDE_STOPPED_PACKAGES -n $RESTORE_RECEIVER")
+        fixture.record(BenchmarkBroadcast.requireFixtureReady(output))
+    }
+
+    /** Ticket 20's reset: fails the Scenario unless the app answers `RESET_READY`. */
+    private fun reset(device: UiDevice) {
+        BenchmarkBroadcast.requireResetReady(device.executeShellCommand("am broadcast -n $RESET_RECEIVER"))
+    }
+
+    /** The library's settle rule, for a pass of ours that runs before the library's own wait does. */
+    private fun awaitSettled(gestures: Gestures) {
+        val clockStart = System.nanoTime()
+        val tracker = SettleTracker(startMs = 0)
+        while (true) {
+            val now = (System.nanoTime() - clockStart) / NANOS_PER_MILLI
+            val reading = runCatching { gestures.position(ScrollerKind.VERTICAL) }.getOrNull()
+            when (val state = tracker.observe(now, reading).state) {
+                SettleState.Settled -> return
+                SettleState.Waiting -> Thread.sleep(SettleTracker.SETTLE_POLL_MS)
+                is SettleState.TimedOut -> error("The seed pass's screen never held still (last reading ${state.last})")
+            }
+        }
+    }
+
+    private const val SEED_CYCLES = 1
+    private const val NANOS_PER_MILLI = 1_000_000L
+}
