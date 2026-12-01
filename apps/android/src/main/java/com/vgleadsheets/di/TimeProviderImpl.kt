@@ -14,13 +14,16 @@ import kotlin.time.Instant
  * locale-aware date formatting is done here with java.time (available on minSdk 26+ and desktop JVM).
  * Replaces the old threeten-based ThreeTenImpl.
  */
-class TimeProviderImpl : TimeProvider {
-    override fun now(): Instant = Clock.System.now()
+class TimeProviderImpl(
+    // Injectable so the benchmark build can pin "now"; every read of the time here goes through it.
+    private val clock: Clock = Clock.System,
+) : TimeProvider {
+    override fun now(): Instant = clock.now()
 
     override fun localDateFromString(date: String): LocalDate? = runCatching { LocalDate.parse(date) }.getOrNull()
 
     override fun longDateTextFromMillis(timestamp: Long): String? {
-        val ms = if (timestamp == 0L) System.currentTimeMillis() else timestamp
+        val ms = if (timestamp == 0L) clock.now().toEpochMilliseconds() else timestamp
         return LONG_DATE.format(java.time.Instant.ofEpochMilli(ms))
     }
 

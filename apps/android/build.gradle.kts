@@ -1,5 +1,6 @@
 import java.util.Properties
 import com.android.build.api.dsl.ApplicationBuildType
+import javax.inject.Inject
 
 plugins {
     alias(libs.plugins.vgls.android.app)
@@ -24,6 +25,62 @@ if (googlePlayTrack != null) {
     play {
         track.set(googlePlayTrack)
         artifactDir.set(file("build/outputs/bundle/release/"))
+    }
+}
+
+// Copies one Fixture part into a directory the benchmark variant adds to its assets, under assetPath.
+abstract class StageFixtureAssets : DefaultTask() {
+    @get:InputFiles
+    @get:PathSensitive(PathSensitivity.RELATIVE)
+    abstract val source: ConfigurableFileCollection
+
+    @get:Input
+    abstract val assetPath: Property<String>
+
+    @get:OutputDirectory
+    abstract val outputDirectory: DirectoryProperty
+
+    @get:Inject
+    abstract val fileSystem: FileSystemOperations
+
+    @TaskAction
+    fun stage() {
+        fileSystem.sync {
+            from(source)
+            into(outputDirectory.dir(assetPath))
+        }
+    }
+}
+
+// The Fixture's generated files, resolved from the modules that produce them. Only the benchmark variant
+// bundles them (see androidComponents below), so debug and release never see them.
+val fixtureDatabases by configurations.creating {
+    isCanBeConsumed = false
+    isCanBeResolved = true
+}
+
+dependencies {
+    fixtureDatabases(project(path = ":vgls:common:fixture:real", configuration = "fixtureDatabases"))
+}
+
+// Fixture part -> where it lands under the benchmark APK's assets. Adding a part is one entry here.
+val benchmarkFixtureAssets = mapOf(
+    "fixture/databases" to fixtureDatabases,
+)
+
+val stageBenchmarkFixtureAssets = benchmarkFixtureAssets.map { (assetPath, files) ->
+    tasks.register<StageFixtureAssets>("stageBenchmark${assetPath.split('/').joinToString("") { it.replaceFirstChar(Char::uppercase) }}") {
+        source.from(files)
+        this.assetPath.set(assetPath)
+        outputDirectory.set(layout.buildDirectory.dir("generated/benchmarkFixtureAssets/$assetPath"))
+    }
+}
+
+androidComponents {
+    onVariants(selector().withBuildType("benchmark")) { variant ->
+        stageBenchmarkFixtureAssets.forEach { stage ->
+            variant.sources.assets?.addGeneratedSourceDirectory(stage, StageFixtureAssets::outputDirectory)
+        }
     }
 }
 
@@ -138,6 +195,10 @@ android {
             getByName(buildType).java.directories.add(
                 if (checkShouldIncludeFirebase()) "src/firebase/java" else "src/noFirebase/java"
             )
+            // The shipping builds take the real clock, APIs and HTTP clients; src/benchmark holds the Fixture
+            // twins of these, and nothing from it may reach debug or release.
+            getByName(buildType).java.directories.add("src/nonBenchmark/java")
+            getByName(buildType).kotlin.directories.add("src/nonBenchmark/java")
         }
         getByName("benchmark").java.directories.add("src/noFirebase/java")
     }
@@ -253,6 +314,11 @@ dependencies {
         implementation(libs.sage.common.perf)
         implementation(projects.vgls.common.analytics.fake)
     }
+
+    // The Fixture, its restore code and its API stand-ins exist only in the benchmark variant.
+    add("benchmarkImplementation", projects.vgls.common.fixture.api)
+    add("benchmarkImplementation", projects.vgls.common.fixture.network)
+    add("benchmarkImplementation", libs.support.sqlite)
 
     // Memory leak detection (Uncomment to enable)
     // debugImplementation(LeakCanary.library)

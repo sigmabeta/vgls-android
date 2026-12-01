@@ -1,8 +1,6 @@
 package com.vgleadsheets.di
 
 import android.content.Context
-import com.vgleadsheets.remaster.home.RandomProvider
-import com.vgleadsheets.remaster.home.SystemRandomProvider
 import com.vgleadsheets.BuildConfig
 import com.vgleadsheets.appcomm.ActionDeserializer
 import com.vgleadsheets.dispatchers.DelayManagerImpl
@@ -36,7 +34,6 @@ import net.sigmabeta.sage.settings.DebugSettingsManager
 import net.sigmabeta.sage.settings.GeneralSettingsManager
 import net.sigmabeta.sage.settings.environment.EnvironmentManager
 import net.sigmabeta.sage.storage.common.Storage
-import net.sigmabeta.sage.time.TimeProvider
 import net.sigmabeta.sage.di.AppScope
 import net.sigmabeta.sage.ui.StringProvider
 
@@ -87,14 +84,6 @@ fun provideStringProvider(): StringProvider = runBlocking { VglsStringProvider(l
         coroutineScope,
         dispatchers,
     )
-
-    @Provides
-    @SingleIn(AppScope::class)
-    fun provideTime(): TimeProvider = TimeProviderImpl()
-
-    @Provides
-    @SingleIn(AppScope::class)
-    fun provideHomeRandomProvider(): RandomProvider = SystemRandomProvider()
 
     @Provides
     @SingleIn(AppScope::class)

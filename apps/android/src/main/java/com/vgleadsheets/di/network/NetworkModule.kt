@@ -79,6 +79,9 @@ object NetworkModule {
         networkStatusProvider: NetworkStatusProvider,
         hatchet: Hatchet,
     ): HttpClient = HttpClient(OkHttp) {
+        engine {
+            config { applyVariantNetworkPolicy() }
+        }
         install(ContentNegotiation) {
             json(Json { ignoreUnknownKeys = true })
         }
@@ -106,9 +109,9 @@ object NetworkModule {
         appInfo: AppInfo,
         @Named("HttpLoggingInterceptor") logger: Interceptor,
     ): OkHttpClient = if (appInfo.isDebug) {
-        OkHttpClient.Builder().addNetworkInterceptor(logger).build()
+        OkHttpClient.Builder().applyVariantNetworkPolicy().addNetworkInterceptor(logger).build()
     } else {
-        OkHttpClient()
+        OkHttpClient.Builder().applyVariantNetworkPolicy().build()
     }
 
     @Provides

@@ -45,6 +45,8 @@ ALL_TASKS=(
   "screenshot|gradle|:vgls:android:ui:previews:real:verifyPaparazziDebug --continue"
   "host-test|gradle|hostTest --continue"
   "shared-build|gradle|:apps:jvm:classes"
+  # The benchmark variant's own sources (Fixture bindings, restore receiver); the minified APK is not built.
+  "benchmark-compile|gradle|:apps:android:compileBenchmarkKotlin"
   "apk|gradle|:apps:android:assembleDebug"
   "apk-release|gradle|:apps:android:assembleRelease"
 )
