@@ -31,6 +31,7 @@ import androidx.compose.ui.unit.dp
 import coil3.compose.AsyncImagePainter
 import coil3.compose.rememberAsyncImagePainter
 import coil3.request.ImageRequest
+import com.vgleadsheets.trace.TraceSections
 import kotlinx.coroutines.delay
 import com.vgleadsheets.bitmaps.SheetConstants
 import net.sigmabeta.sage.components.ErrorStateListModel
@@ -40,6 +41,7 @@ import net.sigmabeta.sage.ui.composables.utils.ImageSize
 import com.vgleadsheets.images.LoadingIndicatorConfig
 import net.sigmabeta.sage.images.PdfSize
 import net.sigmabeta.sage.pdf.PdfConfigById
+import net.sigmabeta.sage.ui.composables.subs.TraceSection
 import net.sigmabeta.sage.ui.composables.text
 import com.vgleadsheets.strings.imageLoadErrorStringId
 import com.vgleadsheets.ui.theme.AppTheme
@@ -52,7 +54,6 @@ import kotlin.math.roundToInt
 private const val RESIZE_DEBOUNCE_MS = 100L
 
 @Composable
-@Suppress("LongMethod", "ReturnCount")
 fun CrossfadeSheet(
     pdfConfigById: PdfConfigById,
     contentDescription: String?,
@@ -61,6 +62,31 @@ fun CrossfadeSheet(
     showDebug: Boolean,
     modifier: Modifier,
     simulateError: Boolean = false
+) {
+    ReportFirstContent()
+    TraceSection(TraceSections.CROSSFADE_SHEET) {
+        CrossfadeSheetContent(
+            pdfConfigById,
+            contentDescription,
+            loadingIndicatorConfig,
+            sheetId,
+            showDebug,
+            modifier,
+            simulateError,
+        )
+    }
+}
+
+@Composable
+@Suppress("LongMethod", "ReturnCount")
+private fun CrossfadeSheetContent(
+    pdfConfigById: PdfConfigById,
+    contentDescription: String?,
+    loadingIndicatorConfig: LoadingIndicatorConfig,
+    sheetId: Long,
+    showDebug: Boolean,
+    modifier: Modifier,
+    simulateError: Boolean,
 ) {
     if (pdfConfigById.pdfSize == PdfSize.FILL) {
         BoxWithConstraints {

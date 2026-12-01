@@ -160,4 +160,6 @@ dependencies {
     implementation(libs.jetbrains.compose.material3)
     implementation(libs.jetbrains.compose.ui)
     implementation(compose.desktop.currentOs)
+
+    testImplementation(libs.junit4)
 }

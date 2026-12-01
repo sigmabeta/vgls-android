@@ -16,6 +16,7 @@ import coil3.compose.AsyncImagePainter
 import coil3.compose.LocalPlatformContext
 import coil3.compose.rememberAsyncImagePainter
 import coil3.request.ImageRequest
+import com.vgleadsheets.trace.TraceSections
 import com.vgleadsheets.ui.theme.LocalSheetColorMode
 import com.vgleadsheets.ui.theme.contentColorFilter
 import com.vgleadsheets.ui.theme.paperColor
@@ -24,12 +25,26 @@ import net.sigmabeta.sage.pdf.PdfConfigById
 import net.sigmabeta.sage.ui.Icon
 import net.sigmabeta.sage.ui.composables.subs.ErrorImage
 import net.sigmabeta.sage.ui.composables.subs.PlaceHolderImage
+import net.sigmabeta.sage.ui.composables.subs.TraceSection
 import net.sigmabeta.sage.ui.composables.utils.ImageSize
 import kotlin.math.roundToInt
 
 /** Draws a [PdfConfigById] source as a paper-coloured, thumbnail-sized page. */
 @Composable
 fun PdfThumbnail(
+    sourceInfo: SourceInfo,
+    imagePlaceholder: Icon,
+    contentDescription: String?,
+    modifier: Modifier,
+) {
+    ReportFirstContent()
+    TraceSection(TraceSections.PDF_THUMBNAIL) {
+        PdfThumbnailContent(sourceInfo, imagePlaceholder, contentDescription, modifier)
+    }
+}
+
+@Composable
+private fun PdfThumbnailContent(
     sourceInfo: SourceInfo,
     imagePlaceholder: Icon,
     contentDescription: String?,

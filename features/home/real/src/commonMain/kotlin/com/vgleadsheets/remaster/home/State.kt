@@ -10,7 +10,8 @@ import net.sigmabeta.sage.list.ListState
 import net.sigmabeta.sage.ui.StringProvider
 
 data class State(
-    val moduleStatesByPriority: Map<ModuleDetails, LCE<HomeModuleState>> = emptyMap()
+    val moduleStatesByPriority: Map<ModuleDetails, LCE<HomeModuleState>> = emptyMap(),
+    val sectionOrder: HomeSectionOrder = ArrivalHomeSectionOrder,
 ) : ListState() {
     override fun title(stringProvider: StringProvider) = TitleBarModel(
         title = stringProvider.getString(VglsStringId.APP_NAME),
@@ -24,7 +25,7 @@ data class State(
 
         val sortedModuleStatesByPriority = moduleStatesByPriority
             .entries
-            .sortedBy { it.key.priority }
+            .sortedWith(compareBy({ it.key.priority }, { sectionOrder.rankOf(it.key) }))
 
         val highestStillLoadingPriority = sortedModuleStatesByPriority
             .firstOrNull {

@@ -6,6 +6,8 @@ import com.vgleadsheets.remaster.home.Action
 import com.vgleadsheets.remaster.home.HomeModule
 import com.vgleadsheets.remaster.home.HomeModuleState
 import com.vgleadsheets.remaster.home.Priority
+import com.vgleadsheets.remaster.home.ageOfMillis
+import com.vgleadsheets.remaster.home.RandomProvider
 import com.vgleadsheets.repository.history.SongHistoryRepository
 import com.vgleadsheets.strings.VglsStringId
 import kotlinx.collections.immutable.persistentListOf
@@ -17,16 +19,17 @@ import net.sigmabeta.sage.components.SheetPageListModel
 import net.sigmabeta.sage.images.PdfSize
 import net.sigmabeta.sage.list.DelayManager
 import net.sigmabeta.sage.pdf.PdfConfigById
-import net.sigmabeta.sage.time.TimeUtils
+import net.sigmabeta.sage.time.TimeProvider
 import net.sigmabeta.sage.ui.StringProvider
 import kotlin.time.Duration
 import kotlin.time.Duration.Companion.days
-import kotlin.time.Instant
 import dev.zacsweers.metro.Inject
 
 class MostPlaysSongsModule @Inject constructor(
     private val songHistoryRepository: SongHistoryRepository,
     private val stringProvider: StringProvider,
+    private val randomProvider: RandomProvider,
+    private val timeProvider: TimeProvider,
     delayManager: DelayManager,
 ) : HomeModule(
     priority = Priority.HIGH,
@@ -40,7 +43,7 @@ class MostPlaysSongsModule @Inject constructor(
         .getMostPlaysSongs()
         .map { list ->
             list.filter { it.first.playCount > 1 }
-                .shuffled()
+                .shuffled(randomProvider.randomFor("MostPlaysSongsModule"))
                 .distinctBy { it.second.id }
         }
         .map { pairs ->
@@ -90,7 +93,7 @@ class MostPlaysSongsModule @Inject constructor(
     }
 
     private fun List<Pair<SongPlayCount, Song>>.areOldEnough() = none {
-        val recordAge = TimeUtils.calculateAgeOf(Instant.fromEpochMilliseconds(it.first.mostRecentPlay))
+        val recordAge = timeProvider.ageOfMillis(it.first.mostRecentPlay)
         val minimumAge = MINIMUM_AGE_DAYS.days
 
         recordAge < minimumAge

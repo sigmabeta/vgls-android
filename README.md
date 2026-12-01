@@ -15,3 +15,9 @@ VGLeadSheets should build and install just like any other Android app:
 ```./gradlew :app:installDebug```
 or
 ```./gradlew :app:installRelease```
+
+## Performance benchmarks
+
+`scripts/benchmark/device-ui.sh` measures scrolling and `scripts/benchmark/device-startup.sh` measures cold and warm launch
+on attached phones against the offline benchmark build.
+See [docs/benchmark-app.md](docs/benchmark-app.md).

@@ -6,6 +6,7 @@ import com.vgleadsheets.remaster.home.Action
 import com.vgleadsheets.remaster.home.HomeModule
 import com.vgleadsheets.remaster.home.HomeModuleState
 import com.vgleadsheets.remaster.home.Priority
+import com.vgleadsheets.remaster.home.ageOfMillis
 import com.vgleadsheets.repository.history.SongHistoryRepository
 import com.vgleadsheets.strings.VglsStringId
 import kotlinx.collections.immutable.persistentListOf
@@ -18,14 +19,15 @@ import net.sigmabeta.sage.components.SheetPageListModel
 import net.sigmabeta.sage.images.PdfSize
 import net.sigmabeta.sage.list.DelayManager
 import net.sigmabeta.sage.pdf.PdfConfigById
+import net.sigmabeta.sage.time.TimeProvider
 import net.sigmabeta.sage.ui.StringProvider
 import dev.zacsweers.metro.Inject
-import kotlin.time.DurationUnit
-import kotlin.time.toDuration
+import kotlin.time.Duration.Companion.days
 
 class RecentSongsModule @Inject constructor(
     private val songHistoryRepository: SongHistoryRepository,
     private val stringProvider: StringProvider,
+    private val timeProvider: TimeProvider,
     delayManager: DelayManager,
 ) : HomeModule(
     priority = Priority.HIGH,
@@ -84,15 +86,11 @@ class RecentSongsModule @Inject constructor(
         return true
     }
 
-    private fun List<Pair<SongHistoryEntry, Song>>.areNewEnough(): Boolean {
-        val currentTime = System.currentTimeMillis()
-        return !none {
-            (it.first.timeMs - currentTime) < MAXIMUM_AGE_DAYS.toDuration(DurationUnit.DAYS).inWholeMilliseconds
-        }
-    }
+    private fun List<Pair<SongHistoryEntry, Song>>.areNewEnough(): Boolean =
+        any { timeProvider.ageOfMillis(it.first.timeMs) <= MAXIMUM_AGE }
 
     companion object {
         private const val MINIMUM_ITEMS = 2
-        private const val MAXIMUM_AGE_DAYS = 4
+        private val MAXIMUM_AGE = 4.days
     }
 }

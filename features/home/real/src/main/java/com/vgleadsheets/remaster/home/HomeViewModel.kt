@@ -47,10 +47,11 @@ class HomeViewModel @Inject constructor(
     private val tagRepository: TagRepository,
     private val randomRepository: RandomRepository,
     private val threeTenTime: TimeProvider,
+    private val sectionOrder: HomeSectionOrder,
 ) : VglsListViewModel<State>() {
     override val screenIdentifier = VglsAnalyticsScreen.HOME
 
-    override fun initialState() = State()
+    override fun initialState() = State(sectionOrder = sectionOrder)
 
     init {
         sendAction(SageAction.InitNoArgs)

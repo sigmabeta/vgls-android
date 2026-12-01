@@ -5,6 +5,7 @@ import com.vgleadsheets.remaster.home.Action
 import com.vgleadsheets.remaster.home.HomeModule
 import com.vgleadsheets.remaster.home.HomeModuleState
 import com.vgleadsheets.remaster.home.Priority
+import com.vgleadsheets.remaster.home.RandomProvider
 import com.vgleadsheets.repository.RandomRepository
 import com.vgleadsheets.repository.history.SongHistoryRepository
 import com.vgleadsheets.strings.VglsStringId
@@ -30,12 +31,13 @@ class NeverPlayedSongModule @Inject constructor(
     private val songHistoryRepository: SongHistoryRepository,
     private val stringProvider: StringProvider,
     private val threeTenTime: TimeProvider,
+    private val randomProvider: RandomProvider,
     delayManager: DelayManager,
 ) : HomeModule(
     priority = Priority.LOW,
     delayManager,
 ) {
-    private val appLaunchTime = System.currentTimeMillis()
+    private val appLaunchTime = threeTenTime.now().toEpochMilliseconds()
 
     override fun loadingType() = LoadingType.PAGE
 
@@ -94,5 +96,5 @@ class NeverPlayedSongModule @Inject constructor(
     @Suppress("MagicNumber")
     private suspend fun List<Song>.onlySongsNeverPlayed() = filter { it.wasNeverPlayed() }
         .take(10)
-        .shuffled()
+        .shuffled(randomProvider.randomFor("NeverPlayedSongModule"))
 }

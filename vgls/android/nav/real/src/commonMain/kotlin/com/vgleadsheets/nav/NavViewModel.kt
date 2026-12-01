@@ -8,6 +8,7 @@ import androidx.lifecycle.viewModelScope
 import cafe.adriel.voyager.core.screen.Screen
 import cafe.adriel.voyager.navigator.Navigator
 import com.vgleadsheets.appcomm.VglsEvent
+import com.vgleadsheets.nav.DeepLink
 import com.vgleadsheets.nav.Destination
 import com.vgleadsheets.notif.NotifManager
 import com.vgleadsheets.repository.UpdateManager
@@ -64,10 +65,19 @@ class NavViewModel @Inject constructor(
     /** The Voyager root Navigator + the route→Screen mapper, both set by RemasterAppUi (replaces the
      * old AndroidX NavController). Nullable because they're assigned after this VM is constructed. */
     var navigator: Navigator? = null
+        set(value) {
+            field = value
+            if (value != null && pendingLink != null) {
+                viewModelScope.launch(scheduler.dispatchers.main) { openPendingLink() }
+            }
+        }
     var screenForRoute: ((String) -> Screen)? = null
     lateinit var snackbarScope: CoroutineScope
     lateinit var snackbarHostState: SnackbarHostState
     lateinit var topBarExpander: () -> Unit
+
+    /** A link that arrived before the navigator was attached (a fresh launch), waiting for it. */
+    private var pendingLink: String? = null
 
     private val activityEventChannel = Channel<ActivityEvent>()
     val activityEvents: ReceiveChannel<ActivityEvent> = activityEventChannel
@@ -104,6 +114,32 @@ class NavViewModel @Inject constructor(
                 is VglsEvent.RestartApp -> restartApp()
             }
         }
+    }
+
+    /**
+     * Opens a `vgleadsheets://` link. Returns false, doing nothing, when [text] is not a link to a
+     * known screen. Call from the main thread.
+     *
+     * Before the navigator exists (a fresh launch) the link waits for it and opens with Home beneath,
+     * so Back goes Home; once running it is pushed onto the current stack. This goes through the
+     * navigator directly rather than the event bus, since an event sent before the navigator is
+     * attached would be dropped.
+     */
+    fun openLink(text: String): Boolean {
+        val route = DeepLink.parse(text) ?: return false
+        if (navigator == null) {
+            pendingLink = route
+        } else {
+            navigateInternal(route, false)
+        }
+        return true
+    }
+
+    private fun openPendingLink() {
+        val route = pendingLink ?: return
+        if (navigator == null || screenForRoute == null) return
+        pendingLink = null
+        navigateInternal(route, true)
     }
 
     private fun setupSettingsCollection() {

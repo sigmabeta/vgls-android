@@ -20,6 +20,7 @@ import com.vgleadsheets.nav.NavViewModel
 import com.vgleadsheets.nav.SystemUiVisibility
 import com.vgleadsheets.pdf.subsample.LocalPdfSubsampler
 import com.vgleadsheets.pdf.subsample.PdfSubsampleSource
+import net.sigmabeta.sage.ui.composables.subs.LocalFirstContentReporter
 import net.sigmabeta.sage.ui.perf.LocalLogger
 import net.sigmabeta.sage.ui.themes.ThemedSystemBars
 import com.vgleadsheets.scaffold.AppUiViewModel
@@ -47,6 +48,12 @@ class RemasteredActivity : ComponentActivity() {
 
     private val appUiViewModel: AppUiViewModel by viewModels { activityGraph.metroViewModelFactory }
 
+    // Per Activity, so a warm launch's recreated Activity reports its own first content. Null outside the
+    // benchmark build, which costs the image composables a null check.
+    private val firstContentReporter: (() -> Unit)? by lazy {
+        activityGraph.firstContentReporterFactory.create(this)
+    }
+
     // Edge-to-edge with bar icons that follow the app's own theme setting, not just the system's.
     private val systemBars = ThemedSystemBars(this)
 
@@ -65,6 +72,7 @@ class RemasteredActivity : ComponentActivity() {
         val windowInsetController = WindowInsetsControllerCompat(window, window.decorView)
 
         setupNavEventListener()
+        handleLaunchLink(savedInstanceState)
         setupSystemUiListener(windowInsetController)
 
         setContent {
@@ -73,6 +81,7 @@ class RemasteredActivity : ComponentActivity() {
             CompositionLocalProvider(
                 LocalPdfSubsampler provides pdfSubsampleSourceFactory,
                 LocalMetroViewModelFactory provides activityGraph.metroViewModelFactory,
+                LocalFirstContentReporter provides firstContentReporter,
             ) {
                 ProvideVglsRenderers(stringProvider) {
                 CompositionLocalProvider(LocalLogger provides hatchet) {
@@ -86,9 +95,35 @@ class RemasteredActivity : ComponentActivity() {
         }
     }
 
+    override fun onNewIntent(intent: Intent) {
+        super.onNewIntent(intent)
+        setIntent(intent)
+        openLinkFrom(intent)
+    }
+
     override fun onDestroy() {
         activityGraph.unbindActivity()
         super.onDestroy()
+    }
+
+    /**
+     * Opens the link this Activity was launched with, once. A recreated Activity (rotation, process
+     * death) gets the same intent back with a non-null saved state, and a task resumed from Recents
+     * is marked as launched from history; neither is a new request.
+     */
+    private fun handleLaunchLink(savedInstanceState: Bundle?) {
+        val fromHistory = intent.flags and Intent.FLAG_ACTIVITY_LAUNCHED_FROM_HISTORY != 0
+        if (savedInstanceState == null && !fromHistory) {
+            openLinkFrom(intent)
+        }
+    }
+
+    private fun openLinkFrom(intent: Intent) {
+        if (intent.action != Intent.ACTION_VIEW) return
+        val text = intent.dataString ?: return
+        if (!navViewModel.openLink(text)) {
+            hatchet.w("Ignoring invalid link: $text")
+        }
     }
 
     private fun restartApp() {

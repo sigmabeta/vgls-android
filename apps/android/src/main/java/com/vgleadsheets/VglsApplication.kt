@@ -13,10 +13,12 @@ import com.vgleadsheets.offline.WorkManagerOfflineWorkScheduler
 import com.vgleadsheets.pdf.subsample.PdfSubsampleSource
 import com.vgleadsheets.remaster.ActivityDependencyInitializer
 import com.vgleadsheets.remaster.ActivityGraph
+import com.vgleadsheets.remaster.FirstContentReporterFactory
 import dev.zacsweers.metro.createGraphFactory
 import dev.zacsweers.metrox.viewmodel.MetroViewModelFactory
 import net.sigmabeta.sage.logging.Hatchet
 import net.sigmabeta.sage.ui.StringProvider
+import net.sigmabeta.sage.ui.perf.isPerfMeasurementEnabled
 
 /**
  * Owns the application-wide Metro [VglsAppGraph] (the replacement for Hilt's `@HiltAndroidApp`).
@@ -45,12 +47,16 @@ class VglsApplication :
         get() = appGraph.pdfSubsampleSourceFactory
     override val metroViewModelFactory: MetroViewModelFactory get() = appGraph.metroViewModelFactory
     override val stringProvider: StringProvider get() = appGraph.stringProvider
+    override val firstContentReporterFactory: FirstContentReporterFactory get() = appGraph.firstContentReporterFactory
 
     override fun bindActivity(activity: Activity) = appGraph.wakeLockManager.bindActivity(activity)
     override fun unbindActivity() = appGraph.wakeLockManager.bindActivity(null)
 
     override fun onCreate() {
         super.onCreate()
+        // Shared components and screens wrap their work in SAGE's perf measurement; keep that
+        // visibility in debug builds and skip the timing overhead in release.
+        isPerfMeasurementEnabled = BuildConfig.DEBUG
         WorkManagerOfflineWorkScheduler(this).schedulePeriodicDownload()
     }
 

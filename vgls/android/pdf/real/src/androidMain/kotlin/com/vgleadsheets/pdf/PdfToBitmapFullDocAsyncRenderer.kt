@@ -4,6 +4,7 @@ import android.graphics.Bitmap
 import android.graphics.pdf.PdfRenderer
 import com.vgleadsheets.bitmaps.BitmapSizeInfo
 import com.vgleadsheets.bitmaps.BitmapUtils
+import com.vgleadsheets.trace.TraceSections
 import net.sigmabeta.sage.debug.RenderOverlayProvider
 import net.sigmabeta.sage.logging.Hatchet
 import kotlin.math.max
@@ -26,8 +27,19 @@ class PdfToBitmapFullDocAsyncRenderer(
         return bitmapSizeInfo.docWidth to bitmapSizeInfo.pageHeight
     }
 
-    @Suppress("TooGenericExceptionCaught")
+    // Nothing in the render suspends, so the section begins and ends on one thread.
     override suspend fun renderToBitmap(
+        width: Int,
+        height: Int,
+        zoom: Float,
+        dXPixels: Int,
+        dYPixels: Int,
+    ): Bitmap = traceSection(TraceSections.PDF_RENDER_REGION) {
+        renderRegion(width, height, zoom, dXPixels, dYPixels)
+    }
+
+    @Suppress("TooGenericExceptionCaught")
+    private fun renderRegion(
         width: Int,
         height: Int,
         zoom: Float,

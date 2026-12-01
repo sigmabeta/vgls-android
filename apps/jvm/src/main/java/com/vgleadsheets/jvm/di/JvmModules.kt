@@ -1,5 +1,9 @@
 package com.vgleadsheets.jvm.di
 
+import com.vgleadsheets.remaster.home.ArrivalHomeSectionOrder
+import com.vgleadsheets.remaster.home.HomeSectionOrder
+import com.vgleadsheets.remaster.home.RandomProvider
+import com.vgleadsheets.remaster.home.SystemRandomProvider
 import com.vgleadsheets.appcomm.ActionDeserializer
 import com.vgleadsheets.dispatchers.DelayManagerImpl
 import com.vgleadsheets.environment.Environment
@@ -96,6 +100,14 @@ object JvmPlatformModule {
     @Provides
     @SingleIn(AppScope::class)
     fun provideTime(): TimeProvider = TimeProviderImpl()
+
+    @Provides
+    @SingleIn(AppScope::class)
+    fun provideHomeRandomProvider(): RandomProvider = SystemRandomProvider()
+
+    @Provides
+    @SingleIn(AppScope::class)
+    fun provideHomeSectionOrder(): HomeSectionOrder = ArrivalHomeSectionOrder
 
     @Provides
     @SingleIn(AppScope::class)

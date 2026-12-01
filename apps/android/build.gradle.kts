@@ -1,5 +1,6 @@
 import java.util.Properties
 import com.android.build.api.dsl.ApplicationBuildType
+import javax.inject.Inject
 
 plugins {
     alias(libs.plugins.vgls.android.app)
@@ -24,6 +25,69 @@ if (googlePlayTrack != null) {
     play {
         track.set(googlePlayTrack)
         artifactDir.set(file("build/outputs/bundle/release/"))
+    }
+}
+
+// Copies one Fixture part into a directory the benchmark variant adds to its assets, under assetPath.
+abstract class StageFixtureAssets : DefaultTask() {
+    @get:InputFiles
+    @get:PathSensitive(PathSensitivity.RELATIVE)
+    abstract val source: ConfigurableFileCollection
+
+    @get:Input
+    abstract val assetPath: Property<String>
+
+    @get:OutputDirectory
+    abstract val outputDirectory: DirectoryProperty
+
+    @get:Inject
+    abstract val fileSystem: FileSystemOperations
+
+    @TaskAction
+    fun stage() {
+        fileSystem.sync {
+            from(source)
+            into(outputDirectory.dir(assetPath))
+        }
+    }
+}
+
+// The Fixture's generated files, resolved from the modules that produce them. Only the benchmark variant
+// bundles them (see androidComponents below), so debug and release never see them.
+val fixtureDatabases by configurations.creating {
+    isCanBeConsumed = false
+    isCanBeResolved = true
+}
+
+val fixtureFiles by configurations.creating {
+    isCanBeConsumed = false
+    isCanBeResolved = true
+}
+
+dependencies {
+    fixtureDatabases(project(path = ":vgls:common:fixture:database:real", configuration = "fixtureDatabases"))
+    fixtureFiles(project(path = ":vgls:common:fixture:database:real", configuration = "fixtureFiles"))
+}
+
+// Fixture part -> where it lands under the benchmark APK's assets. Adding a part is one entry here.
+val benchmarkFixtureAssets = mapOf(
+    "fixture/databases" to fixtureDatabases,
+    "fixture/files" to fixtureFiles,
+)
+
+val stageBenchmarkFixtureAssets = benchmarkFixtureAssets.map { (assetPath, files) ->
+    tasks.register<StageFixtureAssets>("stageBenchmark${assetPath.split('/').joinToString("") { it.replaceFirstChar(Char::uppercase) }}") {
+        source.from(files)
+        this.assetPath.set(assetPath)
+        outputDirectory.set(layout.buildDirectory.dir("generated/benchmarkFixtureAssets/$assetPath"))
+    }
+}
+
+androidComponents {
+    onVariants(selector().withBuildType("benchmark")) { variant ->
+        stageBenchmarkFixtureAssets.forEach { stage ->
+            variant.sources.assets?.addGeneratedSourceDirectory(stage, StageFixtureAssets::outputDirectory)
+        }
     }
 }
 
@@ -91,6 +155,18 @@ android {
                 "proguard-rules.pro"
             )
         }
+
+        // Release-shaped (R8, resource shrinking) so numbers describe production code, but debug-signed so it
+        // installs anywhere, and profileable (see src/benchmark/AndroidManifest.xml) rather than debuggable.
+        // Declared after release: initWith copies release's settings as configured at this point.
+        create("benchmark") {
+            initWith(getByName("release"))
+            applicationIdSuffix = ".benchmark"
+            isDebuggable = false
+            signingConfig = signingConfigs.getByName("debug")
+            // Library modules only define debug and release.
+            matchingFallbacks += listOf("release")
+        }
     }
 
     compileOptions {
@@ -117,9 +193,40 @@ android {
     // is the gate — see checkShouldIncludeFirebase(). Add exactly one PerfBackendModule source dir to
     // src/main so a release build with no google-services.json (local, or CI checks) compiles against the
     // Noop backend and pulls no Firebase, instead of failing on unresolved Firebase references.
-    sourceSets.getByName("main").java.srcDir(
-        if (checkShouldIncludeFirebase()) "src/firebase/java" else "src/noFirebase/java"
-    )
+    //
+    // The benchmark variant never includes Firebase, even when google-services.json is present, so the
+    // seam is per build type rather than in src/main: debug/release take the Firebase dir only when the
+    // file exists, benchmark always takes the Noop one.
+    sourceSets {
+        listOf("debug", "release").forEach { buildType ->
+            getByName(buildType).java.directories.add(
+                if (checkShouldIncludeFirebase()) "src/firebase/java" else "src/noFirebase/java"
+            )
+            // The shipping builds take the real clock, APIs and HTTP clients; src/benchmark holds the Fixture
+            // twins of these, and nothing from it may reach debug or release.
+            getByName(buildType).java.directories.add("src/nonBenchmark/java")
+            getByName(buildType).kotlin.directories.add("src/nonBenchmark/java")
+        }
+        getByName("benchmark").java.directories.add("src/noFirebase/java")
+    }
+}
+
+// The Firebase Gradle plugins act on every variant, and google-services fails on an application ID it
+// has no client for (the benchmark suffix), so switch them off for the benchmark variant.
+if (checkShouldIncludeFirebase()) {
+    // The Perf plugin also rewrites bytecode (OkHttp call sites in Coil etc.) to call Firebase classes the
+    // benchmark variant doesn't have, which R8 then reports as missing. The plugin's per-build-type
+    // extension isn't on the script classpath, so it is reached reflectively.
+    android.buildTypes.getByName("benchmark").let { benchmark ->
+        val perf = (benchmark as ExtensionAware).extensions.getByName("FirebasePerformance")
+        perf.javaClass.getMethod("setInstrumentationEnabled", Boolean::class.javaPrimitiveType).invoke(perf, false)
+    }
+
+    tasks.configureEach {
+        if (name.contains("Benchmark") && (name.contains("GoogleServices") || name.contains("Crashlytics"))) {
+            enabled = false
+        }
+    }
 }
 
 dependencies {
@@ -142,6 +249,8 @@ dependencies {
     implementation(projects.vgls.android.ui.theme.api)
     implementation(projects.vgls.common.strings.api)
     implementation(libs.sage.android.ui.strings)
+    // SAGE's global perf-measurement flag; VglsApplication sets it for debug builds only.
+    implementation(libs.sage.common.ui.perfCompose)
 
     implementation(libs.sage.common.appinfo)
     implementation(projects.vgls.common.downloader.api)
@@ -194,18 +303,34 @@ dependencies {
 
     val shouldIncludeFirebase = checkShouldIncludeFirebase()
     logger.quiet("Including firebase: $shouldIncludeFirebase")
+    // The benchmark variant always takes the no-Firebase set, so it is measured without the SDKs' startup
+    // work and needs no google-services client for its application ID.
     if (shouldIncludeFirebase) {
-        // Analytics must be in this module, or else contentprovider init doesn"t happen
-        implementation(libs.firebase.analytics)
-        implementation(libs.firebase.crashlytics)
+        listOf("debug", "release").forEach { buildType ->
+            // Analytics must be in this module, or else contentprovider init doesn"t happen
+            add("${buildType}Implementation", libs.firebase.analytics)
+            add("${buildType}Implementation", libs.firebase.crashlytics)
 
-        implementation(libs.sage.android.firebase)
-        implementation(libs.sage.android.analytics)
-        implementation(projects.vgls.android.analytics.di)
+            add("${buildType}Implementation", libs.sage.android.firebase)
+            add("${buildType}Implementation", libs.sage.android.analytics)
+            add("${buildType}Implementation", projects.vgls.android.analytics.di)
+        }
+        add("benchmarkImplementation", libs.sage.common.perf)
+        add("benchmarkImplementation", projects.vgls.common.analytics.fake)
     } else {
         implementation(libs.sage.common.perf)
         implementation(projects.vgls.common.analytics.fake)
     }
+
+    // The Fixture, its restore code and its API stand-ins exist only in the benchmark variant.
+    add("benchmarkImplementation", projects.vgls.common.fixture.api)
+    add("benchmarkImplementation", projects.vgls.common.fixture.real)
+    add("benchmarkImplementation", projects.vgls.common.fixture.fake)
+    add("benchmarkImplementation", libs.support.sqlite)
+    add("benchmarkImplementation", projects.vgls.common.fixture.reset.real)
+    add("benchmarkImplementation", projects.vgls.android.database.real)
+    add("benchmarkImplementation", libs.room.runtime)
+    add("benchmarkImplementation", libs.kotlinx.coroutines.core)
 
     // Memory leak detection (Uncomment to enable)
     // debugImplementation(LeakCanary.library)

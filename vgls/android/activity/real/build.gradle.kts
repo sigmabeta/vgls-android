@@ -11,6 +11,7 @@ dependencies {
     implementation(projects.vgls.android.icons.real)
     implementation(projects.vgls.android.images.real)
     implementation(projects.vgls.android.nav.real)
+    implementation(libs.sage.common.ui.composables)
     implementation(libs.sage.common.ui.perfCompose)
     implementation(libs.sage.android.ui.themes)
     implementation(projects.vgls.android.pdf.real)

@@ -5,6 +5,7 @@ import android.graphics.Matrix
 import android.graphics.pdf.PdfRenderer
 import android.os.ParcelFileDescriptor
 import com.vgleadsheets.bitmaps.BitmapUtils
+import com.vgleadsheets.trace.TraceSections
 import net.sigmabeta.sage.logging.Hatchet
 import okio.FileSystem
 import okio.Path
@@ -19,8 +20,19 @@ class PdfToBitmapRenderer(
     private var pdfPath: String? = null
     private var pdfRenderer: PdfRenderer? = null
 
-    @Suppress("TooGenericExceptionCaught")
+    // Nothing in the render suspends, so the section begins and ends on one thread.
     override suspend fun renderToBitmap(
+        pdfFile: Path?,
+        pageNumber: Int,
+        width: Int,
+        height: Int,
+        zoom: Float,
+    ): Bitmap = traceSection(TraceSections.PDF_RENDER_PAGE) {
+        renderPage(pdfFile, pageNumber, width, height, zoom)
+    }
+
+    @Suppress("TooGenericExceptionCaught")
+    private fun renderPage(
         pdfFile: Path?,
         pageNumber: Int,
         width: Int,

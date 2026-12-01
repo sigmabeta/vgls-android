@@ -104,6 +104,7 @@ rootProject.name = "VGLeadSheets"
 include(
     ":apps:android",
     ":apps:jvm",
+    ":benchmark",
 
     ":vgls:android:activity:real",
     ":vgls:android:bitmaps:real",
@@ -138,7 +139,13 @@ include(
     ":vgls:common:analytics:fake",
     ":vgls:common:conversion:api",
     ":vgls:common:environment:api",
+    ":vgls:common:fixture:api",
+    ":vgls:common:fixture:real",
+    ":vgls:common:fixture:database:real",
+    ":vgls:common:fixture:fake",
+    ":vgls:common:fixture:reset:real",
     ":vgls:common:strings:api",
+    ":vgls:common:trace:api",
     ":vgls:common:database:api",
     ":vgls:common:nav:api",
     ":vgls:common:downloader:api",
