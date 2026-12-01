@@ -1,11 +1,9 @@
 package com.vgleadsheets.fixture.network
 
 import com.vgleadsheets.fixture.FixtureConstants
-import com.vgleadsheets.network.SheetDownloadApi
 import com.vgleadsheets.network.VglsApi
 import com.vgleadsheets.network.model.ApiDigest
 import com.vgleadsheets.network.model.ApiTime
-import io.ktor.client.statement.HttpResponse
 import kotlin.time.Instant
 
 /**
@@ -19,10 +17,4 @@ object FixtureVglsApi : VglsApi {
 
     override suspend fun getLastUpdateTime(): ApiTime =
         ApiTime(Instant.fromEpochMilliseconds(FixtureConstants.CLOCK_MS).toString())
-}
-
-/** Fails loudly if anything tries to download a sheet; the benchmark build reads sheets from local files. */
-object NoNetworkSheetDownloadApi : SheetDownloadApi {
-    override suspend fun downloadFile(fileName: String, partApiId: String): HttpResponse =
-        error("The benchmark build makes no network requests (asked for sheet $fileName, part $partApiId).")
 }

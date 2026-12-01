@@ -59,13 +59,20 @@ val fixtureDatabases by configurations.creating {
     isCanBeResolved = true
 }
 
+val fixtureFiles by configurations.creating {
+    isCanBeConsumed = false
+    isCanBeResolved = true
+}
+
 dependencies {
     fixtureDatabases(project(path = ":vgls:common:fixture:real", configuration = "fixtureDatabases"))
+    fixtureFiles(project(path = ":vgls:common:fixture:real", configuration = "fixtureFiles"))
 }
 
 // Fixture part -> where it lands under the benchmark APK's assets. Adding a part is one entry here.
 val benchmarkFixtureAssets = mapOf(
     "fixture/databases" to fixtureDatabases,
+    "fixture/files" to fixtureFiles,
 )
 
 val stageBenchmarkFixtureAssets = benchmarkFixtureAssets.map { (assetPath, files) ->

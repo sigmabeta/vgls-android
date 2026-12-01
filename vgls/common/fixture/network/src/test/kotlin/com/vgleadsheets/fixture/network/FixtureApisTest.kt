@@ -25,14 +25,4 @@ class FixtureApisTest {
             assertTrue(expected.message!!.contains("digest"))
         }
     }
-
-    @Test
-    fun noSheetIsServed() = runBlocking {
-        try {
-            NoNetworkSheetDownloadApi.downloadFile("Fixture-0001", "C")
-            fail("expected the download to be refused")
-        } catch (expected: IllegalStateException) {
-            assertTrue(expected.message!!.contains("network"))
-        }
-    }
 }

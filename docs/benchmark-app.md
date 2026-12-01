@@ -15,8 +15,9 @@ Only the `benchmark` variant has `src/benchmark`; debug and release take the twi
 | Randomness | `SeededRandomProvider(FixtureConstants.SEED)` | `SystemRandomProvider` |
 | VGLS API | `FixtureVglsApi`: last updated at the Fixture clock, so nothing is newer; no digest | Real or fake API |
 | Covers, photos | `DisabledVgmMetadataApi`: always "not modified" | Real when a URL is configured |
-| Sheet downloads | `NoNetworkSheetDownloadApi`: fails loudly | Real or fake |
-| HTTP clients | Every OkHttp client (Ktor engine, Coil, connectivity probe) refuses every request | Unchanged |
+| Sheet downloads | The shipping `SheetDownloadApiImpl` and downloader (download, disk, render, cache) | Real or fake |
+| Sheet and image bytes | Every OkHttp client (Ktor engine, Coil, connectivity probe) answers from `assets/fixture/files` through `FixtureAssetInterceptor`; any request the Fixture has no file for fails with an `IOException` naming the URL | Unchanged |
+| Network status | Always `ONLINE`, with no probe (the downloader and Coil's fail-fast checks skip fetching otherwise, and there is no network by design) | Tracks the device |
 | Manifest | `INTERNET` permission removed; restore receiver added | Unchanged |
 
 The periodic offline-download job is still scheduled, so startup does the same work as release. It cannot reach
