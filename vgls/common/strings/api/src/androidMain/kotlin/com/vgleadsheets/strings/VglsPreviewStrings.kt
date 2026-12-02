@@ -2,11 +2,10 @@ package com.vgleadsheets.strings
 
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
-import androidx.compose.runtime.remember
 import com.vgleadsheets.strings.generated.resources.Res
 import com.vgleadsheets.strings.generated.resources.allStringResources
-import net.sigmabeta.sage.ui.SageStringId
 import net.sigmabeta.sage.ui.StringProvider
+import net.sigmabeta.sage.ui.previewStringProvider
 import org.jetbrains.compose.resources.ExperimentalResourceApi
 import org.jetbrains.compose.resources.LocalResourceReader
 import org.jetbrains.compose.resources.MissingResourceException
@@ -14,7 +13,7 @@ import org.jetbrains.compose.resources.ResourceReader
 import org.jetbrains.compose.resources.stringResource
 
 /**
- * Compose-side [VglsStringProvider] for `@Preview` / Paparazzi (Android only). Reads each string
+ * Compose-side `StringProvider` for `@Preview` / Paparazzi (Android only). Reads each string
  * through the `@Composable` `stringResource` API — the same Compose-resource source the apps use —
  * so previews resolve real text without a `suspend`/`runBlocking` preload.
  *
@@ -28,24 +27,13 @@ import org.jetbrains.compose.resources.stringResource
 @OptIn(ExperimentalResourceApi::class)
 @Composable
 fun rememberVglsStringProvider(): StringProvider {
-    val resourcesReachable = remember { hasComposeStringsOnClasspath() }
-    if (!resourcesReachable) {
-        return remember {
-            val placeholders = mutableMapOf<SageStringId, String>()
-            for ((id, name) in allStringIds) {
-                placeholders[id] = name
-            }
-            VglsStringProvider(placeholders)
-        }
-    }
-
     lateinit var provider: StringProvider
     CompositionLocalProvider(LocalResourceReader provides ClasspathResourceReader) {
-        val strings = mutableMapOf<SageStringId, String>()
-        for ((id, name) in allStringIds) {
-            strings[id] = stringResource(Res.allStringResources.getValue(name.lowercase()))
-        }
-        provider = VglsStringProvider(strings)
+        provider = previewStringProvider(
+            probePath = SENTINEL_RESOURCE_PATH,
+            ids = allStringIds.keys,
+            classLoader = ClasspathResourceReader::class.java.classLoader,
+        ) { id -> stringResource(Res.allStringResources.getValue(allStringIds.getValue(id).lowercase())) }
     }
     return provider
 }
@@ -53,9 +41,6 @@ fun rememberVglsStringProvider(): StringProvider {
 /** Single .cvr we probe before composition decides which provider to install. */
 private const val SENTINEL_RESOURCE_PATH =
     "composeResources/com.vgleadsheets.strings.generated.resources/values/strings.commonMain.cvr"
-
-private fun hasComposeStringsOnClasspath(): Boolean = ClasspathResourceReader::class.java.classLoader
-        ?.getResource(SENTINEL_RESOURCE_PATH) != null
 
 /**
  * A [ResourceReader] that reads Compose resources purely from the JVM classpath, with no Android

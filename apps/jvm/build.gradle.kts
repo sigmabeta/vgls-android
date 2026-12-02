@@ -56,7 +56,7 @@ dependencies {
     implementation(projects.vgls.common.environment.api)
     implementation(projects.vgls.common.urlinfo.real)
     implementation(projects.vgls.common.versions.real)
-    implementation(projects.vgls.common.notif.real)
+    implementation(projects.vgls.common.notif.api)
     implementation(projects.vgls.common.model.api)
     implementation(projects.vgls.common.appcomm.real)
     implementation(projects.vgls.common.settings.display.real)
@@ -120,12 +120,15 @@ dependencies {
     implementation(libs.sage.common.analytics)
     implementation(libs.sage.common.appcomm)
     implementation(libs.sage.common.coroutines)
+    implementation(libs.sage.common.coroutines.bindings)
+    implementation(libs.sage.common.viewmodel.factory)
     implementation(libs.sage.common.connectivity)
     implementation(libs.sage.common.storage.common)
     implementation(libs.sage.common.ui.strings)
     implementation(libs.sage.common.ui.iconsApi)
     implementation(libs.sage.common.ui.iconsReal)
     implementation(libs.sage.common.ui.perfCompose)
+    implementation(libs.sage.common.ui.desktopWindow)
 
     // --- Metro ViewModel plumbing ---
     implementation(libs.metrox.viewmodel)
@@ -161,5 +164,10 @@ dependencies {
     implementation(libs.jetbrains.compose.ui)
     implementation(compose.desktop.currentOs)
 
+    // Desktop data directory: per-OS location, and the rename seam the one-time move uses.
+    implementation(libs.sage.common.app.dirs)
+    implementation(libs.sage.common.atomic.files)
+
     testImplementation(libs.junit4)
+    testImplementation(libs.sage.testing.testSupport)
 }

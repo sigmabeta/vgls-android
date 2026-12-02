@@ -9,6 +9,7 @@ import dev.zacsweers.metro.ContributesTo
 import dev.zacsweers.metro.Provides
 import dev.zacsweers.metro.SingleIn
 import net.sigmabeta.sage.di.AppScope
+import net.sigmabeta.sage.time.JavaTimeProvider
 import net.sigmabeta.sage.time.TimeProvider
 
 /** The real clock and unseeded randomness. The benchmark build has a twin that fixes both. */
@@ -17,7 +18,7 @@ import net.sigmabeta.sage.time.TimeProvider
 object ClockModule {
     @Provides
     @SingleIn(AppScope::class)
-    fun provideTime(): TimeProvider = TimeProviderImpl()
+    fun provideTime(): TimeProvider = JavaTimeProvider()
 
     @Provides
     @SingleIn(AppScope::class)

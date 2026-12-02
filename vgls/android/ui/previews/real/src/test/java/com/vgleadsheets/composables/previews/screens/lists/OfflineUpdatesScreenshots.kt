@@ -1,60 +1,34 @@
 package com.vgleadsheets.composables.previews.screens.lists
 
-import app.cash.paparazzi.DeviceConfig
-import app.cash.paparazzi.Paparazzi
-import com.vgleadsheets.composables.previews.PreviewTestUtils.INTERESTING_DEVICES
-import com.vgleadsheets.composables.previews.PreviewTestUtils.SUFFIX_TESTNAME
-import com.vgleadsheets.composables.previews.toWidthClass
-import org.junit.Rule
+import net.sigmabeta.sage.testing.screenshot.ScreenshotTest
 import org.junit.Test
-import org.junit.runner.RunWith
-import org.junit.runners.Parameterized
 
-@RunWith(Parameterized::class)
-class OfflineUpdatesScreenshots(
-    private val deviceConfig: DeviceConfig,
-    private val category: String,
-    private val width: String,
-    private val height: String,
-) {
-    @get:Rule
-    val paparazzi = Paparazzi()
-
+class OfflineUpdatesScreenshots : ScreenshotTest() {
     @Test
     fun offlineUpdatesListScreen() {
-        paparazzi.unsafeUpdateConfig(deviceConfig = deviceConfig)
-        paparazzi.snapshot {
-            OfflineUpdatesList(syntheticWidthClass = deviceConfig.toWidthClass())
+        snapshot {
+            OfflineUpdatesList(syntheticWidthClass = widthClass)
         }
     }
 
     @Test
     fun offlineUpdatesListScreenLoading() {
-        paparazzi.unsafeUpdateConfig(deviceConfig = deviceConfig)
-        paparazzi.snapshot {
-            OfflineUpdatesListLoading(syntheticWidthClass = deviceConfig.toWidthClass())
+        snapshot {
+            OfflineUpdatesListLoading(syntheticWidthClass = widthClass)
         }
     }
 
     @Test
     fun offlineUpdatesListScreenEmpty() {
-        paparazzi.unsafeUpdateConfig(deviceConfig = deviceConfig)
-        paparazzi.snapshot {
-            OfflineUpdatesListEmpty(syntheticWidthClass = deviceConfig.toWidthClass())
+        snapshot {
+            OfflineUpdatesListEmpty(syntheticWidthClass = widthClass)
         }
     }
 
     @Test
     fun offlineUpdatesListScreenError() {
-        paparazzi.unsafeUpdateConfig(deviceConfig = deviceConfig)
-        paparazzi.snapshot {
-            OfflineUpdatesListError(syntheticWidthClass = deviceConfig.toWidthClass())
+        snapshot {
+            OfflineUpdatesListError(syntheticWidthClass = widthClass)
         }
-    }
-
-    companion object {
-        @JvmStatic
-        @Parameterized.Parameters(name = SUFFIX_TESTNAME)
-        fun getDeviceConfig(): Iterable<Array<Any>> = INTERESTING_DEVICES
     }
 }

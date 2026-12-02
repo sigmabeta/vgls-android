@@ -3,11 +3,12 @@ package com.vgleadsheets.composables.previews.screens.lists
 import androidx.compose.foundation.isSystemInDarkTheme
 import androidx.compose.runtime.Composable
 import net.sigmabeta.sage.appcomm.LCE
-import com.vgleadsheets.composables.previews.DevicePreviews
+import net.sigmabeta.sage.testing.screenshot.DevicePreviews
 import com.vgleadsheets.composables.previews.ListScreenPreview
+import net.sigmabeta.sage.list.PagedWindow
 import net.sigmabeta.sage.list.WidthClass
 import com.vgleadsheets.model.generator.FakeModelGenerator
-import com.vgleadsheets.model.generator.StringGenerator
+import net.sigmabeta.sage.ui.StringGenerator
 import com.vgleadsheets.remaster.games.list.State
 import com.vgleadsheets.scaffold.currentWindowWidthClassSynthetic
 import java.util.Random
@@ -82,7 +83,7 @@ private fun gameScreenState(): State {
     val games = modelGenerator.randomGames()
 
     val screenState = State(
-        games = LCE.Content(games),
+        window = PagedWindow(content = LCE.Content(games)),
     )
     return screenState
 }
@@ -94,7 +95,7 @@ private fun gameScreenLoadingState(): State {
     val stringGenerator = StringGenerator(random)
 
     val screenState = State(
-        games = LCE.Loading(stringGenerator.generateName()),
+        window = PagedWindow(content = LCE.Loading(stringGenerator.generateName())),
     )
     return screenState
 }

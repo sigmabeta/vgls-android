@@ -1,0 +1,8 @@
+<?xml version="1.0" ?>
+<SmellBaseline>
+  <ManuallySuppressedIssues/>
+  <CurrentIssues>
+    <ID>LongMethod:HomeModulesTest.kt$HomeModulesTest$private fun combinedOutput(now: Instant, randomProvider: RandomProvider): Map&lt;String, HomeModuleState&gt;</ID>
+    <ID>MaxLineLength:HomeModulesTest.kt$HomeModulesTest$dispatchers = SageDispatchers(Dispatchers.Unconfined, Dispatchers.Unconfined, Dispatchers.Unconfined, Dispatchers.Unconfined)</ID>
+  </CurrentIssues>
+</SmellBaseline>

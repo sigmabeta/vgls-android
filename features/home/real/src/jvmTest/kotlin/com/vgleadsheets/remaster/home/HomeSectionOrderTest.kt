@@ -2,7 +2,7 @@ package com.vgleadsheets.remaster.home
 
 import net.sigmabeta.sage.appcomm.LCE
 import net.sigmabeta.sage.components.SectionHeaderListModel
-import net.sigmabeta.sage.ui.StringProvider
+import net.sigmabeta.sage.testing.FakeStringProvider
 import org.junit.Assert.assertEquals
 import org.junit.Test
 
@@ -56,7 +56,7 @@ class HomeSectionOrderTest {
         ModuleDetails(name, priority) to LCE.Content(HomeModuleState(name, shouldShow = true, title = name))
 
     private fun titles(state: State): List<String> {
-        val strings = stub<StringProvider>()
+        val strings = FakeStringProvider.throwing()
 
         return state.toListItems(strings).filterIsInstance<SectionHeaderListModel>().map { it.title }
     }

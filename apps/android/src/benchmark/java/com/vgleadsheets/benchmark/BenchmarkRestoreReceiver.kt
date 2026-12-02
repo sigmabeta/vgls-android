@@ -69,7 +69,7 @@ class BenchmarkRestoreReceiver : BroadcastReceiver() {
                 cursor.moveToFirst()
                 cursor.getString(0)
             }
-            val identity = it.rawQuery("SELECT identity_hash FROM room_master_table WHERE id = 42", null).use { cursor ->
+            val identity = it.rawQuery(IDENTITY_QUERY, null).use { cursor ->
                 if (cursor.moveToFirst()) cursor.getString(0) else "missing"
             }
             check(version == expectedVersion) { "${file.name} is at version $version, expected $expectedVersion." }
@@ -95,5 +95,7 @@ class BenchmarkRestoreReceiver : BroadcastReceiver() {
         const val ASSET_DIRECTORY = "fixture/databases"
 
         const val TAG = "VglsBenchmark"
+
+        private const val IDENTITY_QUERY = "SELECT identity_hash FROM room_master_table WHERE id = 42"
     }
 }

@@ -1,19 +1,7 @@
-import org.gradle.caching.http.HttpBuildCache
-
-// Propagate sdk.dir to SAGE submodule so Android Studio can find the SDK when building.
-val sageLocalProps = file("sage/local.properties")
-if (!sageLocalProps.exists()) {
-    val vglsLocalProps = file("local.properties")
-    if (vglsLocalProps.exists()) {
-        sageLocalProps.writeText(vglsLocalProps.readText())
-    }
-}
-
-includeBuild("sage/sage-build-logic")
-includeBuild("build-logic")
-includeBuild("sage")
-
 pluginManagement {
+    // SAGE's settings plugin has to come in through pluginManagement; it must be listed before the
+    // `plugins` block below applies it.
+    includeBuild("sage/sage-build-logic/sage-settings")
     repositories {
         google()
         mavenCentral()
@@ -25,26 +13,21 @@ pluginManagement {
 }
 
 plugins {
-    // Develocity Build Scans. The `sage` submodule pins its own (4.4.2) for standalone builds,
-    // but in this composite build the root build owns the scan and sage's plugin defers to it — so
-    // this must stay on the latest Gradle-9-compatible line (kept in sync with sage's version).
-    id("com.gradle.develocity") version "4.4.2"
+    // Copies local.properties into the submodule, and declares the `libs` catalog, the shared
+    // library repositories and the typesafe project accessors.
+    id("sage.settings")
 }
 
-develocity {
-    buildScan {
-        // Free public Build Scan service (scans.gradle.com) — accept its terms non-interactively.
-        termsOfUseUrl = "https://gradle.com/help/legal-terms-of-use"
-        termsOfUseAgree = "yes"
+includeBuild("sage/sage-build-logic")
+includeBuild("sage")
 
-        // Auto-publish on CI only — CircleCI exports CI in the environment. Locally nothing is
-        // uploaded unless you pass `--scan`, which overrides this predicate and always publishes.
-        // Reading via providers keeps it configuration-cache safe.
-        val isCi = providers.environmentVariable("CI").isPresent
-        publishing.onlyIf { isCi }
-        // Tag the CI-published scans so they're filterable apart from any local `--scan` runs.
-        if (isCi) tag("CI")
-    }
+sageSettings {
+    // Auto-publishes build scans on CI only; locally nothing is uploaded unless you pass `--scan`.
+    publishBuildScansOnCi()
+
+    // Remote: the self-hosted gradle/build-cache-node behind Caddy (TLS) at sebacloud.org. Only CI
+    // pushes, and only with GRADLE_CACHE_PASSWORD set; everyone else reads anonymously.
+    remoteBuildCache("https://gradle.sebacloud.org/cache/")
 }
 
 buildCache {
@@ -53,33 +36,12 @@ buildCache {
     local {
         directory = File(rootDir, "build-cache")
     }
-    // Remote: the self-hosted gradle/build-cache-node behind Caddy (TLS) at sebacloud.org.
-    remote<HttpBuildCache> {
-        setUrl("https://gradle.sebacloud.org/cache/")
-
-        // Trust boundary — only CI pushes; everyone else reads anonymously. The node grants
-        // anonymous read, so local dev needs no credentials. CircleCI exports CI in the env;
-        // pushing additionally requires the write password, so a misconfigured CI can't half-push.
-        // All reads go through providers to stay configuration-cache safe.
-        val ciPassword = providers.environmentVariable("GRADLE_CACHE_PASSWORD")
-        isPush = providers.environmentVariable("CI").isPresent && ciPassword.isPresent
-        if (isPush) {
-            credentials {
-                // GRADLE_CACHE_USER is optional — the node's write user is "ci". It can arrive
-                // present-but-blank from an unset CI secret, so treat blank as unset.
-                username = providers.environmentVariable("GRADLE_CACHE_USER").orElse("ci").get().ifBlank { "ci" }
-                password = ciPassword.get()
-            }
-        }
-    }
 }
 
+// Google, Maven Central, the `libs` catalog and FAIL_ON_PROJECT_REPOS come from sage.settings; these
+// are VGLS's own additions.
 dependencyResolutionManagement {
-    repositoriesMode.set(RepositoriesMode.FAIL_ON_PROJECT_REPOS)
     repositories {
-        google()
-        mavenCentral()
-
         // For SupportSQLite
         maven {
             url = uri("https://jitpack.io")
@@ -90,14 +52,7 @@ dependencyResolutionManagement {
             setUrl("https://oss.sonatype.org/content/repositories/snapshots/")
         }
     }
-    versionCatalogs {
-        create("libs") {
-            from(files("$settingsDir/sage/gradle/libs.versions.toml"))
-        }
-    }
 }
-
-enableFeaturePreview("TYPESAFE_PROJECT_ACCESSORS")
 
 rootProject.name = "VGLeadSheets"
 
@@ -123,7 +78,6 @@ include(
     ":vgls:android:pdf:real",
     ":vgls:android:repository:di",
     ":vgls:android:scaffold:real",
-    ":vgls:android:storage:common:real",
     ":vgls:android:storage:common:di",
     ":vgls:android:ui:components:api",
     ":vgls:android:ui:list:api",
@@ -146,6 +100,7 @@ include(
     ":vgls:common:fixture:reset:real",
     ":vgls:common:strings:api",
     ":vgls:common:trace:api",
+    ":vgls:common:uitest",
     ":vgls:common:database:api",
     ":vgls:common:nav:api",
     ":vgls:common:downloader:api",
@@ -156,7 +111,6 @@ include(
     ":vgls:common:network:real",
     ":vgls:common:network:fake",
     ":vgls:common:notif:api",
-    ":vgls:common:notif:real",
     ":vgls:common:offline:api",
     ":vgls:common:offline:real",
     ":vgls:common:repository:real",

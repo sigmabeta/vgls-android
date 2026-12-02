@@ -1,0 +1,8 @@
+<?xml version="1.0" ?>
+<SmellBaseline>
+  <ManuallySuppressedIssues/>
+  <CurrentIssues>
+    <ID>UnusedPrivateProperty:SongRepository.kt$SongRepository$val areFavoritesMigratedYet = false</ID>
+    <ID>UnusedPrivateProperty:UserContentGenerator.kt$UserContentGenerator$private val hatchet: Hatchet</ID>
+  </CurrentIssues>
+</SmellBaseline>

@@ -1,0 +1,90 @@
+exit: 1
+--- stdout
+Running 9 verification task(s); logs -> build/verification/logs
+──▶ ktlint           ./gradlew ktlintCheck --continue
+    PASS in Ns
+──▶ detekt           ./gradlew detekt --continue
+    FAIL in Ns (see build/verification/logs/detekt.log)
+──▶ screenshot       ./gradlew :vgls:android:ui:previews:real:verifyPaparazziDebug --continue
+    PASS in Ns
+──▶ host-test        ./gradlew hostTest --continue
+    PASS in Ns
+──▶ shared-build     ./gradlew :apps:jvm:classes
+    PASS in Ns
+──▶ benchmark-compile ./gradlew :apps:android:compileBenchmarkKotlin
+    PASS in Ns
+──▶ benchmark-module ./gradlew :benchmark:compileBenchmarkKotlin
+    PASS in Ns
+──▶ apk              ./gradlew :apps:android:assembleDebug
+    PASS in Ns
+──▶ apk-release      ./gradlew :apps:android:assembleRelease
+    PASS in Ns
+Collating artifacts -> build/verification
+
+Verification summary — DATE
+
+  TASK             RESULT     TIME
+  ----             ------     ----
+  ktlint           PASS Ns
+  detekt           FAIL Ns
+  screenshot       PASS Ns
+  host-test        PASS Ns
+  shared-build     PASS Ns
+  benchmark-compile PASS Ns
+  benchmark-module PASS Ns
+  apk              PASS Ns
+  apk-release      PASS Ns
+
+OVERALL: FAIL
+WARNING: sage submodule is not initialised — run 'git submodule update --init --recursive'
+
+Artifacts under build/verification/:
+  logs/          full output per task (start here for any FAIL)
+  reports/       lint, static-analysis and HTML test reports (per module)
+  paparazzi/     screenshot diff/failure images (per module)
+  apk/           debug APK (apps/android)
+  apk-release/   release APK (apps/android, dev-signed)
+
+x verification failed — see build/verification/logs/ and the summary above
+--- stderr
+warning: sage submodule is not initialised — run 'git submodule update --init --recursive'
+--- summary.txt
+Verification summary — DATE
+
+  TASK             RESULT     TIME
+  ----             ------     ----
+  ktlint           PASS Ns
+  detekt           FAIL Ns
+  screenshot       PASS Ns
+  host-test        PASS Ns
+  shared-build     PASS Ns
+  benchmark-compile PASS Ns
+  benchmark-module PASS Ns
+  apk              PASS Ns
+  apk-release      PASS Ns
+
+OVERALL: FAIL
+WARNING: sage submodule is not initialised — run 'git submodule update --init --recursive'
+
+Artifacts under build/verification/:
+  logs/          full output per task (start here for any FAIL)
+  reports/       lint, static-analysis and HTML test reports (per module)
+  paparazzi/     screenshot diff/failure images (per module)
+  apk/           debug APK (apps/android)
+  apk-release/   release APK (apps/android, dev-signed)
+--- files
+./.verify-lib-output
+./apk-release/app-release.apk
+./apk/app-debug.apk
+./logs/apk-release.log
+./logs/apk.log
+./logs/benchmark-compile.log
+./logs/benchmark-module.log
+./logs/detekt.log
+./logs/host-test.log
+./logs/ktlint.log
+./logs/screenshot.log
+./logs/shared-build.log
+./paparazzi/mod-a/failures/diff.png
+./reports/mod-a/detekt/detekt.html
+./summary.txt

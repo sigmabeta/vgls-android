@@ -3,7 +3,6 @@ package com.vgleadsheets.scaffold
 import com.vgleadsheets.composables.DeviceBackHandler
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.saveable.rememberSaveable
@@ -43,6 +42,7 @@ import dev.zacsweers.metrox.viewmodel.assistedMetroViewModel
 import dev.zacsweers.metrox.viewmodel.metroViewModel
 import net.sigmabeta.sage.appcomm.SageAction
 import net.sigmabeta.sage.list.WidthClass
+import net.sigmabeta.sage.ui.voyager.ScreenLifecycleEffect
 
 /**
  * Voyager screen definitions for VGLS. Replaces the AndroidX-nav `NavGraphBuilder` entries
@@ -286,13 +286,7 @@ data object SearchNavScreen : VglsScreen {
 
         val viewModel = searchViewModel(textFieldUpdater)
 
-        DisposableEffect(Unit) {
-            viewModel.sendAction(SageAction.Resume)
-
-            onDispose {
-                viewModel.sendAction(SageAction.Pause)
-            }
-        }
+        ScreenLifecycleEffect(viewModel)
 
         DeviceBackHandler(true) { viewModel.sendAction(SageAction.DeviceBack) }
 
@@ -321,13 +315,7 @@ data class ViewerNavScreen(val id: Long, val page: Long) : VglsScreen {
             pageArg = page,
         )
 
-        DisposableEffect(Unit) {
-            viewModel.sendAction(SageAction.Resume)
-
-            onDispose {
-                viewModel.sendAction(SageAction.Pause)
-            }
-        }
+        ScreenLifecycleEffect(viewModel)
 
         DeviceBackHandler(true) { viewModel.sendAction(SageAction.DeviceBack) }
 
@@ -350,13 +338,7 @@ data object LicensesNavScreen : VglsScreen {
     override fun Content() {
         val viewModel: LicenseViewModel = metroViewModel()
 
-        DisposableEffect(Unit) {
-            viewModel.sendAction(SageAction.Resume)
-
-            onDispose {
-                viewModel.sendAction(SageAction.Pause)
-            }
-        }
+        ScreenLifecycleEffect(viewModel)
 
         DeviceBackHandler(true) { viewModel.sendAction(SageAction.DeviceBack) }
 

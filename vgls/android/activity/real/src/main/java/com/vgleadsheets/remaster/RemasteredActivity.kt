@@ -14,6 +14,7 @@ import androidx.core.view.WindowInsetsControllerCompat
 import androidx.lifecycle.lifecycleScope
 import androidx.lifecycle.viewModelScope
 import dev.zacsweers.metrox.viewmodel.LocalMetroViewModelFactory
+import net.sigmabeta.sage.android.firstcontent.firstContentReporter
 import net.sigmabeta.sage.logging.Hatchet
 import com.vgleadsheets.nav.ActivityEvent
 import com.vgleadsheets.nav.NavViewModel
@@ -51,7 +52,7 @@ class RemasteredActivity : ComponentActivity() {
     // Per Activity, so a warm launch's recreated Activity reports its own first content. Null outside the
     // benchmark build, which costs the image composables a null check.
     private val firstContentReporter: (() -> Unit)? by lazy {
-        activityGraph.firstContentReporterFactory.create(this)
+        firstContentReporter(enabled = activityGraph.firstContentEnabled)
     }
 
     // Edge-to-edge with bar icons that follow the app's own theme setting, not just the system's.
@@ -172,7 +173,7 @@ class RemasteredActivity : ComponentActivity() {
 
         // lifecycleScope, not the ViewModel's scope: this touches the Activity's window.
         appUiViewModel.themeMode
-            .onEach { systemBars.setDarkTheme(it.darkThemeOverride()) }
+            .onEach { systemBars.setDarkTheme(it.darkOverride) }
             .launchIn(lifecycleScope)
     }
 

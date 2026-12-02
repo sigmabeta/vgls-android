@@ -11,6 +11,7 @@ import dev.zacsweers.metro.ContributesTo
 import dev.zacsweers.metro.Provides
 import dev.zacsweers.metro.SingleIn
 import net.sigmabeta.sage.di.AppScope
+import net.sigmabeta.sage.time.JavaTimeProvider
 import net.sigmabeta.sage.time.TimeProvider
 import kotlin.time.Clock
 import kotlin.time.Instant
@@ -28,7 +29,7 @@ object ClockModule {
 
     @Provides
     @SingleIn(AppScope::class)
-    fun provideTime(): TimeProvider = TimeProviderImpl(fixedClock)
+    fun provideTime(): TimeProvider = JavaTimeProvider(fixedClock)
 
     @Provides
     @SingleIn(AppScope::class)

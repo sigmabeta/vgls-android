@@ -1,0 +1,7 @@
+<?xml version="1.0" ?>
+<SmellBaseline>
+  <ManuallySuppressedIssues/>
+  <CurrentIssues>
+    <ID>MaxLineLength:NavBarItem.kt$NavBarItem$Favorites : NavBarItem</ID>
+  </CurrentIssues>
+</SmellBaseline>

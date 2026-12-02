@@ -24,8 +24,8 @@ interface ActivityGraph {
     /** Backs `metroViewModel()` / `assistedMetroViewModel()` in composition and `by viewModels { }`. */
     val metroViewModelFactory: MetroViewModelFactory
 
-    /** Builds each Activity's first-content callback; the benchmark build reports the app fully drawn. */
-    val firstContentReporterFactory: FirstContentReporterFactory
+    /** True only in the benchmark build, which reports each Activity fully drawn on its first content. */
+    val firstContentEnabled: Boolean
 
     /** Bind/unbind the current Activity so the (AppScope) wake-lock manager can toggle window flags. */
     fun bindActivity(activity: Activity)

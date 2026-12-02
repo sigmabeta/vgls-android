@@ -2,7 +2,6 @@ package com.vgleadsheets.nav
 
 import androidx.compose.material3.SnackbarDuration
 import androidx.compose.material3.SnackbarHostState
-import androidx.compose.material3.SnackbarResult
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import cafe.adriel.voyager.core.screen.Screen
@@ -39,6 +38,7 @@ import net.sigmabeta.sage.di.AppScope
 import net.sigmabeta.sage.list.DelayManager
 import net.sigmabeta.sage.logging.Hatchet
 import net.sigmabeta.sage.settings.DebugSettingsManager
+import net.sigmabeta.sage.ui.composables.showSageSnackbar
 
 @ContributesIntoMap(AppScope::class, binding = binding<ViewModel>())
 @ViewModelKey
@@ -74,7 +74,6 @@ class NavViewModel @Inject constructor(
     var screenForRoute: ((String) -> Screen)? = null
     lateinit var snackbarScope: CoroutineScope
     lateinit var snackbarHostState: SnackbarHostState
-    lateinit var topBarExpander: () -> Unit
 
     /** A link that arrived before the navigator was attached (a fresh launch), waiting for it. */
     private var pendingLink: String? = null
@@ -182,29 +181,7 @@ class NavViewModel @Inject constructor(
 
     private fun showSnackbar(snackbarEvent: SageEvent.ShowSnackbar) {
         snackbarScope.launch {
-            val actionDetails = snackbarEvent.actionDetails
-            val result = snackbarHostState.showSnackbar(
-                message = snackbarEvent.message,
-                actionLabel = actionDetails?.clickActionLabel,
-                withDismissAction = snackbarEvent.withDismissAction,
-                duration = SnackbarDuration.Short
-            )
-
-            if (actionDetails == null) {
-                return@launch
-            }
-
-            val sink = actionDetails.actionSink
-
-            when (result) {
-                SnackbarResult.ActionPerformed -> {
-                    sink.sendAction(SageAction.SnackbarActionClicked(actionDetails.clickAction))
-                }
-
-                SnackbarResult.Dismissed -> {
-                    sink.sendAction(SageAction.SnackbarDismissed(actionDetails.clickAction))
-                }
-            }
+            snackbarHostState.showSageSnackbar(snackbarEvent, SnackbarDuration.Short)
         }
     }
 
@@ -237,7 +214,6 @@ class NavViewModel @Inject constructor(
             }
 
             setupSettingsCollection()
-            topBarExpander()
 
             if (topLevel) {
                 // Reset to the home root then the tab target (matches the old popUpTo(start) +
@@ -266,7 +242,6 @@ class NavViewModel @Inject constructor(
     }
 
     private fun navigateBack() {
-        topBarExpander()
         setupSettingsCollection()
 
         val navigator = this.navigator

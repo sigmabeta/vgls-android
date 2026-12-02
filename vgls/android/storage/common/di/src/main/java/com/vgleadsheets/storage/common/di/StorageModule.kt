@@ -1,10 +1,7 @@
 package com.vgleadsheets.storage.common.di
 
 import android.content.Context
-import androidx.datastore.core.DataStore
-import androidx.datastore.preferences.core.Preferences
 import androidx.datastore.preferences.preferencesDataStore
-import com.vgleadsheets.storage.common.AndroidDataStore
 import dev.zacsweers.metro.BindingContainer
 import dev.zacsweers.metro.ContributesTo
 import dev.zacsweers.metro.Provides
@@ -13,6 +10,7 @@ import kotlinx.coroutines.CoroutineScope
 import net.sigmabeta.sage.coroutines.SageDispatchers
 import net.sigmabeta.sage.di.AppScope
 import net.sigmabeta.sage.logging.Hatchet
+import net.sigmabeta.sage.storage.common.DataStoreStorage
 import net.sigmabeta.sage.storage.common.Storage
 
 @BindingContainer
@@ -20,23 +18,19 @@ import net.sigmabeta.sage.storage.common.Storage
 object StorageModule {
     private val Context.dataStore by preferencesDataStore(name = "debug")
 
-    @Provides
-    @SingleIn(AppScope::class)
-    fun provideDebugDataStore(
-        context: Context
-    ): DataStore<Preferences> = context.dataStore
-
+    // The DataStore is built inside this provider, not bound as a separate graph entry, because
+    // Metro mishandles DataStore<Preferences> as a cross-module binding.
     @SingleIn(AppScope::class)
     @Provides
     fun provideStorage(
-        dataStore: DataStore<Preferences>,
+        context: Context,
         coroutineScope: CoroutineScope,
         dispatchers: SageDispatchers,
         hatchet: Hatchet
-    ): Storage = AndroidDataStore(
-        dataStore = dataStore,
-        coroutineScope = coroutineScope,
+    ): Storage = DataStoreStorage(
+        dataStore = context.dataStore,
+        scope = coroutineScope,
         dispatchers = dispatchers,
-        hatchet = hatchet,
+        log = hatchet::v,
     )
 }

@@ -5,7 +5,6 @@ import android.content.Context
 import com.vgleadsheets.offline.OfflineDownloader
 import com.vgleadsheets.pdf.subsample.PdfSubsampleSource
 import com.vgleadsheets.remaster.ActivityDependencyInitializer
-import com.vgleadsheets.remaster.FirstContentReporterFactory
 import com.vgleadsheets.wakelocks.WakeLockManagerImpl
 import dev.zacsweers.metro.DependencyGraph
 import dev.zacsweers.metro.Provides
@@ -14,6 +13,7 @@ import dev.zacsweers.metrox.viewmodel.ViewModelGraph
 import net.sigmabeta.sage.di.AppScope
 import net.sigmabeta.sage.logging.Hatchet
 import net.sigmabeta.sage.ui.StringProvider
+import net.sigmabeta.sage.viewmodel.factory.ViewModelFactoryBindings
 
 /**
  * Application-wide Metro dependency graph. Owns every `AppScope`-scoped binding — both for
@@ -25,7 +25,7 @@ import net.sigmabeta.sage.ui.StringProvider
  * constructor injection / the VM multibinding maps and never needs to be named here.
  */
 @SingleIn(AppScope::class)
-@DependencyGraph(AppScope::class)
+@DependencyGraph(AppScope::class, bindingContainers = [ViewModelFactoryBindings::class])
 interface VglsAppGraph : ViewModelGraph {
     // Read by RemasteredActivity (via the ActivityGraph interface VglsApplication implements).
     val hatchet: Hatchet
@@ -34,9 +34,6 @@ interface VglsAppGraph : ViewModelGraph {
 
     // Handed to ProvideVglsRenderers at the Compose root (Android + Desktop mirror).
     val stringProvider: StringProvider
-
-    // Bound per build type (the benchmark build reports the app fully drawn); read by RemasteredActivity.
-    val firstContentReporterFactory: FirstContentReporterFactory
 
     // Concrete impl so VglsApplication can bind/unbind the current Activity for window flags.
     val wakeLockManager: WakeLockManagerImpl

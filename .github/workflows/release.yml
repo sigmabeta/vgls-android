@@ -57,12 +57,14 @@ jobs:
             exit 1
           fi
 
-      - uses: actions/checkout@v4
+      # Checkout, Java and Gradle setup from SAGE's shared setup action, pinned at v1. No build-cache
+      # credentials: the release builds below deliberately run without --build-cache.
+      - uses: sigmabeta/sage/.github/actions/setup@v1
         with:
           # The commit CI verified, not the branch tip at the time this run starts.
           ref: ${{ github.event.workflow_run.head_sha || github.sha }}
           submodules: recursive
-          fetch-depth: 0 # full history + tags for git-version's version code / name
+          fetch-depth: '0' # full history + tags for git-version's version code / name
 
       # The play plugin uploads src/main/play/release-notes/<language>/<track>.txt as "What's new"; with
       # no file it silently reuses the previous release's notes. Generated from AppUpdate.kt for the
@@ -83,13 +85,6 @@ jobs:
             python3 play-release-notes.py --strict > "$notes"
           fi
           cat "$notes"
-
-      - uses: actions/setup-java@v4
-        with:
-          distribution: temurin
-          java-version: '21'
-
-      - uses: gradle/actions/setup-gradle@v4
 
       - name: Write google-services.json (if the secret is set)
         env:

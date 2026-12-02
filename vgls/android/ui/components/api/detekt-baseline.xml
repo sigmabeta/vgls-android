@@ -1,0 +1,14 @@
+<?xml version="1.0" ?>
+<SmellBaseline>
+  <ManuallySuppressedIssues/>
+  <CurrentIssues>
+    <ID>EmptyFunctionBlock:DeviceBackHandler.jvm.kt${ }</ID>
+    <ID>UnusedParameter:FakeBitmapDisplayer.kt$seed: Long</ID>
+    <ID>UnusedParameter:PdfDisplayer.kt$pdfPath: String</ID>
+    <ID>UnusedParameter:PdfDisplayer.kt$seed: Long</ID>
+    <ID>UnusedParameter:PdfDisplayer.kt$zoom: Float</ID>
+    <ID>UnusedParameter:SheetPageItem.kt$actionSink: ActionSink</ID>
+    <ID>UnusedPrivateProperty:FakeBitmapDisplayer.kt$val bitmapRenderer = remember { FakeBitmapRenderer() }</ID>
+    <ID>UnusedPrivateProperty:PdfDisplayer.kt$val bitmapRenderer = remember { PdfToBitmapRenderer(logger) }</ID>
+  </CurrentIssues>
+</SmellBaseline>

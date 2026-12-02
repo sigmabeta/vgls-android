@@ -3,11 +3,11 @@ package com.vgleadsheets.composables.previews.screens.lists
 import androidx.compose.foundation.isSystemInDarkTheme
 import androidx.compose.runtime.Composable
 import net.sigmabeta.sage.appcomm.LCE
-import com.vgleadsheets.composables.previews.DevicePreviews
+import net.sigmabeta.sage.testing.screenshot.DevicePreviews
 import com.vgleadsheets.composables.previews.ListScreenPreview
 import net.sigmabeta.sage.list.WidthClass
 import com.vgleadsheets.model.generator.FakeModelGenerator
-import com.vgleadsheets.model.generator.StringGenerator
+import net.sigmabeta.sage.ui.StringGenerator
 import com.vgleadsheets.remaster.tags.songs.State
 import com.vgleadsheets.scaffold.currentWindowWidthClassSynthetic
 import java.util.Random

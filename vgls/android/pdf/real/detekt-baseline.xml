@@ -1,0 +1,12 @@
+<?xml version="1.0" ?>
+<SmellBaseline>
+  <ManuallySuppressedIssues/>
+  <CurrentIssues>
+    <ID>MagicNumber:PdfBoxImageDecoder.kt$PdfBoxImageDecoder$0xFF</ID>
+    <ID>MagicNumber:PdfBoxImageDecoder.kt$PdfBoxImageDecoder$16</ID>
+    <ID>MagicNumber:PdfBoxImageDecoder.kt$PdfBoxImageDecoder$24</ID>
+    <ID>MagicNumber:PdfBoxImageDecoder.kt$PdfBoxImageDecoder$8</ID>
+    <ID>ReturnCount:PdfRegionDecoder.kt$PdfRegionDecoder$override suspend fun decodeRegion(region: IntRect, sampleSize: Int): ImageRegionDecoder.DecodeResult</ID>
+    <ID>UnusedPrivateProperty:FakePdfImageDecoder.kt$FakePdfImageDecoder.Companion$private const val WIDTH_ARBITRARY = 320</ID>
+  </CurrentIssues>
+</SmellBaseline>

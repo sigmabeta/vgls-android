@@ -8,12 +8,12 @@ import androidx.compose.ui.graphics.painter.BitmapPainter
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.unit.dp
 import com.vgleadsheets.composables.subs.PdfThumbnail
-import com.vgleadsheets.images.BitmapGenerator
 import net.sigmabeta.sage.components.SectionHeaderListModel
 import net.sigmabeta.sage.components.SheetPageCardListModel
 import net.sigmabeta.sage.components.SheetPageListModel
 import net.sigmabeta.sage.components.SinglePageListModel
 import net.sigmabeta.sage.images.SourceInfo
+import net.sigmabeta.sage.images.coil.BitmapGenerator
 import net.sigmabeta.sage.pdf.PdfConfigById
 import net.sigmabeta.sage.ui.StringProvider
 import net.sigmabeta.sage.ui.composables.ListModelContent

@@ -102,7 +102,7 @@ fun VglsNavSuiteScaffold(
 
         Scaffold(
             contentWindowInsets = WindowInsets(0, 0, 0, 0),
-            topBar = { RemasterTopBar(state = topBarConfig.state, scrollBehavior = topBarConfig.behavior, handleAction = topBarConfig.handleAction) },
+            topBar = { RemasterTopBar(state = topBarConfig.state, scroll = topBarConfig.scroll, handleAction = topBarConfig.handleAction) },
             bottomBar = { RemasterBottomBar(state = navBarState, layoutType = layoutType, navItemProvider = navItemProvider) },
             snackbarHost = {
                 // Scaffold stacks the snackbar above the bottom bar, which already clears the nav bar;

@@ -1,0 +1,15 @@
+#!/usr/bin/env bash
+# Stub ./gradlew: records its arguments, writes the output a real build would leave behind, and
+# fails when an argument is named in STUB_FAIL.
+echo "gradlew $*" >>"$STUB_DIR/gradle.log"
+mkdir -p mod-a/build/reports/detekt mod-a/build/paparazzi/failures sage/build/reports \
+  apps/android/build/outputs/apk/debug apps/android/build/outputs/apk/release
+echo r >mod-a/build/reports/detekt/detekt.html
+echo p >mod-a/build/paparazzi/failures/diff.png
+echo s >sage/build/reports/submodule-only.txt
+echo d >apps/android/build/outputs/apk/debug/app-debug.apk
+echo r >apps/android/build/outputs/apk/release/app-release.apk
+for a in "$@"; do
+  for f in ${STUB_FAIL:-}; do [ "$a" = "$f" ] && exit 1; done
+done
+exit 0

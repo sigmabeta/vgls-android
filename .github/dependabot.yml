@@ -1,0 +1,10 @@
+version: 2
+updates:
+  # Keeps the pinned SAGE CI references (sigmabeta/sage/.github/...@vN) and the other actions current.
+  - package-ecosystem: "github-actions"
+    directory: "/"
+    schedule:
+      interval: "weekly"
+    labels:
+      - "dependencies"
+      - "github-actions"

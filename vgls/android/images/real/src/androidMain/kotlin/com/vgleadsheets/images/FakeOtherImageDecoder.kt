@@ -8,6 +8,7 @@ import coil3.decode.DecodeResult
 import coil3.decode.Decoder
 import coil3.fetch.SourceFetchResult
 import coil3.request.Options
+import net.sigmabeta.sage.images.coil.BitmapGenerator
 
 class FakeOtherImageDecoder(
     private val result: SourceFetchResult,

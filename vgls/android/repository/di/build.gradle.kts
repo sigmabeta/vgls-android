@@ -20,7 +20,7 @@ kotlin {
                 implementation(projects.vgls.common.downloader.api)
                 implementation(projects.vgls.common.network.api)
                 implementation(libs.sage.common.storage.common)
-                implementation(projects.vgls.common.notif.real)
+                implementation(projects.vgls.common.notif.api)
                 implementation(libs.sage.common.time)
                 implementation(libs.sage.common.ui.strings)
                 implementation(libs.sage.common.analytics)
