@@ -1,13 +1,19 @@
 import java.util.Properties
 import com.android.build.api.dsl.ApplicationBuildType
 import javax.inject.Inject
+import net.sigmabeta.sage.plugins.versioning.AppVersioning
+import net.sigmabeta.sage.plugins.versioning.BranchRules
+import net.sigmabeta.sage.plugins.versioning.CommitCounting
+import net.sigmabeta.sage.plugins.versioning.TagParsing
+import net.sigmabeta.sage.plugins.versioning.VersionLayout
 
 plugins {
-    alias(libs.plugins.vgls.android.app)
-    alias(libs.plugins.vgls.compose.android.app)
+    alias(libs.plugins.sage.android.app)
+    alias(libs.plugins.sage.compose.android.app)
     alias(libs.plugins.sage.di)
 
     alias(libs.plugins.git.version)
+    alias(libs.plugins.sage.app.versioning)
     alias(libs.plugins.gradle.publisher)
 //    alias(libs.plugins.licenses) //  No support for AGP 9 yet
 }
@@ -91,6 +97,26 @@ androidComponents {
     }
 }
 
+// What the shared app plugins leave to the module: warnings-as-errors, the coroutines opt-in, the
+// test fork count and the Compose compiler's stability config and reports.
+kotlin {
+    compilerOptions {
+        val warningsAsErrors: String? by project
+        allWarningsAsErrors.set(warningsAsErrors.toBoolean())
+        freeCompilerArgs.add("-opt-in=kotlinx.coroutines.ExperimentalCoroutinesApi")
+    }
+}
+
+tasks.withType<Test>().configureEach {
+    maxParallelForks = (Runtime.getRuntime().availableProcessors() / 3).coerceAtLeast(1)
+}
+
+composeCompiler {
+    stabilityConfigurationFiles.add(rootProject.layout.projectDirectory.file("compose-stability.conf"))
+    reportsDestination.set(layout.buildDirectory.dir("compose_compiler/reports"))
+    metricsDestination.set(layout.buildDirectory.dir("compose_compiler/metrics"))
+}
+
 android {
     namespace = "com.vgleadsheets"
 
@@ -99,8 +125,6 @@ android {
 
         versionCode = 1
         versionName = "debug"
-
-        testInstrumentationRunner = "com.vgleadsheets.VglsTestRunner"
 
         // The vgm-metadata server for IGDB cover art; null turns the pull off. See vgmMetadataUrl().
         val metadataUrl = vgmMetadataUrl()
@@ -135,6 +159,7 @@ android {
 
             addTimeToBuildConfig(butActuallyThough = false)
             addBranchNameToBuildConfig(butActuallyThough = false)
+            buildConfigField("boolean", "BENCHMARK", "false")
 
             isMinifyEnabled = false
             proguardFiles(
@@ -146,6 +171,7 @@ android {
         release {
             addTimeToBuildConfig(butActuallyThough = true)
             addBranchNameToBuildConfig(butActuallyThough = true)
+            buildConfigField("boolean", "BENCHMARK", "false")
 
             signingConfig = signingConfigs.getByName("release")
             isMinifyEnabled = true
@@ -166,12 +192,14 @@ android {
             signingConfig = signingConfigs.getByName("debug")
             // Library modules only define debug and release.
             matchingFallbacks += listOf("release")
+            // Only this build reports first content (reportFullyDrawn) for the startup macrobenchmark.
+            buildConfigField("boolean", "BENCHMARK", "true")
         }
     }
 
     compileOptions {
-        sourceCompatibility = JavaVersion.VERSION_17
-        targetCompatibility = JavaVersion.VERSION_17
+        // Kept on, as the old build-logic had it (see the coreLibraryDesugaring dependency).
+        isCoreLibraryDesugaringEnabled = true
     }
 
     testOptions {
@@ -230,15 +258,28 @@ if (checkShouldIncludeFirebase()) {
 }
 
 dependencies {
+    coreLibraryDesugaring(libs.android.desugarJdkLibs)
+
+    // Compose, which the shared compose app plugin leaves to the module.
+    val composeBom = platform(libs.androidx.compose.bom)
+    implementation(composeBom)
+    implementation(libs.androidx.compose.material3)
+    implementation(libs.androidx.compose.foundation)
+    implementation(libs.androidx.compose.runtime.tracing)
+    implementation(libs.androidx.compose.ui.tooling.preview)
+    debugImplementation(libs.androidx.compose.ui.tooling)
+
     implementation(libs.sage.common.time)
     implementation(libs.kotlinx.datetime)
     // DI dependencies
     implementation(projects.vgls.common.appcomm.real)
     implementation(libs.sage.android.connectivity)
     implementation(libs.sage.android.coroutines)
+    implementation(libs.sage.common.viewmodel.factory)
     implementation(projects.vgls.android.conversion.di)
     implementation(projects.vgls.android.database.di)
     implementation(projects.vgls.android.images.real)
+    implementation(libs.sage.common.images.coil)
     implementation(libs.sage.android.logging)
     implementation(projects.vgls.android.offline.real)
     implementation(projects.vgls.android.pdf.real)
@@ -338,82 +379,43 @@ dependencies {
     // Junit libs
     testImplementation(libs.junit4)
 
-    // UI Testing
-    debugImplementation(libs.androidx.compose.ui.testing.manifest)
-    androidTestImplementation(libs.androidx.test.ext.junit)
-    androidTestImplementation(libs.androidx.test.rules)
-    androidTestImplementation(libs.androidx.test.runner)
-    androidTestImplementation(libs.androidx.compose.ui.testing)
-    // TODO(metro): androidTest DI (FakeApiModule/FakeImageLoaderBuilderModule) still uses Hilt
-    //  @TestInstallIn — migrate to a Metro test graph before re-enabling connected tests.
+    // UI tests: the specs run on the desktop and on a device from :vgls:common:uitest, over a Metro test graph.
 }
 
 appVersioning {
     releaseBuildOnly.set(true)
 
+    // Counting from the first tag of the release line, not the latest tag: a pre-release tag
+    // (2.2.0-beta01 cut after 2.2.0-alpha) resets commitsSinceLatestTag, which made the version code
+    // go BACKWARDS (...alpha+33 -> ...beta01+2) and Play rejected the upload with 403 "does not
+    // allow any existing users to upgrade". The layout is built inside the lambda: a script-level
+    // one would make it capture the whole build script, which Gradle can't serialize.
     overrideVersionCode { gitTag, providers, _ ->
-        println("Generating version code. Git tag: ${gitTag.rawTagName}")
-        val tagSegments = gitTag.rawTagName.split('.')
-
-        val major = tagSegments[0].toInt()
-        val minor = tagSegments[1].toInt()
-        // Drop any pre-release suffix ("0-alpha" -> 0); the version name still carries the full tag.
-        val patch = tagSegments[2].substringBefore('-').toInt()
-
-        // Count commits since the FIRST tag naming this major.minor.patch, not since the latest tag.
-        // A pre-release tag (2.2.0-beta01 created after 2.2.0-alpha) resets commitsSinceLatestTag,
-        // which made the version code go BACKWARDS (…alpha+33 -> …beta01+2) and Play rejected the
-        // upload with 403 "does not allow any existing users to upgrade". Counting from the start of
-        // the version line keeps the code monotonic across pre-release tags; a patch bump (+10_000)
-        // still outweighs the entire commit component (at most 99 * 100 = 9_900).
-        val linePrefix = "$major.$minor.$patch"
-        val lineStartTag = providers.exec {
-            commandLine(
-                "git",
-                "tag",
-                "--merged",
-                "HEAD",
-                "--sort=creatordate",
-                "--list",
-                linePrefix,
-                "$linePrefix-*"
-            )
-        }.standardOutput.asText.get().lines().firstOrNull { it.isNotBlank() }
-
-        val commits = if (lineStartTag == null) {
-            gitTag.commitsSinceLatestTag
-        } else {
-            providers.exec {
-                commandLine("git", "rev-list", "--count", "$lineStartTag..HEAD")
-            }.standardOutput.asText.get().trim().toInt()
-        }
-
-        val platType = 1 // replace with when statement if we ever support more than just mobile
-
-        val branch = when (CiEnv.branch()) {
-            "release" -> 9
-            "beta" -> 8
-            else -> 7
-        }
-
-        Versions.verifyRequirements("Major", major, Int.MAX_VALUE)
-        Versions.verifyRequirements("Minor", minor, Versions.MAX_MINOR_VERSIONS)
-        Versions.verifyRequirements("Patch", patch, Versions.MAX_PATCH_VERSIONS)
-        Versions.verifyRequirements("Commit count", commits, Versions.MAX_COMMITS)
-        Versions.verifyRequirements("Platform type", platType, Versions.MAX_PLAT_TYPES)
-        Versions.verifyRequirements("Branch", branch, Versions.MAX_BRANCHES)
-
-        major * Versions.MAJOR +
-            minor * Versions.MINOR +
-            patch * Versions.PATCH +
-            commits * Versions.COMMIT +
-            platType * Versions.PLAT_TYPE +
-            branch * Versions.BRANCH
+        AppVersioning.versionCode(
+            layout = VersionLayout(
+                minorCapacity = 10,
+                patchCapacity = 100,
+                prerelease = null, // Any pre-release suffix is dropped; the version name carries the full tag.
+                commitCapacity = 100,
+                platform = 1, // Replace with a when statement if we ever support more than just mobile.
+                platformCapacity = 10,
+                branchCapacity = 10,
+                tagParsing = TagParsing.Strict,
+                counting = CommitCounting.FromLineStart,
+                branches = BranchRules(
+                    variables = CiEnv.BRANCH_VARIABLES,
+                    codes = mapOf("release" to 9, "beta" to 8),
+                    default = 7,
+                ),
+            ),
+            rawTagName = gitTag.rawTagName,
+            commitsSinceLatestTag = gitTag.commitsSinceLatestTag,
+            providers = providers,
+        )
     }
 
     overrideVersionName { gitTag, _, _ ->
-        val commits = gitTag.commitsSinceLatestTag
-        "${gitTag.rawTagName}.$commits"
+        AppVersioning.versionName(gitTag.rawTagName, gitTag.commitsSinceLatestTag)
     }
 }
 
@@ -427,11 +429,13 @@ fun checkShouldIncludeFirebase(): Boolean = File("apps/android/google-services.j
  * GITHUB_REF_NAME names the default branch rather than the one being built), else
  * GITHUB_REF_NAME, else the legacy CircleCI variable. Null for local builds.
  *
- * An object, not a top-level function: the version-code lambda calls it, and a script-level
+ * An object, not a top-level function: the version-code lambda reads its variable list, and a script-level
  * function would make that lambda capture the whole build script, which Gradle can't serialize.
  */
 object CiEnv {
-    fun branch(): String? = listOf("VGLS_BRANCH", "GITHUB_REF_NAME", "CIRCLE_BRANCH")
+    val BRANCH_VARIABLES = listOf("VGLS_BRANCH", "GITHUB_REF_NAME", "CIRCLE_BRANCH")
+
+    fun branch(): String? = BRANCH_VARIABLES
         .firstNotNullOfOrNull { name -> System.getenv(name)?.takeIf { it.isNotBlank() } }
 }
 
@@ -472,26 +476,4 @@ fun ApplicationBuildType.addBranchNameToBuildConfig(butActuallyThough: Boolean) 
     }
 
     buildConfigField("String", "BUILD_BRANCH", "\"$branchName\"")
-}
-
-object Versions {
-    const val MAX_MINOR_VERSIONS = 10
-    const val MAX_PATCH_VERSIONS = 100
-    const val MAX_PLAT_TYPES = 10
-    const val MAX_COMMITS = 100
-    const val MAX_BRANCHES = 10
-
-    const val MAJOR = 10_000_000
-    const val MINOR = MAJOR / MAX_MINOR_VERSIONS
-    const val PATCH = MINOR / MAX_PATCH_VERSIONS
-
-    const val COMMIT = PATCH / MAX_COMMITS
-    const val PLAT_TYPE = COMMIT / MAX_PLAT_TYPES
-    const val BRANCH = PLAT_TYPE / MAX_BRANCHES
-
-    fun verifyRequirements(type: String, actual: Int, max: Int) {
-        require(actual < max) { "$type value $actual is equal to or greater than maximum $max." }
-
-        println("Version component $type: $actual")
-    }
 }

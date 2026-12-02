@@ -9,7 +9,7 @@ dependencies {
     api(libs.sage.common.list)
     api(projects.vgls.common.offline.real)
     api(projects.vgls.common.nav.api)
-    api(projects.vgls.common.notif.real)
+    api(projects.vgls.common.notif.api)
 
     // List features here.
     api(projects.features.home.real)

@@ -12,7 +12,6 @@ same on every run. Changing anything here changes the hash and so invalidates re
 | `FixtureHash` | SHA-256 over a canonical text form of the catalog and the files' logical bytes |
 | `FixtureCatalog.hash`, `.files` | Memoised extensions of the catalog |
 | `restore/FixtureRestorer` | Copies the bundled databases into the app's data directory |
-| `startup/OnceReporter` | Calls a report callback once; used for `reportFullyDrawn()` |
 
 ## Module facts
 

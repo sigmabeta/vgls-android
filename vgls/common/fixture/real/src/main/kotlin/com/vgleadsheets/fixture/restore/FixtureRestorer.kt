@@ -1,11 +1,10 @@
 package com.vgleadsheets.fixture.restore
 
 import com.vgleadsheets.fixture.FixtureConstants
+import net.sigmabeta.sage.atomicfiles.AtomicFiles
 import java.io.File
 import java.io.IOException
 import java.io.InputStream
-import java.nio.file.Files
-import java.nio.file.StandardCopyOption
 
 /** The Fixture's two databases; a restore can target either or both. */
 enum class FixtureDatabase(val fileName: String) {
@@ -91,12 +90,7 @@ class FixtureRestorer(
 
     private fun replace(database: FixtureDatabase, tempFile: File) {
         SIDECAR_SUFFIXES.forEach { suffix -> File(databaseDirectory, database.fileName + suffix).delete() }
-        Files.move(
-            tempFile.toPath(),
-            File(databaseDirectory, database.fileName).toPath(),
-            StandardCopyOption.REPLACE_EXISTING,
-            StandardCopyOption.ATOMIC_MOVE,
-        )
+        AtomicFiles.replace(tempFile.toPath(), File(databaseDirectory, database.fileName).toPath())
     }
 
     private companion object {

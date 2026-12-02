@@ -8,7 +8,8 @@ android {
 }
 
 dependencies {
-    api(projects.vgls.android.storage.common.real)
+    implementation(libs.androidx.dataStore.preferences)
+    implementation(libs.sage.common.storage.common)
     // StorageModule's @Provides reference SageDispatchers + Hatchet + CoroutineScope.
     implementation(libs.sage.common.coroutines)
     implementation(libs.sage.common.logging)

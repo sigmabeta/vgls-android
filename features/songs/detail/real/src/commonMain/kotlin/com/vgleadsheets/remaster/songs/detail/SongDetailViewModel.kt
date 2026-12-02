@@ -24,7 +24,6 @@ import dev.zacsweers.metro.AssistedInject
 import dev.zacsweers.metro.ContributesIntoMap
 import dev.zacsweers.metrox.viewmodel.ManualViewModelAssistedFactory
 import dev.zacsweers.metrox.viewmodel.ManualViewModelAssistedFactoryKey
-import kotlinx.coroutines.flow.catch
 import kotlinx.coroutines.flow.filter
 import kotlinx.coroutines.flow.flatMapConcat
 import kotlinx.coroutines.flow.flowOn
@@ -38,6 +37,7 @@ import net.sigmabeta.sage.appcomm.EventDispatcher
 import net.sigmabeta.sage.appcomm.LCE
 import net.sigmabeta.sage.appcomm.SageAction
 import net.sigmabeta.sage.appcomm.SageEvent
+import net.sigmabeta.sage.appcomm.asLce
 import net.sigmabeta.sage.coroutines.SageDispatchers
 import net.sigmabeta.sage.debug.ShowDebugProvider
 import net.sigmabeta.sage.di.AppScope
@@ -104,8 +104,8 @@ class SongDetailViewModel(
         updateUrlInfo(LCE.Loading(LOAD_OPERATION_URL_INFO))
         urlInfoProvider
             .urlInfoFlow
-            .onEach { urlInfo -> updateUrlInfo(LCE.Content(urlInfo)) }
-            .catch { updateUrlInfo(LCE.Error(LOAD_OPERATION_URL_INFO, it)) }
+            .asLce(LOAD_OPERATION_URL_INFO)
+            .onEach { updateUrlInfo(it) }
             .runInBackground()
     }
 
@@ -113,8 +113,8 @@ class SongDetailViewModel(
         updateSong(LCE.Loading(LOAD_OPERATION_SONG))
         songRepository
             .getSong(id)
-            .onEach { song -> updateSong(LCE.Content(song)) }
-            .catch { updateSong(LCE.Error(LOAD_OPERATION_SONG, it)) }
+            .asLce(LOAD_OPERATION_SONG)
+            .onEach { updateSong(it) }
             .runInBackground()
     }
 
@@ -122,8 +122,8 @@ class SongDetailViewModel(
         updateComposers(LCE.Loading(LOAD_OPERATION_COMPOSERS))
         composerRepository
             .getComposersForSong(songId)
-            .onEach { composers -> updateComposers(LCE.Content(composers)) }
-            .catch { updateComposers(LCE.Error(LOAD_OPERATION_COMPOSERS, it)) }
+            .asLce(LOAD_OPERATION_COMPOSERS)
+            .onEach { updateComposers(it) }
             .runInBackground()
     }
 
@@ -131,8 +131,8 @@ class SongDetailViewModel(
         updateAliases(LCE.Loading(LOAD_OPERATION_ALIASES))
         songRepository
             .getAliasesForSong(id)
-            .onEach { songAliases -> updateAliases(LCE.Content(songAliases)) }
-            .catch { updateAliases(LCE.Error(LOAD_OPERATION_ALIASES, it)) }
+            .asLce(LOAD_OPERATION_ALIASES)
+            .onEach { updateAliases(it) }
             .runInBackground()
     }
 
@@ -140,8 +140,8 @@ class SongDetailViewModel(
         updateTagValues(LCE.Loading(LOAD_OPERATION_TAG_VALUES))
         tagRepository
             .getTagValuesForSong(id)
-            .onEach { tagValues -> updateTagValues(LCE.Content(tagValues)) }
-            .catch { updateTagValues(LCE.Error(LOAD_OPERATION_TAG_VALUES, it)) }
+            .asLce(LOAD_OPERATION_TAG_VALUES)
+            .onEach { updateTagValues(it) }
             .runInBackground()
     }
 
@@ -151,8 +151,8 @@ class SongDetailViewModel(
             .map { it.song }
             .mapNotNull { it as? LCE.Content }
             .flatMapConcat { gameRepository.getGame(it.data.gameId) }
-            .onEach { game -> updateGame(LCE.Content(game)) }
-            .catch { updateGame(LCE.Error(LOAD_OPERATION_GAME, it)) }
+            .asLce(LOAD_OPERATION_GAME)
+            .onEach { updateGame(it) }
             .runInBackground()
     }
 
@@ -160,8 +160,8 @@ class SongDetailViewModel(
         updateIsAvailableOffline(LCE.Loading(LOAD_OPERATION_IS_OFFLINE))
         offlineRepository
             .isOfflineSong(id)
-            .onEach { isOffline -> updateIsAvailableOffline(LCE.Content(isOffline)) }
-            .catch { updateIsAvailableOffline(LCE.Error(LOAD_OPERATION_IS_OFFLINE, it)) }
+            .asLce(LOAD_OPERATION_IS_OFFLINE)
+            .onEach { updateIsAvailableOffline(it) }
             .runInBackground()
     }
 
@@ -169,8 +169,8 @@ class SongDetailViewModel(
         updateIsFavorite(LCE.Loading(LOAD_OPERATION_IS_FAVORITE))
         favoriteRepository
             .isFavoriteSong(id)
-            .onEach { isFavorite -> updateIsFavorite(LCE.Content(isFavorite)) }
-            .catch { updateIsFavorite(LCE.Error(LOAD_OPERATION_IS_FAVORITE, it)) }
+            .asLce(LOAD_OPERATION_IS_FAVORITE)
+            .onEach { updateIsFavorite(it) }
             .runInBackground()
     }
 
@@ -178,8 +178,8 @@ class SongDetailViewModel(
         updateIsAltSelected(LCE.Loading(LOAD_OPERATION_IS_ALT_SELECTED))
         songRepository
             .isAlternateSelected(id)
-            .onEach { isAltSelected -> updateIsAltSelected(LCE.Content(isAltSelected)) }
-            .catch { updateIsAltSelected(LCE.Error(LOAD_OPERATION_IS_ALT_SELECTED, it)) }
+            .asLce(LOAD_OPERATION_IS_ALT_SELECTED)
+            .onEach { updateIsAltSelected(it) }
             .runInBackground()
     }
 

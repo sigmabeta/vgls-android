@@ -1,6 +1,7 @@
 package com.vgleadsheets.remaster.songs.list
 
 import androidx.lifecycle.ViewModel
+import androidx.lifecycle.viewModelScope
 import com.vgleadsheets.analytics.VglsAnalyticsScreen
 import com.vgleadsheets.model.Song
 import com.vgleadsheets.nav.Destination
@@ -10,9 +11,9 @@ import dev.zacsweers.metro.ContributesIntoMap
 import dev.zacsweers.metro.Inject
 import dev.zacsweers.metro.binding
 import dev.zacsweers.metrox.viewmodel.ViewModelKey
-import kotlin.math.max
-import kotlinx.coroutines.Job
-import kotlinx.coroutines.launch
+import kotlinx.coroutines.flow.launchIn
+import kotlinx.coroutines.flow.onEach
+import kotlinx.coroutines.withContext
 import net.sigmabeta.sage.analytics.Analytics
 import net.sigmabeta.sage.appcomm.EventDispatcher
 import net.sigmabeta.sage.appcomm.LCE
@@ -22,6 +23,7 @@ import net.sigmabeta.sage.coroutines.SageDispatchers
 import net.sigmabeta.sage.debug.ShowDebugProvider
 import net.sigmabeta.sage.di.AppScope
 import net.sigmabeta.sage.list.DelayManager
+import net.sigmabeta.sage.list.PagedWindowController
 import net.sigmabeta.sage.list.PaginationType
 import net.sigmabeta.sage.logging.Hatchet
 import net.sigmabeta.sage.ui.StringProvider
@@ -47,94 +49,30 @@ class SongListViewModel @Inject constructor(
 
     override fun initialState() = State()
 
-    private var pageJob: Job? = null
-
-    private val pageSize: Int
-        get() = (internalUiState.value.paginationType as? PaginationType.Paginating)?.pageSize
-            ?: PaginationType.DEFAULT_PAGE_SIZE
+    private val paging = PagedWindowController<Song>(
+        scope = viewModelScope,
+        operationName = LOAD_OPERATION_NAME,
+        pageSize = PaginationType.DEFAULT_PAGE_SIZE,
+        idOf = { it.id },
+    ) { offset, limit ->
+        LCE.Content(withContext(dispatchers.disk) { songRepository.getSongsPage(limit = limit, offset = offset) })
+    }
 
     init {
+        paging.windows
+            .onEach { window -> updateState { it.copy(window = window) } }
+            .launchIn(viewModelScope)
+
         sendAction(SageAction.InitNoArgs)
     }
 
     override fun handleAction(action: SageAction) {
+        if (paging.handleAction(action)) return
+
         when (action) {
-            is SageAction.InitNoArgs -> loadInitial()
             is Action.SongClicked -> onSongClicked(action.id)
-            SageAction.LoadMoreRequested -> loadNextPage()
-            SageAction.LoadPreviousRequested -> loadPreviousPage()
+            else -> Unit
         }
-    }
-
-    private fun loadInitial(startOffset: Int = 0) {
-        pageJob?.cancel()
-        updateState {
-            it.copy(
-                songs = LCE.Loading(LOAD_OPERATION_NAME),
-                windowStart = startOffset,
-                hasMoreBefore = startOffset > 0,
-                hasMoreAfter = true,
-                loadingPrevious = false,
-                loadingMore = false,
-            )
-        }
-        pageJob = scheduler.coroutineScope.launch(scheduler.dispatchers.disk) {
-            val page = songRepository.getSongsPage(limit = pageSize, offset = startOffset)
-            updateState { reduceInitial(it, page) }
-        }
-    }
-
-    private fun loadNextPage() {
-        if (pageJob?.isActive == true) return
-        val current = internalUiState.value
-        val loaded = (current.songs as? LCE.Content)?.data ?: return
-        if (!current.hasMoreAfter) return
-        val offset = current.windowStart + loaded.size
-        updateState { it.copy(loadingMore = true) }
-        pageJob = scheduler.coroutineScope.launch(scheduler.dispatchers.disk) {
-            val page = songRepository.getSongsPage(limit = pageSize, offset = offset)
-            updateState { reduceAppend(it, page) }
-        }
-    }
-
-    private fun loadPreviousPage() {
-        if (pageJob?.isActive == true) return
-        val current = internalUiState.value
-        if (current.songs !is LCE.Content || !current.hasMoreBefore) return
-        val newStart = max(0, current.windowStart - pageSize)
-        val count = current.windowStart - newStart
-        if (count <= 0) return
-        updateState { it.copy(loadingPrevious = true) }
-        pageJob = scheduler.coroutineScope.launch(scheduler.dispatchers.disk) {
-            val page = songRepository.getSongsPage(limit = count, offset = newStart)
-            updateState { reducePrepend(it, page, newStart) }
-        }
-    }
-
-    private fun reduceInitial(state: State, page: List<Song>) = state.copy(
-        songs = LCE.Content(page),
-        loadingPrevious = false,
-        loadingMore = false,
-        hasMoreAfter = page.size >= pageSize,
-    )
-
-    private fun reduceAppend(state: State, page: List<Song>): State {
-        val current = (state.songs as? LCE.Content)?.data.orEmpty()
-        return state.copy(
-            songs = LCE.Content(current + page),
-            loadingMore = false,
-            hasMoreAfter = page.size >= pageSize,
-        )
-    }
-
-    private fun reducePrepend(state: State, page: List<Song>, newStart: Int): State {
-        val current = (state.songs as? LCE.Content)?.data.orEmpty()
-        return state.copy(
-            songs = LCE.Content(page + current),
-            windowStart = newStart,
-            loadingPrevious = false,
-            hasMoreBefore = newStart > 0,
-        )
     }
 
     private fun onSongClicked(id: Long) {
@@ -146,7 +84,7 @@ class SongListViewModel @Inject constructor(
         )
     }
 
-    companion object {
-        private const val LOAD_OPERATION_NAME = "songs.list"
+    private companion object {
+        const val LOAD_OPERATION_NAME = "songs.list"
     }
 }

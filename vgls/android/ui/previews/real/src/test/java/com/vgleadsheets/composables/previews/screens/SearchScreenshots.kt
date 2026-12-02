@@ -1,60 +1,34 @@
 package com.vgleadsheets.composables.previews.screens
 
-import app.cash.paparazzi.DeviceConfig
-import app.cash.paparazzi.Paparazzi
-import com.vgleadsheets.composables.previews.PreviewTestUtils.INTERESTING_DEVICES
-import com.vgleadsheets.composables.previews.PreviewTestUtils.SUFFIX_TESTNAME
-import com.vgleadsheets.composables.previews.toWidthClass
-import org.junit.Rule
+import net.sigmabeta.sage.testing.screenshot.ScreenshotTest
 import org.junit.Test
-import org.junit.runner.RunWith
-import org.junit.runners.Parameterized
 
-@RunWith(Parameterized::class)
-class SearchScreenshots(
-    private val deviceConfig: DeviceConfig,
-    private val category: String,
-    private val width: String,
-    private val height: String,
-) {
-    @get:Rule
-    val paparazzi = Paparazzi()
-
+class SearchScreenshots : ScreenshotTest() {
     @Test
     fun searchScreen() {
-        paparazzi.unsafeUpdateConfig(deviceConfig = deviceConfig)
-        paparazzi.snapshot {
-            SearchScreen(syntheticWidthClass = deviceConfig.toWidthClass())
+        snapshot {
+            SearchScreen(syntheticWidthClass = widthClass)
         }
     }
 
     @Test
     fun searchScreenLoading() {
-        paparazzi.unsafeUpdateConfig(deviceConfig = deviceConfig)
-        paparazzi.snapshot {
-            SearchScreenLoading(syntheticWidthClass = deviceConfig.toWidthClass())
+        snapshot {
+            SearchScreenLoading(syntheticWidthClass = widthClass)
         }
     }
 
     @Test
     fun searchScreenHistory() {
-        paparazzi.unsafeUpdateConfig(deviceConfig = deviceConfig)
-        paparazzi.snapshot {
-            SearchScreenHistory(syntheticWidthClass = deviceConfig.toWidthClass())
+        snapshot {
+            SearchScreenHistory(syntheticWidthClass = widthClass)
         }
     }
 
     @Test
     fun searchScreenHistoryLoading() {
-        paparazzi.unsafeUpdateConfig(deviceConfig = deviceConfig)
-        paparazzi.snapshot {
-            SearchScreenLoadingHistory(syntheticWidthClass = deviceConfig.toWidthClass())
+        snapshot {
+            SearchScreenLoadingHistory(syntheticWidthClass = widthClass)
         }
-    }
-
-    companion object {
-        @JvmStatic
-        @Parameterized.Parameters(name = SUFFIX_TESTNAME)
-        fun getDeviceConfig(): Iterable<Array<Any>> = INTERESTING_DEVICES
     }
 }

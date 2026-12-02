@@ -68,8 +68,9 @@ class BenchmarkResetReceiver : BroadcastReceiver() {
             runBlocking { UserContentResetter(graph.userContentDatabase).reset(pristine) }
         }
 
+        val changedTables = result.changedTables.joinToString(",").ifEmpty { "none" }
         return "RESET_READY hash=${manifest.fixtureHash} activitiesGone=true imageMemoryCleared=$cleared " +
-            "userContentPasses=${result.passes} changedTables=${result.changedTables.joinToString(",").ifEmpty { "none" }}"
+            "userContentPasses=${result.passes} changedTables=$changedTables"
     }
 
     /**
@@ -128,11 +129,15 @@ class BenchmarkResetReceiver : BroadcastReceiver() {
      * to clear, and asking Coil for the singleton would install a default one in its place.
      */
     private fun clearImageMemoryCache(context: Context): String {
-        if (!BenchmarkActivityTracker.anyActivityCreated) return "none"
-        val cache = SingletonImageLoader.get(context).memoryCache ?: return "none"
-        val size = cache.size
-        cache.clear()
-        return "${size}B"
+        // Asking Coil for the singleton before an activity exists would install a default loader.
+        val cache = if (BenchmarkActivityTracker.anyActivityCreated) {
+            SingletonImageLoader.get(context).memoryCache
+        } else {
+            null
+        }
+        val size = cache?.size
+        cache?.clear()
+        return if (size == null) "none" else "${size}B"
     }
 
     private companion object {

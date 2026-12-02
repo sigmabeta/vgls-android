@@ -25,6 +25,7 @@ kotlin {
                 implementation(projects.vgls.common.model.api)
                 implementation(projects.vgls.android.bitmaps.real)
                 implementation(projects.vgls.android.images.real)
+                implementation(libs.sage.common.images.coil)
                 implementation(projects.vgls.android.pdf.real)
                 api(libs.sage.common.ui.composables)
                 implementation(libs.sage.common.ui.perfCompose)

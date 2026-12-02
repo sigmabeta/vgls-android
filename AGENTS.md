@@ -51,6 +51,9 @@ Android (minSdk 26 / compileSdk 37) and desktop JVM (`:apps:jvm`).
     the `:di` module `@Provides` them.
   - Paparazzi screenshot tests live in `:vgls:android:ui:previews:real`, not per
     feature.
+  - UI specs (the real shell over a Metro test graph with a fake API) live in
+    `:vgls:common:uitest`; they run on desktop (`jvmTest`, part of `hostTest`) and on a
+    device from the same files. See its README.
 
 - **List rows render through SAGE's `:common:ui:composables`**; VGLS's own rows/images are
   registered in `VglsRenderers` (`vgls/android/ui/components/api`, installed with `ProvideVglsRenderers`).

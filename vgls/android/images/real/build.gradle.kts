@@ -1,7 +1,5 @@
 plugins {
     alias(libs.plugins.sage.kmp)
-    // BitmapGenerator draws placeholder ImageBitmaps with Compose Multiplatform graphics in commonMain.
-    alias(libs.plugins.sage.compose.kmp)
     // The android Coil fetchers/logger are @Inject — apply Metro directly + sage.common.di in androidMain.
     alias(libs.plugins.metro)
 }
@@ -12,8 +10,7 @@ kotlin {
     }
 
     sourceSets {
-        // Pure, multiplatform: the loading-indicator config/keyer + the Compose-MP placeholder
-        // generator. Coil3 core is multiplatform; the concrete android fetchers/decoders live in
+        // Pure, multiplatform: the loading-indicator config/keyer. Coil3 core is multiplatform; the concrete android fetchers/decoders live in
         // androidMain (registered into the app's ImageLoader; desktop registers its own/stub).
         named("commonMain") {
             dependencies {
@@ -28,8 +25,7 @@ kotlin {
                 api(libs.coil.kt.okhttp)
                 api(projects.vgls.android.bitmaps.real)
                 implementation(libs.androidx.core.ktx)
-                implementation(libs.sage.common.analytics)
-                implementation(libs.sage.common.logging)
+                implementation(libs.sage.common.images.coil)
                 implementation(libs.sage.common.di)
             }
         }

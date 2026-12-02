@@ -19,6 +19,7 @@ kotlin {
                 implementation(libs.metrox.viewmodel.compose)
                 implementation(libs.sage.common.di)
                 implementation(libs.sage.common.ui.listScreens)
+                implementation(libs.sage.common.ui.voyager)
                 implementation(libs.voyager.navigator)
                 implementation(libs.voyager.transitions)
 
@@ -69,14 +70,6 @@ kotlin {
             dependencies {
                 // RemasterBottomBar @Preview.
                 implementation(libs.androidx.compose.ui.tooling.preview)
-            }
-        }
-        named("jvmMain") {
-            dependencies {
-                // The JVM WithPerScreenViewModelStore actual hangs the per-screen ViewModelStore off a
-                // Voyager ScreenModel (rememberScreenModel). Android's actual is a passthrough, so only
-                // the desktop target needs voyager-screenmodel.
-                implementation(libs.voyager.screenmodel)
             }
         }
     }

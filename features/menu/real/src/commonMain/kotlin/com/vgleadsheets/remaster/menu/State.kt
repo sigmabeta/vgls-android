@@ -1,9 +1,8 @@
 package com.vgleadsheets.remaster.menu
 
 import com.vgleadsheets.model.SheetColorMode
-import com.vgleadsheets.model.ThemeMode
+import net.sigmabeta.sage.settings.ThemeMode
 import com.vgleadsheets.strings.VglsStringId
-import kotlinx.collections.immutable.toImmutableList
 import net.sigmabeta.sage.appcomm.LCE
 import net.sigmabeta.sage.appcomm.SageAction
 import net.sigmabeta.sage.appinfo.AppInfo
@@ -208,20 +207,18 @@ data class State(
         checked = keepScreenOn,
     )
 
-    // Light / Dark / System. Option order mirrors `ThemeMode.entries`, so the picked index maps
-    // straight back to a mode. Selection is routed through the action sink and persisted.
+    // Light / Dark / System, in `ThemeMode` declaration order. Selection is routed through the
+    // action sink and persisted.
     private fun themeDropdown(stringProvider: StringProvider): ListModel {
         val settingId = VglsStringId.SETTINGS_LABEL_THEME.name
-        return DropdownSettingListModel.ofLabels(
+        return DropdownSettingListModel.ofEnum(
             settingId = settingId,
             name = stringProvider.getString(VglsStringId.SETTINGS_LABEL_THEME),
-            selectedPosition = themeMode.ordinal,
-            labels = ThemeMode.entries
-                .map { stringProvider.getString(it.labelId()) }
-                .toImmutableList(),
+            selected = themeMode,
+            label = { stringProvider.getString(it.labelId()) },
+            onSelected = { Action.ThemeModeSelected(it) },
             expanded = expandedDropdownId == settingId,
             onExpandClicked = Action.DropdownExpandClicked(settingId),
-            onNewOptionSelected = { index -> Action.ThemeModeSelected(ThemeMode.entries[index]) },
         )
     }
 
@@ -231,20 +228,18 @@ data class State(
         ThemeMode.SYSTEM -> VglsStringId.SETTINGS_THEME_SYSTEM
     }
 
-    // Light / Dark / Gentle. Option order mirrors `SheetColorMode.entries`, so the picked index
-    // maps straight back to a mode. Selection is routed through the action sink and persisted.
+    // Light / Dark / Gentle, in `SheetColorMode` declaration order. Selection is routed through the
+    // action sink and persisted.
     private fun sheetColorsDropdown(stringProvider: StringProvider): ListModel {
         val settingId = VglsStringId.SETTINGS_LABEL_SHEET_COLORS.name
-        return DropdownSettingListModel.ofLabels(
+        return DropdownSettingListModel.ofEnum(
             settingId = settingId,
             name = stringProvider.getString(VglsStringId.SETTINGS_LABEL_SHEET_COLORS),
-            selectedPosition = sheetColorMode.ordinal,
-            labels = SheetColorMode.entries
-                .map { stringProvider.getString(it.labelId()) }
-                .toImmutableList(),
+            selected = sheetColorMode,
+            label = { stringProvider.getString(it.labelId()) },
+            onSelected = { Action.SheetColorModeSelected(it) },
             expanded = expandedDropdownId == settingId,
             onExpandClicked = Action.DropdownExpandClicked(settingId),
-            onNewOptionSelected = { index -> Action.SheetColorModeSelected(SheetColorMode.entries[index]) },
         )
     }
 

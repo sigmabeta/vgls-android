@@ -1,0 +1,7 @@
+<?xml version="1.0" ?>
+<SmellBaseline>
+  <ManuallySuppressedIssues/>
+  <CurrentIssues>
+    <ID>UnusedPrivateProperty:SongHistoryEntryRoomDao.kt$SongHistoryEntryRoomDao.Companion$private const val COLUMN_ID = "id"</ID>
+  </CurrentIssues>
+</SmellBaseline>

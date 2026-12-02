@@ -1,0 +1,110 @@
+exit: 0
+--- stdout
+Running 11 verification task(s); logs -> build/verification/logs
+──▶ ktlint           ./gradlew ktlintCheck --continue
+    PASS in Ns
+──▶ detekt           ./gradlew detekt --continue
+    PASS in Ns
+──▶ screenshot       ./gradlew :vgls:android:ui:previews:real:verifyPaparazziDebug --continue
+    PASS in Ns
+──▶ host-test        ./gradlew hostTest --continue
+    PASS in Ns
+──▶ shared-build     ./gradlew :apps:jvm:classes
+    PASS in Ns
+──▶ benchmark-compile ./gradlew :apps:android:compileBenchmarkKotlin
+    PASS in Ns
+──▶ benchmark-module ./gradlew :benchmark:compileBenchmarkKotlin
+    PASS in Ns
+──▶ apk              ./gradlew :apps:android:assembleDebug
+    PASS in Ns
+──▶ apk-release      ./gradlew :apps:android:assembleRelease
+    PASS in Ns
+──▶ device-ui        scripts/benchmark/device-ui.sh
+    SKIP in Ns (see build/verification/logs/device-ui.log)
+──▶ device-startup   scripts/benchmark/device-startup.sh
+    SKIP in Ns (see build/verification/logs/device-startup.log)
+Collating artifacts -> build/verification
+
+Verification summary — DATE
+
+  TASK             RESULT     TIME
+  ----             ------     ----
+  ktlint           PASS Ns
+  detekt           PASS Ns
+  screenshot       PASS Ns
+  host-test        PASS Ns
+  shared-build     PASS Ns
+  benchmark-compile PASS Ns
+  benchmark-module PASS Ns
+  apk              PASS Ns
+  apk-release      PASS Ns
+  device-ui        SKIP Ns
+  device-startup   SKIP Ns
+
+OVERALL: PASS
+WARNING: sage submodule is not initialised — run 'git submodule update --init --recursive'
+WARNING: device-ui was skipped — see build/verification/logs/device-ui.log
+WARNING: device-startup was skipped — see build/verification/logs/device-startup.log
+
+Artifacts under build/verification/:
+  logs/          full output per task (start here for any FAIL)
+  reports/       lint, static-analysis and HTML test reports (per module)
+  paparazzi/     screenshot diff/failure images (per module)
+  apk/           debug APK (apps/android)
+  apk-release/   release APK (apps/android, dev-signed)
+  device-ui/     on-device ui-axis result (only when --device-ui ran)
+  device-startup/ on-device startup-axis result (only when --device-startup ran)
+
+✔ all verification tasks passed — artifacts in build/verification/
+--- stderr
+warning: sage submodule is not initialised — run 'git submodule update --init --recursive'
+--- summary.txt
+Verification summary — DATE
+
+  TASK             RESULT     TIME
+  ----             ------     ----
+  ktlint           PASS Ns
+  detekt           PASS Ns
+  screenshot       PASS Ns
+  host-test        PASS Ns
+  shared-build     PASS Ns
+  benchmark-compile PASS Ns
+  benchmark-module PASS Ns
+  apk              PASS Ns
+  apk-release      PASS Ns
+  device-ui        SKIP Ns
+  device-startup   SKIP Ns
+
+OVERALL: PASS
+WARNING: sage submodule is not initialised — run 'git submodule update --init --recursive'
+WARNING: device-ui was skipped — see build/verification/logs/device-ui.log
+WARNING: device-startup was skipped — see build/verification/logs/device-startup.log
+
+Artifacts under build/verification/:
+  logs/          full output per task (start here for any FAIL)
+  reports/       lint, static-analysis and HTML test reports (per module)
+  paparazzi/     screenshot diff/failure images (per module)
+  apk/           debug APK (apps/android)
+  apk-release/   release APK (apps/android, dev-signed)
+  device-ui/     on-device ui-axis result (only when --device-ui ran)
+  device-startup/ on-device startup-axis result (only when --device-startup ran)
+--- files
+./.verify-lib-output
+./apk-release/app-release.apk
+./apk/app-debug.apk
+./device-startup/result.json
+./device-ui/result.json
+./logs/apk-release.log
+./logs/apk.log
+./logs/benchmark-compile.log
+./logs/benchmark-module.log
+./logs/detekt.log
+./logs/device-startup.log
+./logs/device-ui.log
+./logs/host-test.log
+./logs/ktlint.log
+./logs/screenshot.log
+./logs/shared-build.log
+./paparazzi/mod-a/failures/diff.png
+./reports/mod-a/detekt/detekt.html
+./summary.txt

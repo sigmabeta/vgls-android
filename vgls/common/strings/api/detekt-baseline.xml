@@ -1,0 +1,9 @@
+<?xml version="1.0" ?>
+<SmellBaseline>
+  <ManuallySuppressedIssues/>
+  <CurrentIssues>
+    <ID>MaxLineLength:ImageLoadErrorStringId.kt$private fun Throwable.isSocketLevelError(): Boolean</ID>
+    <ID>MaxLineLength:VglsPreviewStrings.kt$ClasspathResourceReader$override fun getUri(path: String): String</ID>
+    <ID>MaxLineLength:VglsPreviewStrings.kt$ClasspathResourceReader$private fun loader(): ClassLoader</ID>
+  </CurrentIssues>
+</SmellBaseline>

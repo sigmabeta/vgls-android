@@ -14,14 +14,19 @@ kotlin {
     }
 
     sourceSets {
-        // Shared Compose theme (Colors/Typography/tokens + AppTheme wrapping Material3). material3
+        // Shared Compose theme (Colors/Typography + AppTheme wrapping Material3). material3
         // comes transitively from sage.compose.kmp. The brand face is loaded from the shared fonts
-        // module (composeResources, both platforms); includeFontPadding is a platform seam
-        // (expect/actual) in androidMain/jvmMain.
+        // module (composeResources, both platforms).
         named("commonMain") {
             dependencies {
                 implementation(projects.vgls.android.ui.fonts.real)
+                implementation(libs.sage.common.ui.typography)
                 api(projects.vgls.common.model.api)
+            }
+        }
+        named("jvmTest") {
+            dependencies {
+                implementation(kotlin("test"))
             }
         }
         named("androidMain") {

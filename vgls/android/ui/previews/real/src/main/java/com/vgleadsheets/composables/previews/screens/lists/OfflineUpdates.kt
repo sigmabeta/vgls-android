@@ -7,7 +7,7 @@ import kotlinx.datetime.toInstant
 import androidx.compose.foundation.isSystemInDarkTheme
 import androidx.compose.runtime.Composable
 import net.sigmabeta.sage.appcomm.LCE
-import com.vgleadsheets.composables.previews.DevicePreviews
+import net.sigmabeta.sage.testing.screenshot.DevicePreviews
 import com.vgleadsheets.composables.previews.ListScreenPreview
 import net.sigmabeta.sage.list.WidthClass
 import com.vgleadsheets.model.updates.OfflineJobStatus

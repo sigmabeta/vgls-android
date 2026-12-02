@@ -6,6 +6,7 @@ import com.vgleadsheets.network.model.ApiSong
 import com.vgleadsheets.network.model.VglsApiGame
 import okio.IOException
 import java.util.EmptyStackException
+import net.sigmabeta.sage.ui.StringGenerator
 import java.util.Random
 import java.util.Stack
 import dev.zacsweers.metro.Inject
@@ -279,7 +280,6 @@ class FakeModelGenerator @Inject constructor(
         const val DEFAULT_MAX_TAGS_VALUES = 10
         const val DEFAULT_MAX_SONGS_PER_GAME = 10
 
-        const val MAX_WORDS_PER_TITLE = 5
         const val MAX_PAGE_COUNT = 2
 
         val PARTS_NO_VOCALS = setOf("C", "Bb", "Eb", "F", "Bass", "Alto")

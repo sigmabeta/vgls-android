@@ -36,10 +36,10 @@ import kotlinx.datetime.LocalDate
 import net.sigmabeta.sage.appcomm.LCE
 import net.sigmabeta.sage.coroutines.SageDispatchers
 import net.sigmabeta.sage.list.DelayManager
-import net.sigmabeta.sage.logging.Hatchet
 import net.sigmabeta.sage.time.TimeProvider
-import net.sigmabeta.sage.ui.SageStringId
-import net.sigmabeta.sage.ui.StringProvider
+import net.sigmabeta.sage.testing.FakeStringProvider
+import net.sigmabeta.sage.testing.RecordingHatchet
+import net.sigmabeta.sage.testing.single
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNotEquals
@@ -174,12 +174,12 @@ class HomeModulesTest {
             tagValueDataSource = stub(),
             songDataSource = stub("getOneByIdSync" to { args -> songs.getValue(args[0] as Long) }),
             coroutineScope = CoroutineScope(EmptyCoroutineContext),
-            dispatchers = SageDispatchers(Dispatchers.Unconfined, Dispatchers.Unconfined, Dispatchers.Unconfined, Dispatchers.Unconfined),
-            hatchet = stub(fallback = { null }),
+            dispatchers = SageDispatchers.single(Dispatchers.Unconfined),
+            hatchet = RecordingHatchet(),
         )
         val module = RecentSongsModule(
             history,
-            stub<StringProvider>("getString" to { args -> (args[0] as SageStringId).toString() }),
+            FakeStringProvider.ids(),
             FakeTime(now),
             stub<DelayManager>("shouldDelay" to { false }),
         )
@@ -192,7 +192,7 @@ class HomeModulesTest {
     private fun combinedOutput(now: Instant, randomProvider: RandomProvider): Map<String, HomeModuleState> {
         val clock = FakeTime(now)
         val delays = stub<DelayManager>("shouldDelay" to { false })
-        val strings = stub<StringProvider>("getString" to { args -> (args[0] as SageStringId).toString() })
+        val strings = FakeStringProvider.ids()
         val songs = SONGS.associateBy { it.id }
 
         val songSource = stub<SongDataSource>(
@@ -208,7 +208,7 @@ class HomeModulesTest {
             "getMostSongsComposers" to { flowOf(COMPOSERS) },
             "getOneByIdSync" to { args -> COMPOSERS.first { it.id == args[0] as Long } },
         )
-        val hatchet = stub<Hatchet>(fallback = { null })
+        val hatchet = RecordingHatchet()
 
         val history = SongHistoryRepository(
             songHistoryDataSource = stub<SongHistoryDataSource>(
@@ -234,7 +234,7 @@ class HomeModulesTest {
             tagValueDataSource = stub<TagValueDataSource>(),
             songDataSource = songSource,
             coroutineScope = CoroutineScope(EmptyCoroutineContext),
-            dispatchers = SageDispatchers(Dispatchers.Unconfined, Dispatchers.Unconfined, Dispatchers.Unconfined, Dispatchers.Unconfined),
+            dispatchers = SageDispatchers.single(Dispatchers.Unconfined),
             hatchet = hatchet,
         )
         val randomRepository = RandomRepository(songSource, composerSource, gameSource, hatchet)

@@ -221,11 +221,10 @@ image-bearing row, whether or not the image has loaded; the macrobenchmark's `St
 - SAGE's `CrossfadeImage` and the app's `CrossfadeSheet` and `PdfThumbnail` ask for the report through SAGE's
   `LocalFirstContentReporter` the first time they compose (`ReportFirstContent`). Loading skeleton rows
   (`LoadingItem`, `LoadingTextItem`) use none of them, so a skeleton is not content.
-- `RemasteredActivity` provides the local from `ActivityGraph.firstContentReporterFactory`, which keeps the activity
-  module the same in every build type. The app module binds it per variant: `src/benchmark/.../FirstContentModule`
-  returns a reporter that calls `reportFullyDrawn()` through `OnceReporter` (host-tested in `:vgls:common:fixture:real`:
-  once per Activity however many rows compose, again for a recreated Activity), and the `src/nonBenchmark` twin returns
-  null. In debug and release the local stays null: a null check per image, no `OnceReporter` class, no report.
+- `RemasteredActivity` provides the local from SAGE's `firstContentReporter(enabled = ...)` (`:android:first-content`;
+  it reports `reportFullyDrawn()` once per Activity however many rows compose, and again for a recreated Activity). The
+  enabled flag is `ActivityGraph.firstContentEnabled`, which the app sets from `BuildConfig.BENCHMARK` (true only in the
+  benchmark build type). In debug and release the local stays null: a null check per image, no report.
   Desktop never provides it.
 
 ### Scenarios
@@ -264,7 +263,7 @@ The Fixture is split by layer, each with a README:
 | Module | Holds |
 |---|---|
 | `:vgls:common:fixture:api` | Constants, catalog value types, request resolver, broadcast parsing, Scenario target helpers |
-| `:vgls:common:fixture:real` | Generator, sheet PDFs and images, the hash, the restorer, `OnceReporter` |
+| `:vgls:common:fixture:real` | Generator, sheet PDFs and images, the hash, the restorer |
 | `:vgls:common:fixture:database:real` | Room writer, manifest and file writer, the generator Gradle tasks and their consumable configurations |
 | `:vgls:common:fixture:fake` | `FixtureVglsApi`, the benchmark variant's API stand-in |
 | `:vgls:common:fixture:reset:real` | `UserContentResetter` |

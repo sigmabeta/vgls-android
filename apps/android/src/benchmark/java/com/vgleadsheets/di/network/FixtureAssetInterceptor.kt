@@ -59,8 +59,11 @@ class FixtureAssetInterceptor(
         val matches = url.host == root.host &&
             segments.size == rootSegments.size + 2 &&
             segments.take(rootSegments.size) == rootSegments
-        if (!matches) return null
-        return resolver.sheet(partApiId = segments[rootSegments.size], fileName = segments.last())
+        return if (matches) {
+            resolver.sheet(partApiId = segments[rootSegments.size], fileName = segments.last())
+        } else {
+            null
+        }
     }
 
     private companion object {

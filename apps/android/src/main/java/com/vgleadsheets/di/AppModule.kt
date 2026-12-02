@@ -6,11 +6,11 @@ import com.vgleadsheets.appcomm.ActionDeserializer
 import com.vgleadsheets.dispatchers.DelayManagerImpl
 import com.vgleadsheets.environment.Environment
 import com.vgleadsheets.notif.NotifManager
+import com.vgleadsheets.notif.createNotifManager
 import com.vgleadsheets.repository.UpdateManager
 import com.vgleadsheets.settings.display.SheetColorManager
 import com.vgleadsheets.settings.display.ThemeManager
 import com.vgleadsheets.settings.part.SelectedPartManager
-import com.vgleadsheets.strings.VglsStringProvider
 import com.vgleadsheets.strings.loadVglsStrings
 import com.vgleadsheets.urlinfo.UrlInfoProvider
 import com.vgleadsheets.versions.AppVersionManager
@@ -35,16 +35,17 @@ import net.sigmabeta.sage.settings.GeneralSettingsManager
 import net.sigmabeta.sage.settings.environment.EnvironmentManager
 import net.sigmabeta.sage.storage.common.Storage
 import net.sigmabeta.sage.di.AppScope
+import net.sigmabeta.sage.ui.MapStringProvider
 import net.sigmabeta.sage.ui.StringProvider
 
 @BindingContainer
 @ContributesTo(AppScope::class)
 object AppModule {
     // Preload the single multiplatform string source (composeResources) once at startup; the map-backed
-    // VglsStringProvider then serves the synchronous StringProvider calls used off the composition.
+    // MapStringProvider then serves the synchronous StringProvider calls used off the composition.
     @Provides
     @SingleIn(AppScope::class)
-fun provideStringProvider(): StringProvider = runBlocking { VglsStringProvider(loadVglsStrings()) }
+fun provideStringProvider(): StringProvider = runBlocking { MapStringProvider(loadVglsStrings()) }
 
     @Provides
     @SingleIn(AppScope::class)
@@ -90,12 +91,10 @@ fun provideStringProvider(): StringProvider = runBlocking { VglsStringProvider(l
     fun provideNotifManager(
         storage: Storage,
         coroutineScope: CoroutineScope,
-        dispatchers: SageDispatchers,
         hatchet: Hatchet,
-    ): NotifManager = NotifManager(
+    ): NotifManager = createNotifManager(
         storage = storage,
-        coroutineScope = coroutineScope,
-        dispatchers = dispatchers,
+        scope = coroutineScope,
         hatchet = hatchet,
     )
 

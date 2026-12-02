@@ -3,7 +3,7 @@ package com.vgleadsheets.remaster.menu
 import androidx.lifecycle.ViewModel
 import com.vgleadsheets.appcomm.VglsEvent
 import com.vgleadsheets.model.SheetColorMode
-import com.vgleadsheets.model.ThemeMode
+import net.sigmabeta.sage.settings.ThemeMode
 import com.vgleadsheets.nav.Destination
 import com.vgleadsheets.offline.OfflineWorkScheduler
 import com.vgleadsheets.repository.DbUpdater
@@ -27,6 +27,7 @@ import net.sigmabeta.sage.appcomm.LCE
 import net.sigmabeta.sage.appcomm.SageAction
 import net.sigmabeta.sage.appcomm.SageEvent
 import net.sigmabeta.sage.appinfo.AppInfo
+import net.sigmabeta.sage.components.toggleExpandedDropdown
 import net.sigmabeta.sage.coroutines.SageDispatchers
 import net.sigmabeta.sage.debug.ShowDebugProvider
 import net.sigmabeta.sage.di.AppScope
@@ -160,11 +161,8 @@ class MenuViewModel @Inject constructor(
     }
 
     private fun onDropdownExpandClicked(settingId: String) {
-        // At most one dropdown open at a time: re-tapping the open one closes it; tapping any other
-        // replaces it as the single expanded dropdown.
         val current = internalUiState.value.expandedDropdownId
-        val next = if (current == settingId) null else settingId
-        updateState { it.copy(expandedDropdownId = next) }
+        updateState { it.copy(expandedDropdownId = toggleExpandedDropdown(current, settingId)) }
     }
 
     private fun onThemeModeSelected(mode: ThemeMode) {

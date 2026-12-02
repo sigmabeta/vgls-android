@@ -7,15 +7,13 @@ import com.vgleadsheets.remaster.home.SystemRandomProvider
 import com.vgleadsheets.appcomm.ActionDeserializer
 import com.vgleadsheets.dispatchers.DelayManagerImpl
 import com.vgleadsheets.environment.Environment
-import com.vgleadsheets.jvm.JvmStorage
-import com.vgleadsheets.jvm.TimeProviderImpl
-import com.vgleadsheets.jvm.logging.JvmHatchet
+import com.vgleadsheets.jvm.DataDirMigration
 import com.vgleadsheets.notif.NotifManager
+import com.vgleadsheets.notif.createNotifManager
 import com.vgleadsheets.repository.UpdateManager
 import com.vgleadsheets.settings.display.SheetColorManager
 import com.vgleadsheets.settings.display.ThemeManager
 import com.vgleadsheets.settings.part.SelectedPartManager
-import com.vgleadsheets.strings.VglsStringProvider
 import com.vgleadsheets.strings.loadVglsStrings
 import com.vgleadsheets.urlinfo.UrlInfoProvider
 import com.vgleadsheets.versions.AppVersionManager
@@ -25,11 +23,10 @@ import dev.zacsweers.metro.Named
 import dev.zacsweers.metro.Provides
 import dev.zacsweers.metro.SingleIn
 import kotlinx.coroutines.CoroutineScope
-import kotlinx.coroutines.Dispatchers
-import kotlinx.coroutines.SupervisorJob
 import kotlinx.coroutines.runBlocking
 import net.sigmabeta.sage.analytics.Analytics
 import net.sigmabeta.sage.appcomm.EventDispatcher
+import net.sigmabeta.sage.appdirs.appDataDir
 import net.sigmabeta.sage.appinfo.AppInfo
 import net.sigmabeta.sage.coroutines.SageDispatchers
 import net.sigmabeta.sage.debug.RenderOverlayProvider
@@ -38,11 +35,15 @@ import net.sigmabeta.sage.di.AppScope
 import net.sigmabeta.sage.events.EventDispatcherReal
 import net.sigmabeta.sage.list.DelayManager
 import net.sigmabeta.sage.logging.Hatchet
+import net.sigmabeta.sage.logging.JvmHatchet
 import net.sigmabeta.sage.settings.DebugSettingsManager
 import net.sigmabeta.sage.settings.GeneralSettingsManager
 import net.sigmabeta.sage.settings.environment.EnvironmentManager
+import net.sigmabeta.sage.storage.common.PropertiesFileStorage
 import net.sigmabeta.sage.storage.common.Storage
+import net.sigmabeta.sage.time.JavaTimeProvider
 import net.sigmabeta.sage.time.TimeProvider
+import net.sigmabeta.sage.ui.MapStringProvider
 import net.sigmabeta.sage.ui.StringProvider
 import java.io.File
 
@@ -53,11 +54,19 @@ import java.io.File
 @BindingContainer
 @ContributesTo(AppScope::class)
 object JvmPlatformModule {
-    /** Per-OS data directory under the user's home; holds the sqlite DBs + settings + pdf cache. */
+    /**
+     * Per-OS data directory; holds the sqlite DBs + settings + pdf cache. Data from the old
+     * `~/.vgleadsheets` moves there once, here, before anything that injects this opens a file.
+     */
     @Provides
     @SingleIn(AppScope::class)
     @Named("workDir")
-    fun provideWorkDir(): File = File(System.getProperty("user.home"), ".vgleadsheets").apply { mkdirs() }
+    fun provideWorkDir(hatchet: Hatchet): File = DataDirMigration(hatchet)
+        .resolve(
+            old = File(System.getProperty("user.home"), ".vgleadsheets"),
+            new = appDataDir(xdgName = "vgleadsheets", nativeName = "VGLeadSheets"),
+        )
+        .apply { mkdirs() }
 
     @Provides
     @SingleIn(AppScope::class)
@@ -67,25 +76,14 @@ object JvmPlatformModule {
 
     @Provides
     @SingleIn(AppScope::class)
-    fun provideHatchet(): Hatchet = JvmHatchet()
+    fun provideHatchet(): Hatchet = JvmHatchet(fallbackTag = "VGLS")
 
     @Provides
     @SingleIn(AppScope::class)
-    fun provideDispatchers(): SageDispatchers = SageDispatchers(
-        computation = Dispatchers.Default,
-        disk = Dispatchers.IO,
-        network = Dispatchers.IO,
-        main = Dispatchers.Main,
+    fun provideStorage(@Named("workDir") workDir: File): Storage = PropertiesFileStorage(
+        file = File(workDir, "settings.properties"),
+        header = "VGLeadSheets desktop settings",
     )
-
-    @Provides
-    @SingleIn(AppScope::class)
-    fun provideCoroutineScope(dispatchers: SageDispatchers): CoroutineScope =
-        CoroutineScope(SupervisorJob() + dispatchers.computation)
-
-    @Provides
-    @SingleIn(AppScope::class)
-    fun provideStorage(@Named("workDir") workDir: File): Storage = JvmStorage(File(workDir, "settings.properties"))
 
     @Provides
     @SingleIn(AppScope::class)
@@ -99,7 +97,7 @@ object JvmPlatformModule {
 
     @Provides
     @SingleIn(AppScope::class)
-    fun provideTime(): TimeProvider = TimeProviderImpl()
+    fun provideTime(): TimeProvider = JavaTimeProvider()
 
     @Provides
     @SingleIn(AppScope::class)
@@ -111,7 +109,7 @@ object JvmPlatformModule {
 
     @Provides
     @SingleIn(AppScope::class)
-    fun provideStringProvider(): StringProvider = runBlocking { VglsStringProvider(loadVglsStrings()) }
+    fun provideStringProvider(): StringProvider = runBlocking { MapStringProvider(loadVglsStrings()) }
 
     @Provides
     @SingleIn(AppScope::class)
@@ -148,9 +146,8 @@ object JvmAppModule {
     fun provideNotifManager(
         storage: Storage,
         coroutineScope: CoroutineScope,
-        dispatchers: SageDispatchers,
         hatchet: Hatchet,
-    ): NotifManager = NotifManager(storage, coroutineScope, dispatchers, hatchet)
+    ): NotifManager = createNotifManager(storage, coroutineScope, hatchet)
 
     @Provides
     @SingleIn(AppScope::class)

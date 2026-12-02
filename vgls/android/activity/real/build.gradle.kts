@@ -11,6 +11,7 @@ dependencies {
     implementation(projects.vgls.android.icons.real)
     implementation(projects.vgls.android.images.real)
     implementation(projects.vgls.android.nav.real)
+    implementation(libs.sage.android.first.content)
     implementation(libs.sage.common.ui.composables)
     implementation(libs.sage.common.ui.perfCompose)
     implementation(libs.sage.android.ui.themes)
@@ -19,8 +20,8 @@ dependencies {
     implementation(projects.vgls.android.ui.components.api)
     implementation(projects.vgls.android.ui.theme.api)
 
-    // ThemeMode.darkThemeOverride for the system bar icons.
-    implementation(projects.vgls.common.model.api)
+    // ThemeMode.darkOverride for the system bar icons.
+    implementation(libs.sage.common.settings.general)
 
     // StringProvider type, handed to ProvideVglsRenderers at the Compose root.
     implementation(projects.vgls.common.strings.api)

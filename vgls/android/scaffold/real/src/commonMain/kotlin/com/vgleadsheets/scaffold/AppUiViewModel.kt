@@ -3,7 +3,7 @@ package com.vgleadsheets.scaffold
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.vgleadsheets.model.SheetColorMode
-import com.vgleadsheets.model.ThemeMode
+import net.sigmabeta.sage.settings.ThemeMode
 import com.vgleadsheets.settings.display.SheetColorManager
 import com.vgleadsheets.settings.display.ThemeManager
 import dev.zacsweers.metro.ContributesIntoMap
