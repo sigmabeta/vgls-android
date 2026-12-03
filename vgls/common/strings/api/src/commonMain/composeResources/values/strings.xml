@@ -152,6 +152,9 @@
     <string name="error_image_server_error">The VGLS server returned an error. Click here to try again.</string>
     <string name="error_image_not_found">This sheet couldn't be found on the server. Click here to try again.</string>
     <string name="error_webview_failed">Failed to load open-source license information.</string>
+    <string name="error_viewer_song_not_found">Could not find this song. Try again later.</string>
+    <string name="error_viewer_sheet_not_loaded">Could not load this sheet. Click here to try again.</string>
+    <string name="viewer_warning_no_lyrics">No lyrics available for this sheet.</string>
     <string name="tag_caption_and_others">" and %1$d more…"</string>
     <string name="tag_caption_separator">", "</string>
     <string name="difficulty_one">Easy</string>
@@ -167,6 +170,8 @@
     <string name="accy_st_desc_loading">Loading</string>
     <string name="accy_st_desc_checked">Enabled</string>
     <string name="accy_st_desc_unchecked">Disabled</string>
+    <string name="accy_cdesc_viewer_sheet">%1$s from %2$s</string>
+    <string name="accy_cdesc_viewer_page">%1$s, page %2$s</string>
     <string name="accy_cdesc_hero_game">Box art image</string>
     <string name="accy_cdesc_hero_composer">Photo of composer</string>
     <string name="accy_cdesc_topbar_back">Go back</string>

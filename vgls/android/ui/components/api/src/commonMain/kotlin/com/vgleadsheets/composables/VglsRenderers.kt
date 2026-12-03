@@ -67,13 +67,23 @@ private val pdfImageContent: SageImageContent = { sourceInfo, placeholder, descr
 private val previewImageContent: @Composable (SourceInfo, Modifier) -> Unit = { sourceInfo, modifier ->
     Image(
         painter = BitmapPainter(
-            image = BitmapGenerator.generateBitmap(sourceInfo.info.toString()),
+            image = BitmapGenerator.generateBitmap(previewSeed(sourceInfo.info)),
             filterQuality = FilterQuality.None,
         ),
         contentDescription = null,
         contentScale = ContentScale.Crop,
         modifier = modifier,
     )
+}
+
+// Spells out the old `songId=` data-class string so the field rename keeps screenshot goldens stable.
+private fun previewSeed(info: Any?): String = if (info is PdfConfigById) {
+    with(info) {
+        "PdfConfigById(songId=$documentId, pageNumber=$pageNumber, isAltSelected=$isAltSelected, " +
+            "pdfSize=$pdfSize, maxWidth=$maxWidth, maxHeight=$maxHeight, cacheVersion=$cacheVersion)"
+    }
+} else {
+    info.toString()
 }
 
 private val HERO_MAX_HEIGHT = 384.dp

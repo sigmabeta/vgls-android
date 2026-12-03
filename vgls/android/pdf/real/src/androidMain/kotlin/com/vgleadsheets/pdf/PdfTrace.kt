@@ -1,6 +1,8 @@
 package com.vgleadsheets.pdf
 
 import android.os.Trace
+import com.vgleadsheets.trace.TraceSections
+import net.sigmabeta.sage.pdf.PdfRenderTrace
 
 /**
  * Runs [block] inside a [Trace] section called [name]. [block] must not suspend: a section has to
@@ -13,4 +15,9 @@ internal inline fun <T> traceSection(name: String, block: () -> T): T {
     } finally {
         Trace.endSection()
     }
+}
+
+/** Wraps each SAGE page render in the [TraceSections.PDF_RENDER_PAGE] section the benchmark reads. */
+object VglsPdfRenderTrace : PdfRenderTrace {
+    override fun <T> around(block: () -> T): T = traceSection(TraceSections.PDF_RENDER_PAGE) { block() }
 }

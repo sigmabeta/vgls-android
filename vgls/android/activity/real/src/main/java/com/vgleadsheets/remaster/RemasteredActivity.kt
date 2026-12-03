@@ -19,8 +19,7 @@ import net.sigmabeta.sage.logging.Hatchet
 import com.vgleadsheets.nav.ActivityEvent
 import com.vgleadsheets.nav.NavViewModel
 import com.vgleadsheets.nav.SystemUiVisibility
-import com.vgleadsheets.pdf.subsample.LocalPdfSubsampler
-import com.vgleadsheets.pdf.subsample.PdfSubsampleSource
+import com.vgleadsheets.pdf.LocalSheetDecoderSource
 import net.sigmabeta.sage.ui.composables.subs.LocalFirstContentReporter
 import net.sigmabeta.sage.ui.perf.LocalLogger
 import net.sigmabeta.sage.ui.themes.ThemedSystemBars
@@ -39,8 +38,6 @@ class RemasteredActivity : ComponentActivity() {
     private val activityGraph: ActivityGraph get() = application as ActivityGraph
 
     private val hatchet: Hatchet get() = activityGraph.hatchet
-    private val pdfSubsampleSourceFactory: PdfSubsampleSource.Factory
-        get() = activityGraph.pdfSubsampleSourceFactory
     private val stringProvider get() = activityGraph.stringProvider
 
     private val navViewModel: NavViewModel by viewModels { activityGraph.metroViewModelFactory }
@@ -80,7 +77,7 @@ class RemasteredActivity : ComponentActivity() {
             // AppTheme is applied inside RemasterAppUi so the persisted theme choice (read from the
             // shell's AppUiViewModel) picks the color scheme.
             CompositionLocalProvider(
-                LocalPdfSubsampler provides pdfSubsampleSourceFactory,
+                LocalSheetDecoderSource provides activityGraph.sheetDecoderSource,
                 LocalMetroViewModelFactory provides activityGraph.metroViewModelFactory,
                 LocalFirstContentReporter provides firstContentReporter,
             ) {

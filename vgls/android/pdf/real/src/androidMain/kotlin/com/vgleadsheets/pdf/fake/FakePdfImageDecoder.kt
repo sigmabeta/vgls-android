@@ -8,7 +8,7 @@ import coil3.decode.Decoder
 import coil3.fetch.SourceFetchResult
 import coil3.request.Options
 import com.vgleadsheets.bitmaps.FakePdfImageGenerator
-import com.vgleadsheets.pdf.PdfMetadata
+import net.sigmabeta.sage.pdf.PdfMetadata
 
 class FakePdfImageDecoder(
     private val generator: FakePdfImageGenerator,

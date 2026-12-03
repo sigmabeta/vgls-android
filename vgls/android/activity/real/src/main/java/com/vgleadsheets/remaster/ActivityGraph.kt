@@ -1,9 +1,9 @@
 package com.vgleadsheets.remaster
 
 import android.app.Activity
-import com.vgleadsheets.pdf.subsample.PdfSubsampleSource
 import dev.zacsweers.metrox.viewmodel.MetroViewModelFactory
 import net.sigmabeta.sage.logging.Hatchet
+import net.sigmabeta.sage.pdf.DocumentRegionDecoderSource
 import net.sigmabeta.sage.ui.StringProvider
 
 /**
@@ -16,7 +16,9 @@ import net.sigmabeta.sage.ui.StringProvider
 interface ActivityGraph {
     val hatchet: Hatchet
     val activityDependencyInitializer: ActivityDependencyInitializer
-    val pdfSubsampleSourceFactory: PdfSubsampleSource.Factory
+
+    /** Provided at the Compose root as `LocalSheetDecoderSource`, for the viewer. */
+    val sheetDecoderSource: DocumentRegionDecoderSource
 
     /** Handed to `ProvideVglsRenderers` at the Compose root so composables resolve `text()`. */
     val stringProvider: StringProvider

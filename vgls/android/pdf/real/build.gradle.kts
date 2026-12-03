@@ -1,7 +1,5 @@
 plugins {
     alias(libs.plugins.sage.kmp)
-    // subsample/CompositionLocal + PdfSubsampleSource (androidMain) use Compose runtime/graphics.
-    alias(libs.plugins.sage.compose.kmp)
 }
 
 kotlin {
@@ -10,9 +8,8 @@ kotlin {
     }
 
     sourceSets {
-        // Pure Coil plumbing: cache keys/ZOOM const, the PDF Coil keyer/fetcher/metadata. These are
-        // multiplatform (Coil3 + okio). The android.graphics/PdfRenderer + telephoto subsampling
-        // decoders live in androidMain; desktop registers its own/stub Coil decoder.
+        // The part cache-key hook. SAGE's :common:pdf owns the Coil PDF fetcher, keyer, per-page decoders
+        // and the whole-document region decoders; the viewer's seam is in :vgls:android:pdf:api.
         named("commonMain") {
             dependencies {
                 api(libs.sage.common.pdf)
@@ -25,11 +22,6 @@ kotlin {
         }
         named("androidMain") {
             dependencies {
-                // telephoto publishes no JVM variant (aar-only), and its subsampling viewer needs an
-                // android PdfRenderer bitmap — so LocalPdfSubsampler/PdfSubsampleSourceFactory (which
-                // return its SubSamplingImageSource) are android-only. api() so consumers' androidMain
-                // (ui/components' ZoomableSheet) see the return type.
-                api(libs.zoomable.image.coil3)
                 implementation(libs.coil.kt.core)
                 implementation(libs.androidx.core.ktx)
                 implementation(projects.vgls.android.bitmaps.real)
@@ -38,15 +30,10 @@ kotlin {
                 implementation(projects.vgls.common.repository.real)
             }
         }
-        named("jvmMain") {
+        named("jvmTest") {
             dependencies {
-                // Desktop has no android PdfRenderer; PDFBox (pure JVM) renders a page to a
-                // BufferedImage, which the Coil decoder converts to a skia Bitmap (skiko comes in
-                // transitively via coil-core's non-android image API). No telephoto here — the
-                // desktop viewer is non-zooming, so it just displays these Coil-decoded pages.
-                implementation(libs.coil.kt.core)
-                implementation(libs.pdfbox)
-                implementation(libs.sage.common.logging)
+                implementation(kotlin("test"))
+                implementation(libs.okio.fakefilesystem)
             }
         }
     }

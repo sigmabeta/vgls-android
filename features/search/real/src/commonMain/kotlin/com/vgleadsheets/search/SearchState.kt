@@ -125,7 +125,7 @@ data class SearchState(
                 caption = song.gameName,
                 sourceInfo = SourceInfo(
                     PdfConfigById(
-                        songId = song.id,
+                        documentId = song.id,
                         pageNumber = 0,
                         isAltSelected = false,
                         pdfSize = PdfSize.THUMBNAIL,

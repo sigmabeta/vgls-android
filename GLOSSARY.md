@@ -26,6 +26,27 @@ The time from launch until Home shows its first image-bearing row, whether or no
 has loaded.
 _Avoid_: Startup time, load time
 
+### Viewing
+
+**Sheet**:
+The lead sheet for one song in one part, made of one or more **Pages** read left to right.
+_Avoid_: Document, PDF, score
+
+**Page**:
+One page of a **Sheet**, always shown whole at the default zoom.
+_Avoid_: Slide, frame, item
+
+**Turn**:
+One step forward or back through a **Sheet** that ends with the next or previous **Page** fully
+visible. Unlike a scroll, a Turn never stops partway between Pages.
+_Avoid_: Page flip, skip, jump, scroll
+
+**Focused page**:
+The **Page** the reader is on: the one that most recently became fully visible, whether by a
+**Turn**, a scroll, or opening the **Sheet**. While zoomed in, it is the Page under the centre of
+the view. Rotating or resizing keeps it fully visible.
+_Avoid_: Current page, active page, selected page, leftmost page
+
 ### Navigation
 
 **Deep link**:

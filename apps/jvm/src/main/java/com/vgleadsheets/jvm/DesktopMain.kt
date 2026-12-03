@@ -18,6 +18,7 @@ import com.vgleadsheets.nav.ActivityEvent
 import com.vgleadsheets.nav.NavViewModel
 import com.vgleadsheets.scaffold.RemasterAppUi
 import com.vgleadsheets.composables.ProvideVglsRenderers
+import com.vgleadsheets.pdf.LocalSheetDecoderSource
 import com.vgleadsheets.strings.VglsStringId
 import dev.zacsweers.metrox.viewmodel.LocalMetroViewModelFactory
 import dev.zacsweers.metrox.viewmodel.metroViewModel
@@ -61,6 +62,7 @@ fun runDesktop(graph: JvmVglsGraph, args: Array<String> = emptyArray()) = applic
         CompositionLocalProvider(
             LocalMetroViewModelFactory provides graph.metroViewModelFactory,
             LocalViewModelStoreOwner provides rootStoreOwner,
+            LocalSheetDecoderSource provides graph.sheetDecoderSource,
         ) {
             ProvideVglsRenderers(graph.stringProvider) {
             CompositionLocalProvider(LocalLogger provides graph.hatchet) {

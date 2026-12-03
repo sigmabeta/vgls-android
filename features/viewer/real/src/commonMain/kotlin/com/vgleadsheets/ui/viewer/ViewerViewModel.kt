@@ -100,6 +100,7 @@ class ViewerViewModel @AssistedInject constructor(
             is Action.ScreenClicked -> maybeShowUi()
             is Action.PrevButtonClicked, Action.NextButtonClicked -> onButtonClicked()
             is Action.LeftArrowPressed, Action.RightArrowPressed -> onButtonClicked()
+            is Action.FocusedPageChanged -> updateState { it.copy(focusedPage = action.page) }
         }
     }
 
@@ -121,7 +122,8 @@ class ViewerViewModel @AssistedInject constructor(
 
     private fun startLoading(id: Long, pageNumber: Long) {
         hatchet.v("Loading song with id $id starting from pagenumber $pageNumber")
-        fetchSong(id, pageNumber)
+        updateState { it.copy(focusedPage = pageNumber.toInt()) }
+        fetchSong(id)
         fetchUrlInfo()
         checkAltSelectionStatus(id)
         checkScreenOnSetting()
@@ -159,7 +161,7 @@ class ViewerViewModel @AssistedInject constructor(
         }
     }
 
-    private fun fetchSong(id: Long, pageNumber: Long) {
+    private fun fetchSong(id: Long) {
         val operationName = "fetchSong"
         songRepository
             .getSong(id)
@@ -167,7 +169,6 @@ class ViewerViewModel @AssistedInject constructor(
                 updateState {
                     it.copy(
                         song = LCE.Content(song),
-                        initialPage = pageNumber.toInt(),
                         isSongHistoryEntryRecorded = false,
                     )
                 }

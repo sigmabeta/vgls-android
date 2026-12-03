@@ -131,7 +131,7 @@ private fun sheetModule(modelGenerator: FakeModelGenerator): Pair<ModuleDetails,
                     dataId = song.id,
                     title = song.name,
                     pdfConfigById = PdfConfigById(
-                        songId = song.id,
+                        documentId = song.id,
                         isAltSelected = false,
                         pageNumber = 0,
                         pdfSize = PdfSize.MEDIUM,

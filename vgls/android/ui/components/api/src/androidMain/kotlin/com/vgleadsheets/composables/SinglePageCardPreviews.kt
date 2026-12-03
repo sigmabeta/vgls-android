@@ -61,7 +61,7 @@ private fun SamplePdf() {
             sheetPageCardModel = SheetPageCardListModel(
                 sheetPageModel = SheetPageListModel(
                     pdfConfigById = PdfConfigById(
-                        songId = 92,
+                        documentId = 92,
                         pageNumber = 0,
                         isAltSelected = false,
                         pdfSize = PdfSize.MEDIUM,

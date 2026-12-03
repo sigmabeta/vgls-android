@@ -7,7 +7,7 @@ import android.graphics.Paint
 import androidx.core.graphics.createBitmap
 import com.vgleadsheets.bitmaps.SheetConstants.ASPECT_RATIO
 import com.vgleadsheets.bitmaps.nextColor
-import com.vgleadsheets.pdf.BitmapRenderer
+import net.sigmabeta.sage.pdf.BitmapRenderer
 import okio.Path
 import kotlin.math.roundToInt
 import kotlin.random.Random

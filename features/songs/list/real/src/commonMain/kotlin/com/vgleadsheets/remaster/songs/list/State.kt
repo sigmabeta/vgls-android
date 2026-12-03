@@ -52,7 +52,7 @@ data class State(
         caption = song.gameName,
         sourceInfo = SourceInfo(
             PdfConfigById(
-                songId = song.id,
+                documentId = song.id,
                 isAltSelected = false,
                 pageNumber = 0,
                 pdfSize = PdfSize.THUMBNAIL,

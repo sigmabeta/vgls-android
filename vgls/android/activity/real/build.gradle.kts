@@ -15,7 +15,7 @@ dependencies {
     implementation(libs.sage.common.ui.composables)
     implementation(libs.sage.common.ui.perfCompose)
     implementation(libs.sage.android.ui.themes)
-    implementation(projects.vgls.android.pdf.real)
+    implementation(projects.vgls.android.pdf.api)
     implementation(projects.vgls.android.scaffold.real)
     implementation(projects.vgls.android.ui.components.api)
     implementation(projects.vgls.android.ui.theme.api)

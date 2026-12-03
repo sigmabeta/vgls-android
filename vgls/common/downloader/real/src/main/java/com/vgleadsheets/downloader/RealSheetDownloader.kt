@@ -1,10 +1,10 @@
 package com.vgleadsheets.downloader
 
 import com.vgleadsheets.downloader.FileUtils.fileReference
-import com.vgleadsheets.model.Part
 import com.vgleadsheets.network.SheetDownloadApi
 import com.vgleadsheets.repository.SongRepository
 import com.vgleadsheets.urlinfo.UrlInfoProvider
+import com.vgleadsheets.urlinfo.requirePartId
 import kotlinx.coroutines.flow.catch
 import kotlinx.coroutines.flow.first
 import net.sigmabeta.sage.connectivity.HttpException
@@ -29,17 +29,13 @@ class RealSheetDownloader @Inject constructor(
 ) : SheetDownloader {
     override suspend fun getSheet(config: PdfConfigById): SheetFileResult {
         val song = songRepository
-            .getSong(config.songId)
-            .catch { throw IllegalArgumentException("No song found with id ${config.songId}.") }
+            .getSong(config.documentId)
+            .catch { throw IllegalArgumentException("No song found with id ${config.documentId}.") }
             .first()
 
         val fileName = song.filename
-        val partApiId = urlInfoProvider.urlInfoFlow.value.partId ?: throw IllegalStateException("No part selected.")
-        val actualPartApiId = if (partApiId == Part.VOCAL.apiId && song.lyricPageCount == 0) {
-            Part.C.apiId
-        } else {
-            partApiId
-        }
+        val partApiId = urlInfoProvider.urlInfoFlow.value.requirePartId()
+        val actualPartApiId = song.sheetPartApiId(partApiId)
 
         val isAlternate = config.isAltSelected
 

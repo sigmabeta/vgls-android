@@ -35,14 +35,11 @@ kotlin {
                 implementation(libs.jetbrains.compose.resources)
             }
         }
-        // The 4 PDF-renderer composables (ZoomableSheet/ZoomableFullDoc/PdfDisplayer/
-        // FakeBitmapDisplayer) drive pdf's androidMain renderer; @Preview functions (extracted from
-        // the commonMain composables) also live here (android tooling @Preview).
+        // The PDF-renderer composables (PdfDisplayer/FakeBitmapDisplayer) drive pdf's androidMain
+        // renderer; @Preview functions (extracted from the commonMain composables) also live here
+        // (android tooling @Preview).
         named("androidMain") {
             dependencies {
-                // telephoto (aar-only, no JVM variant) backs the ZoomableSheet/ZoomableFullDoc
-                // sub-sampling PDF viewer — android-only, so it lives here, not in commonMain.
-                implementation(libs.zoomable.image.coil3)
                 implementation(libs.androidx.activity.compose)
                 implementation(libs.androidx.compose.ui.tooling.preview)
             }
