@@ -41,12 +41,16 @@ class WakeLockManagerImpl(
         startTimer()
     }
 
+    // The EventDispatcher and its sinks are main-thread only, and callers (the viewer) may be on a background
+    // thread, so every event is sent from main. Main runs posted blocks in order, so this still precedes endTimer's.
     override fun allowScreenOff() {
-        eventDispatcher.sendEvent(
-            SageEvent.ScreenOnTimerEnded(
-                reason = "Disabled"
+        coroutineScope.launch(dispatchers.main) {
+            eventDispatcher.sendEvent(
+                SageEvent.ScreenOnTimerEnded(
+                    reason = "Disabled"
+                )
             )
-        )
+        }
         endTimer()
     }
 
@@ -58,8 +62,8 @@ class WakeLockManagerImpl(
 
     private fun startTimer() {
         screenOnTimerJob?.cancel()
+        // The timer counts on computation; each step that touches the window or sends an event hops to main.
         screenOnTimerJob = coroutineScope.launch(dispatchers.computation) {
-            eventDispatcher.sendEvent(SageEvent.ScreenOnTimerStarted)
             timerImpl()
         }
     }
@@ -73,17 +77,20 @@ class WakeLockManagerImpl(
 
     private suspend fun timerImpl() {
         withContext(dispatchers.main) {
+            eventDispatcher.sendEvent(SageEvent.ScreenOnTimerStarted)
             boundActivity?.window?.addFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON)
         }
         delay(DURATION_SCREEN_ON)
 
-        eventDispatcher.sendEvent(
-            SageEvent.ScreenOnTimerEnded(
-                reason = "Expired"
+        withContext(dispatchers.main) {
+            eventDispatcher.sendEvent(
+                SageEvent.ScreenOnTimerEnded(
+                    reason = "Expired"
+                )
             )
-        )
 
-        showScreenOffSnackbar()
+            showScreenOffSnackbar()
+        }
         endTimer()
     }
 
