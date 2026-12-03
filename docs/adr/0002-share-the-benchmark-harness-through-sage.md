@@ -10,5 +10,6 @@ axes that SAGE doesn't define.
 
 ## Update, 2026-12-03
 
-SAGE's harness no longer records or compares Baselines: a run only measures, and the report math, diff
-and baseline CLI described above are gone. The wrappers no longer take `--record` or `--threshold`.
+SAGE's harness no longer records or compares Baselines: a run only measures. The diff and baseline CLI
+described above are gone, and the wrappers no longer take `--record` or `--threshold`. The per-device
+verdict line is now `<label>  measured`, and exit 1 means only that a measurement failed.
