@@ -1,7 +1,6 @@
 package com.vgleadsheets.jvm.di
 
 import com.vgleadsheets.jvm.JvmNetworkStatusProvider
-import com.vgleadsheets.jvm.JvmWindowFocus
 import com.vgleadsheets.network.VglsApi
 import com.vgleadsheets.network.offlineFailFastPlugin
 import com.vgleadsheets.urlinfo.UrlInfoProvider
@@ -28,6 +27,7 @@ import net.sigmabeta.sage.connectivity.NetworkStatusProvider
 import net.sigmabeta.sage.coroutines.SageDispatchers
 import net.sigmabeta.sage.di.AppScope
 import net.sigmabeta.sage.logging.Hatchet
+import net.sigmabeta.sage.ui.desktopwindow.WindowFocus
 import java.util.Random
 
 /**
@@ -122,12 +122,12 @@ object JvmNetworkModule {
 
     @Provides
     @SingleIn(AppScope::class)
-    fun provideWindowFocus(): JvmWindowFocus = JvmWindowFocus()
+    fun provideWindowFocus(): WindowFocus = WindowFocus()
 
     @Provides
     @SingleIn(AppScope::class)
     fun provideNetworkStatusProvider(
-        windowFocus: JvmWindowFocus,
+        windowFocus: WindowFocus,
         hatchet: Hatchet,
         dispatchers: SageDispatchers,
         @Named("ProbeHttpClient") probeClient: HttpClient,
