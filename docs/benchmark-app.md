@@ -107,24 +107,21 @@ variant's assets through the AGP variant API.
 
 ## Measuring list scrolling on a phone
 
-`./scripts/benchmark/device-ui.sh` measures the `ui` axis on every attached phone and compares each with its own
-Baseline. The `:benchmark` module (`com.android.test`, self-instrumenting, matches the app's `benchmark` build type)
+`./scripts/benchmark/device-ui.sh` measures the `ui` axis on every attached phone, once each. The `:benchmark` module (`com.android.test`, self-instrumenting, matches the app's `benchmark` build type)
 holds only what is VGLeadSheets': the app under test and each Scenario's recipe (`VglsScenarios`), and a test class that
 hands them to SAGE's `DeviceBench`. Launching, settling, strokes, position checks, measuring and writing the result
-are SAGE's `perfbench-device`; the Baseline flow is SAGE's `device-common.sh`. The test APK is non-debuggable, like the
+are SAGE's `perfbench-device`; the device flow is SAGE's `device-common.sh`. The test APK is non-debuggable, like the
 app: a debuggable APK runs the harness's own Kotlin several times slower.
 
 ```sh
-scripts/benchmark/device-ui.sh                              # first run records a Baseline, later runs compare
-scripts/benchmark/device-ui.sh --record                     # median of 3 passes becomes the Baseline
+scripts/benchmark/device-ui.sh                              # measure every attached phone
 scripts/benchmark/device-ui.sh --scenario ui.home_scroll    # one Scenario (also ui.games_scroll, ui.songs_scroll,
-                                                            # ui.composers_scroll, ui.game_detail_scroll); never records or compares
-scripts/benchmark/device-ui.sh --iterations 5 --threshold 0.95
+                                                            # ui.composers_scroll, ui.game_detail_scroll)
+scripts/benchmark/device-ui.sh --iterations 5
 ./verify.sh --device-ui                                     # opt-in in the full suite; "no device" (exit 3) is SKIP, not FAIL
 ```
 
-Defaults: 5 iterations, threshold 0.95, median of 3 for `--record`. Baselines live under
-`build/perfbench-baseline/device` (never committed); `VGLS_PERF_BASELINE` points elsewhere.
+Default: 5 iterations. Each run only measures; the result is under `build/perfbench-device/<axis>/current`.
 CI compiles `:benchmark` (`:benchmark:compileBenchmarkKotlin`) and lints it; it neither assembles the minified APK nor
 runs on a device.
 
@@ -207,8 +204,8 @@ test class (`StartupBenchmark`), wrapper and verify task, and shares nothing wit
 fails without the other (a failed axis keeps its own failure artifacts and does not touch the other's result file).
 
 ```sh
-scripts/benchmark/device-startup.sh                          # first run records a Baseline, later runs compare
-scripts/benchmark/device-startup.sh --scenario startup.cold  # one Scenario (or startup.warm); never records or compares
+scripts/benchmark/device-startup.sh                          # measure every attached phone
+scripts/benchmark/device-startup.sh --scenario startup.cold  # one Scenario (or startup.warm)
 ./verify.sh --device-startup                                  # opt-in; "no device" (exit 3) is SKIP, not FAIL
 ```
 

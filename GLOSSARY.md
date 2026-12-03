@@ -15,11 +15,6 @@ _Avoid_: Suite, test, metric
 One named, reproducible workload within an **Axis**, measured the same way every time.
 _Avoid_: Test case, benchmark
 
-**Baseline**:
-One device's recorded results for an **Axis**, which later results from the same kind of device are
-judged against.
-_Avoid_: Golden, reference, target
-
 **Fixture**:
 The fixed content every **Scenario** runs on: a generated catalog about as large as the real one, a
 returning user's play history and favorites, and sheet and image files made for the purpose. It

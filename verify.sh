@@ -20,7 +20,7 @@
 #
 # The on-device `device-ui` and `device-startup` tasks (scripts/benchmark/device-{ui,startup}.sh) are NOT part
 # of CI and are opt-in via --device-ui / --device-startup: each builds the minified benchmark APK, runs it on
-# every attached phone and gates on a regression against each phone's own local Baseline. They are
+# every attached phone and measures it once. They are
 # independent: one failing does not discard the other's result. A script exits 3 for "skipped: no device",
 # which is reported as SKIP and does not fail the run. Never use them where a farm run is in progress.
 #
