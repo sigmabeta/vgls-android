@@ -5,7 +5,6 @@ import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.platform.LocalWindowInfo
 import androidx.compose.ui.unit.DpSize
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.window.Window
@@ -46,8 +45,7 @@ fun runDesktop(graph: JvmVglsGraph, args: Array<String> = emptyArray()) = applic
         // manifest android:label — not a hand-typed literal that can drift out of sync.
         title = graph.stringProvider.getString(VglsStringId.APP_NAME),
     ) {
-        val windowFocused = LocalWindowInfo.current.isWindowFocused
-        LaunchedEffect(windowFocused) { graph.windowFocus.setFocused(windowFocused) }
+        graph.windowFocus.TrackWindowFocus()
 
         // AppTheme is applied inside RemasterAppUi so the persisted theme choice (read from the
         // shell's AppUiViewModel) picks the color scheme.

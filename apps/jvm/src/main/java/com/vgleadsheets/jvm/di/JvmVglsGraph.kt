@@ -1,7 +1,6 @@
 package com.vgleadsheets.jvm.di
 
 import coil3.ImageLoader
-import com.vgleadsheets.jvm.JvmWindowFocus
 import dev.zacsweers.metro.DependencyGraph
 import dev.zacsweers.metro.SingleIn
 import dev.zacsweers.metrox.viewmodel.ViewModelGraph
@@ -11,6 +10,7 @@ import net.sigmabeta.sage.di.AppScope
 import net.sigmabeta.sage.logging.Hatchet
 import net.sigmabeta.sage.storage.common.Storage
 import net.sigmabeta.sage.ui.StringProvider
+import net.sigmabeta.sage.ui.desktopwindow.WindowFocus
 import net.sigmabeta.sage.viewmodel.factory.ViewModelFactoryBindings
 
 /**
@@ -36,8 +36,8 @@ interface JvmVglsGraph : ViewModelGraph {
     // android's ImagesModule side-effecting SingletonImageLoader.setSafe.
     val imageLoader: ImageLoader
 
-    // Fed by DesktopMain from the window's focus; gates JvmNetworkStatusProvider's polling.
-    val windowFocus: JvmWindowFocus
+    // Fed by the window via WindowFocus.TrackWindowFocus; gates JvmNetworkStatusProvider's polling.
+    val windowFocus: WindowFocus
 
     @DependencyGraph.Factory
     fun interface Factory {

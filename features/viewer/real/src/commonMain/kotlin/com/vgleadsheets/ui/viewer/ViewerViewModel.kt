@@ -33,6 +33,8 @@ import net.sigmabeta.sage.appcomm.EventSink
 import net.sigmabeta.sage.appcomm.LCE
 import net.sigmabeta.sage.appcomm.SageAction
 import net.sigmabeta.sage.appcomm.SageEvent
+import net.sigmabeta.sage.appcomm.asLce
+import net.sigmabeta.sage.appcomm.rethrowIfCancelled
 import net.sigmabeta.sage.coroutines.SageDispatchers
 import net.sigmabeta.sage.debug.ShowDebugProvider
 import net.sigmabeta.sage.di.AppScope
@@ -171,6 +173,7 @@ class ViewerViewModel @AssistedInject constructor(
                 }
             }
             .catch { error ->
+                rethrowIfCancelled(error)
                 updateState {
                     it.copy(
                         song = LCE.Error(operationName, error)
@@ -196,8 +199,8 @@ class ViewerViewModel @AssistedInject constructor(
         updateIsAltSelected(LCE.Loading(LOAD_OPERATION_IS_ALT_SELECTED))
         songRepository
             .isAlternateSelected(id)
-            .onEach { isAltSelected -> updateIsAltSelected(LCE.Content(isAltSelected)) }
-            .catch { updateIsAltSelected(LCE.Error(LOAD_OPERATION_IS_ALT_SELECTED, it)) }
+            .asLce(LOAD_OPERATION_IS_ALT_SELECTED)
+            .onEach { updateIsAltSelected(it) }
             .runInBackground()
     }
 

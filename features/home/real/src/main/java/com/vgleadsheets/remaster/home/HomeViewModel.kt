@@ -23,6 +23,7 @@ import kotlinx.coroutines.flow.take
 import net.sigmabeta.sage.analytics.Analytics
 import net.sigmabeta.sage.appcomm.EventDispatcher
 import net.sigmabeta.sage.appcomm.SageAction
+import net.sigmabeta.sage.appcomm.rethrowIfCancelled
 import net.sigmabeta.sage.appcomm.SageEvent
 import net.sigmabeta.sage.coroutines.SageDispatchers
 import net.sigmabeta.sage.debug.ShowDebugProvider
@@ -92,7 +93,10 @@ class HomeViewModel @Inject constructor(
                 }
             }
             .onEach { tagValue -> navigateTo(Destination.TAGS_VALUES_SONG_LIST.forId(tagValue.id)) }
-            .catch { showError(it.message ?: "Unknown error.") }
+            .catch {
+                rethrowIfCancelled(it)
+                showError(it.message ?: "Unknown error.")
+            }
             .runInBackground()
     }
 
@@ -132,7 +136,10 @@ class HomeViewModel @Inject constructor(
         randomRepository
             .getRandomSong()
             .onEach { song -> navigateTo(Destination.SONG_DETAIL.forId(song.id)) }
-            .catch { showError(it.message ?: "Unknown error.") }
+            .catch {
+                rethrowIfCancelled(it)
+                showError(it.message ?: "Unknown error.")
+            }
             .runInBackground()
     }
 
@@ -140,7 +147,10 @@ class HomeViewModel @Inject constructor(
         randomRepository
             .getRandomGame()
             .onEach { game -> navigateTo(Destination.GAME_DETAIL.forId(game.id)) }
-            .catch { showError(it.message ?: "Unknown error.") }
+            .catch {
+                rethrowIfCancelled(it)
+                showError(it.message ?: "Unknown error.")
+            }
             .runInBackground()
     }
 
@@ -148,7 +158,10 @@ class HomeViewModel @Inject constructor(
         randomRepository
             .getRandomComposer()
             .onEach { composer -> navigateTo(Destination.COMPOSER_DETAIL.forId(composer.id)) }
-            .catch { showError(it.message ?: "Unknown error.") }
+            .catch {
+                rethrowIfCancelled(it)
+                showError(it.message ?: "Unknown error.")
+            }
             .runInBackground()
     }
 
