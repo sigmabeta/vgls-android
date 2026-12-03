@@ -12,13 +12,13 @@ import dev.zacsweers.metro.AssistedInject
 import dev.zacsweers.metro.ContributesIntoMap
 import dev.zacsweers.metrox.viewmodel.ManualViewModelAssistedFactory
 import dev.zacsweers.metrox.viewmodel.ManualViewModelAssistedFactoryKey
-import kotlinx.coroutines.flow.catch
 import kotlinx.coroutines.flow.onEach
 import net.sigmabeta.sage.analytics.Analytics
 import net.sigmabeta.sage.appcomm.EventDispatcher
 import net.sigmabeta.sage.appcomm.LCE
 import net.sigmabeta.sage.appcomm.SageAction
 import net.sigmabeta.sage.appcomm.SageEvent
+import net.sigmabeta.sage.appcomm.asLce
 import net.sigmabeta.sage.coroutines.SageDispatchers
 import net.sigmabeta.sage.debug.ShowDebugProvider
 import net.sigmabeta.sage.di.AppScope
@@ -61,37 +61,21 @@ class TagValuesViewModel(
 
     private fun loadTagKey(id: Long) {
         tagRepository.getTagKey(id)
-            .onEach(::onTagKeyLoaded)
-            .catch { error -> showTagKeyError(error) }
+            .asLce(LOAD_OPERATION_KEY)
+            .onEach(::updateTagKey)
             .runInBackground()
     }
 
     private fun loadTagValues(id: Long) {
         tagRepository.getTagValuesForTagKey(id)
-            .onEach(::onTagValuesLoaded)
-            .catch { error -> showTagValuesError(error) }
+            .asLce(LOAD_OPERATION_VALUES)
+            .onEach(::updateTagValues)
             .runInBackground()
-    }
-
-    private fun onTagKeyLoaded(tagKey: TagKey) {
-        updateTagKey(LCE.Content(tagKey))
     }
 
     private fun showLoading() {
         updateTagKey(LCE.Loading(LOAD_OPERATION_KEY))
         updateTagValues(LCE.Loading(LOAD_OPERATION_VALUES))
-    }
-
-    private fun showTagKeyError(error: Throwable) {
-        updateTagKey(LCE.Error(LOAD_OPERATION_KEY, error))
-    }
-
-    private fun showTagValuesError(error: Throwable) {
-        updateTagValues(LCE.Error(LOAD_OPERATION_VALUES, error))
-    }
-
-    private fun onTagValuesLoaded(tagValues: List<TagValue>) {
-        updateTagValues(LCE.Content(tagValues))
     }
 
     private fun onTagValueClicked(id: Long) {

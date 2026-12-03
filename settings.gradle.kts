@@ -100,6 +100,7 @@ include(
     ":vgls:common:fixture:reset:real",
     ":vgls:common:strings:api",
     ":vgls:common:trace:api",
+    ":vgls:common:testing",
     ":vgls:common:uitest",
     ":vgls:common:database:api",
     ":vgls:common:nav:api",

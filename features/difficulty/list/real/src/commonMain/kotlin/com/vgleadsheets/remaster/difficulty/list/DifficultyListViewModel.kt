@@ -10,13 +10,13 @@ import dev.zacsweers.metro.ContributesIntoMap
 import dev.zacsweers.metro.Inject
 import dev.zacsweers.metro.binding
 import dev.zacsweers.metrox.viewmodel.ViewModelKey
-import kotlinx.coroutines.flow.catch
 import kotlinx.coroutines.flow.onEach
 import net.sigmabeta.sage.analytics.Analytics
 import net.sigmabeta.sage.appcomm.EventDispatcher
 import net.sigmabeta.sage.appcomm.LCE
 import net.sigmabeta.sage.appcomm.SageAction
 import net.sigmabeta.sage.appcomm.SageEvent
+import net.sigmabeta.sage.appcomm.asLce
 import net.sigmabeta.sage.coroutines.SageDispatchers
 import net.sigmabeta.sage.debug.ShowDebugProvider
 import net.sigmabeta.sage.di.AppScope
@@ -58,21 +58,13 @@ class DifficultyListViewModel @Inject constructor(
 
     private fun collectDifficultyTypes() {
         tagRepository.getDifficultyTagKeys()
-            .onEach(::onDifficultyTypesLoaded)
-            .catch { error -> showError(LOAD_OPERATION_NAME, error) }
+            .asLce(LOAD_OPERATION_NAME)
+            .onEach(::updateDifficultyTypes)
             .runInBackground()
-    }
-
-    private fun onDifficultyTypesLoaded(difficultyTypes: List<TagKey>) {
-        updateDifficultyTypes(LCE.Content(difficultyTypes))
     }
 
     private fun showLoading() {
         updateDifficultyTypes(LCE.Loading(LOAD_OPERATION_NAME))
-    }
-
-    private fun showError(loadOperationName: String, error: Throwable) {
-        updateDifficultyTypes(LCE.Error(loadOperationName, error))
     }
 
     private fun updateDifficultyTypes(difficultyTypes: LCE<List<TagKey>>) {

@@ -28,6 +28,7 @@ kotlin {
         }
         named("jvmTest") {
             dependencies {
+                implementation(projects.vgls.common.testing)
                 implementation(libs.junit4)
                 implementation(libs.sage.testing.testSupport)
                 implementation(libs.kotlinx.coroutines.core)
