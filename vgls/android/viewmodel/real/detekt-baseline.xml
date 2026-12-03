@@ -2,6 +2,5 @@
 <SmellBaseline>
   <ManuallySuppressedIssues/>
   <CurrentIssues>
-    <ID>UnusedPrivateProperty:VglsViewModel.kt$VglsViewModel$private val uiEventsJob = internalUiEvents .onEach { eventDispatcher.sendEvent(it) } .launchIn(viewModelScope)</ID>
   </CurrentIssues>
 </SmellBaseline>

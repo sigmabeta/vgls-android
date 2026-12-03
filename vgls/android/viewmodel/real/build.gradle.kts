@@ -25,5 +25,14 @@ kotlin {
                 implementation(libs.sage.common.di)
             }
         }
+
+        named("commonTest") {
+            dependencies {
+                implementation(kotlin("test"))
+                implementation(libs.kotlinx.coroutines.test)
+                implementation(libs.sage.testing.testSupport)
+                implementation(libs.sage.common.settings.general)
+            }
+        }
     }
 }

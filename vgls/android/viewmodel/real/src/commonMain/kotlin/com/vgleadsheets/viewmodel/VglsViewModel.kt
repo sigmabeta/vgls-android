@@ -3,8 +3,11 @@ package com.vgleadsheets.viewmodel
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import kotlinx.coroutines.CoroutineDispatcher
+import kotlinx.coroutines.CoroutineStart
+import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.channels.BufferOverflow
+import kotlinx.coroutines.channels.Channel
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableSharedFlow
@@ -13,7 +16,6 @@ import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.flowOn
 import kotlinx.coroutines.flow.launchIn
 import kotlinx.coroutines.flow.map
-import kotlinx.coroutines.flow.onEach
 import kotlinx.coroutines.flow.onStart
 import kotlinx.coroutines.launch
 import net.sigmabeta.sage.analytics.Analytics
@@ -53,14 +55,23 @@ abstract class VglsViewModel<StateType : SageState> :
     protected val internalUiState = MutableStateFlow(initialState())
     val uiState = internalUiState.asStateFlow()
 
+    // One-shot events: nothing is replayed, so a later collector never repeats a stale one. The buffer is
+    // unbounded and never overflows, so an event sent while the forwarder is busy waits instead of
+    // replacing another.
     protected val internalUiEvents = MutableSharedFlow<SageEvent>(
-        replay = 1,
-        onBufferOverflow = BufferOverflow.DROP_OLDEST
+        replay = 0,
+        extraBufferCapacity = Channel.UNLIMITED,
+        onBufferOverflow = BufferOverflow.SUSPEND,
     )
 
-    private val uiEventsJob = internalUiEvents
-        .onEach { eventDispatcher.sendEvent(it) }
-        .launchIn(viewModelScope)
+    // Unconfined and UNDISPATCHED, so the forwarder is subscribed during construction, before any event can
+    // be emitted: without replay, an event sent before it subscribed would be dropped. Unconfined delivers
+    // on the emitting thread, and emitEvent emits only on main, where the EventDispatcher and its sinks live.
+    init {
+        viewModelScope.launch(Dispatchers.Unconfined, start = CoroutineStart.UNDISPATCHED) {
+            internalUiEvents.collect { eventDispatcher.sendEvent(it) }
+        }
+    }
 
     abstract val screenIdentifier: AnalyticsScreenId?
 
