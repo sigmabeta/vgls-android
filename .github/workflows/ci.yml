@@ -78,7 +78,7 @@ jobs:
       # Every module's JVM unit tests (root `hostTest` aggregates them); Paparazzi has its own job.
       - name: Run host tests
         run: ./gradlew hostTest --continue --build-cache --no-configuration-cache --no-daemon --max-workers=4
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@v7
         if: always()
         with:
           name: host-test-reports
@@ -97,7 +97,7 @@ jobs:
           cache-password: ${{ secrets.GRADLE_CACHE_PASSWORD }}
       - name: Verify Paparazzi snapshots
         run: ./gradlew :vgls:android:ui:previews:real:verifyPaparazziDebug --continue --build-cache --no-configuration-cache --no-daemon --max-workers=2
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@v7
         if: always()
         with:
           name: paparazzi-diffs
@@ -118,7 +118,7 @@ jobs:
       # backend and pulls no Firebase (checkShouldIncludeFirebase() in apps/android/build.gradle.kts).
       - name: Android lint (release)
         run: ./gradlew :apps:android:lintRelease --build-cache --no-configuration-cache --no-daemon --max-workers=4
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@v7
         if: always()
         with:
           name: android-lint-report
@@ -146,7 +146,7 @@ jobs:
       # or runs on a device in CI. Its ktlint and detekt run in the static-analysis job with every module's.
       - name: Compile benchmark test module
         run: ./gradlew :benchmark:compileBenchmarkKotlin --build-cache --no-configuration-cache --no-daemon --max-workers=4
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@v7
         with:
           name: debug-apk
           path: apps/android/build/outputs/apk/debug/*.apk
