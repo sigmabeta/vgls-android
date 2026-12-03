@@ -225,24 +225,26 @@ internal object VglsScenarios {
     private val pagingStrokes = FixtureConstants.MAX_PAGE_COUNT - 1
 
     /**
-     * One stroke's length as a share of the pager's gesture area (its width minus the gesture margins
-     * on both sides, 80% of the screen). On a phone, a no-fling drag of 30 to 49% of a page turned exactly
-     * one, and one past 50% turned two. 0.5 x 0.8 = 40% of a page sits between the two limits.
+     * One stroke's length as a share of the strip's gesture area (its width minus the gesture margins
+     * on both sides, 80% of the screen). Calibrated on the old pager, where a no-fling drag of 30 to 49%
+     * of a page turned exactly one; the page strip scrolls freely, so this is 40% of a page of scroll,
+     * which moves the Focused page on by one. Re-check it on a device.
      */
     private const val PAGING_STROKE_PERCENT = 0.5f
 
     private val pagingControlsGate = ViewerControlsGate()
 
     /**
-     * The viewer is a full-screen pager, taller than wide, which SAGE's default scroller finder
-     * takes for a list; it is the only scrollable on screen, so the biggest one is it.
+     * The viewer is SAGE's full-screen page strip, announced as a horizontal scroller, which SAGE's
+     * default scroller finder would take for a list when it is taller than wide; it is the only
+     * scrollable on screen, so the biggest one is it.
      */
-    private val pagerFinder = ScrollerFinder { device, _ ->
+    private val stripFinder = ScrollerFinder { device, _ ->
         device.findObjects(By.scrollable(true))
             .mapNotNull { node -> runCatching { node.visibleBounds }.getOrNull()?.let { node to it } }
             .maxByOrNull { (_, bounds) -> bounds.width() * bounds.height() }
             ?.first
-            ?: error("The viewer exposed no scrollable pager")
+            ?: error("The viewer exposed no scrollable page strip")
     }
 
     private fun sheetPaging(): UiSpec = uiSpec(
@@ -271,7 +273,7 @@ internal object VglsScenarios {
         // The first page slides into place after it appears (the bars hide, the image lands), so its position
         // must hold still before it becomes the start every cycle is checked against.
         settleOn = ScrollerKind.HORIZONTAL,
-        scrollerFinder = pagerFinder,
+        scrollerFinder = stripFinder,
     )
 
     /** Turns every page of the song and back, [cycles] times, failing unless each stroke turned exactly one page. */

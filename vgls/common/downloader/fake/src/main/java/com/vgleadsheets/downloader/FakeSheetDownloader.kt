@@ -1,7 +1,7 @@
 package com.vgleadsheets.downloader
 
 import com.vgleadsheets.downloader.FileUtils.fileReference
-import com.vgleadsheets.model.Part
+import com.vgleadsheets.urlinfo.requirePartId
 import net.sigmabeta.sage.pdf.PdfConfigById
 import com.vgleadsheets.repository.SongRepository
 import com.vgleadsheets.urlinfo.UrlInfoProvider
@@ -15,15 +15,11 @@ class FakeSheetDownloader @Inject constructor(
     private val songRepository: SongRepository,
 ) : SheetDownloader {
     override suspend fun getSheet(config: PdfConfigById): SheetFileResult {
-        val song = songRepository.getSong(config.songId).first()
+        val song = songRepository.getSong(config.documentId).first()
 
         val fileName = song.filename
-        val partApiId = urlInfoProvider.urlInfoFlow.value.partId ?: throw IllegalStateException("No part selected.")
-        val actualPartApiId = if (partApiId == Part.VOCAL.apiId && song.lyricPageCount == 0) {
-            Part.C.apiId
-        } else {
-            partApiId
-        }
+        val partApiId = urlInfoProvider.urlInfoFlow.value.requirePartId()
+        val actualPartApiId = song.sheetPartApiId(partApiId)
 
         val isAlternate = config.isAltSelected
 

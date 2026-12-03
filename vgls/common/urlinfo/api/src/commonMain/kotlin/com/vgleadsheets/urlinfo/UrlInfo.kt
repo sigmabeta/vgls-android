@@ -8,3 +8,6 @@ data class UrlInfo(
     val pdfBaseUrl: String? = null,
     val partId: String? = null,
 )
+
+/** The selected part's api id; throws [IllegalStateException] until a part has been chosen. */
+fun UrlInfo.requirePartId(): String = partId ?: throw IllegalStateException("No part selected.")

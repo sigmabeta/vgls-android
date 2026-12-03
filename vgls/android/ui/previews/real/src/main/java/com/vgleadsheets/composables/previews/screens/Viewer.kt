@@ -112,7 +112,7 @@ private fun viewerScreenState(): ViewerState {
     val screenState = ViewerState(
         song = LCE.Content(song),
         partApiId = Part.E.apiId,
-        initialPage = 0,
+        focusedPage = 0,
         buttonsVisible = true,
         isAltSelected = LCE.Content(false),
     )
@@ -122,7 +122,7 @@ private fun viewerScreenState(): ViewerState {
 private fun loadingScreenState() = ViewerState(
     song = LCE.Loading("loadingSong"),
     partApiId = Part.E.apiId,
-    initialPage = 0,
+    focusedPage = 0,
     buttonsVisible = true,
     isAltSelected = LCE.Content(false),
 )

@@ -8,4 +8,7 @@ sealed class Action : SageAction() {
     data object NextButtonClicked : Action()
     data object LeftArrowPressed : Action()
     data object RightArrowPressed : Action()
+
+    /** The page strip moved its Focused page to the 0-based [page]. */
+    data class FocusedPageChanged(val page: Int) : Action()
 }

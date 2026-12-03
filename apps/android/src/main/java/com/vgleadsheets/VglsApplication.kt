@@ -10,12 +10,12 @@ import androidx.work.WorkerParameters
 import com.vgleadsheets.di.VglsAppGraph
 import com.vgleadsheets.offline.OfflineDownloadWorker
 import com.vgleadsheets.offline.WorkManagerOfflineWorkScheduler
-import com.vgleadsheets.pdf.subsample.PdfSubsampleSource
 import com.vgleadsheets.remaster.ActivityDependencyInitializer
 import com.vgleadsheets.remaster.ActivityGraph
 import dev.zacsweers.metro.createGraphFactory
 import dev.zacsweers.metrox.viewmodel.MetroViewModelFactory
 import net.sigmabeta.sage.logging.Hatchet
+import net.sigmabeta.sage.pdf.DocumentRegionDecoderSource
 import net.sigmabeta.sage.ui.StringProvider
 import net.sigmabeta.sage.ui.perf.isPerfMeasurementEnabled
 
@@ -42,8 +42,8 @@ class VglsApplication :
     override val hatchet: Hatchet get() = appGraph.hatchet
     override val activityDependencyInitializer: ActivityDependencyInitializer
         get() = appGraph.activityDependencyInitializer
-    override val pdfSubsampleSourceFactory: PdfSubsampleSource.Factory
-        get() = appGraph.pdfSubsampleSourceFactory
+    override val sheetDecoderSource: DocumentRegionDecoderSource
+        get() = appGraph.sheetDecoderSource
     override val metroViewModelFactory: MetroViewModelFactory get() = appGraph.metroViewModelFactory
     override val stringProvider: StringProvider get() = appGraph.stringProvider
     override val firstContentEnabled: Boolean get() = BuildConfig.BENCHMARK

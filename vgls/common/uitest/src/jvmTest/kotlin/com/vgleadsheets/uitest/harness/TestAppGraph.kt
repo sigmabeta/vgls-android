@@ -6,6 +6,7 @@ import com.vgleadsheets.appcomm.ActionDeserializer
 import com.vgleadsheets.downloader.FakeSheetDownloader
 import com.vgleadsheets.downloader.SheetDownloader
 import com.vgleadsheets.downloader.StorageDirectoryProvider
+import com.vgleadsheets.database.dao.SongDataSource
 import com.vgleadsheets.environment.Environment
 import com.vgleadsheets.network.DisabledVgmMetadataApi
 import com.vgleadsheets.network.FakeModelGenerator
@@ -23,6 +24,7 @@ import com.vgleadsheets.remaster.home.HomeSectionOrder
 import com.vgleadsheets.remaster.home.RandomProvider
 import com.vgleadsheets.remaster.home.SystemRandomProvider
 import com.vgleadsheets.repository.OfflineRepository
+import com.vgleadsheets.repository.SongRepository
 import com.vgleadsheets.repository.UpdateManager
 import com.vgleadsheets.settings.display.SheetColorManager
 import com.vgleadsheets.settings.display.ThemeManager
@@ -79,7 +81,8 @@ import java.util.Random
  * The Metro graph the UI specs host the real shell over. It holds what the apps' own graphs hold, with
  * fakes where those would reach outside the test: [FakeVglsApi] over the seeded [FakeModelGenerator] for
  * the catalogue, fake sheet downloads, an in-memory [Storage], an always-online network, and an
- * [ImageLoader] that draws a flat colour for every request. The databases are the platform's own
+ * [ImageLoader] that draws a flat colour for every request, and a [FlatColourSheetDecoderSource] that opens every
+ * Sheet as flat-colour Pages. The databases are the platform's own
  * (`TestDatabases`, one per test tree), in memory.
  *
  * Every `@ContributesIntoMap` ViewModel and `@ContributesTo` module on the test classpath aggregates
@@ -95,6 +98,14 @@ interface TestAppGraph : ViewModelGraph {
     val hatchet: Hatchet
     val stringProvider: StringProvider
     val imageLoader: ImageLoader
+    val sheetDecoderSource: FlatColourSheetDecoderSource
+
+    // What the viewer spec reads and sets directly: the catalogue, the selected part and the event bus.
+    val songRepository: SongRepository
+    val songDataSource: SongDataSource
+    val selectedPartManager: SelectedPartManager
+    val urlInfoProvider: UrlInfoProvider
+    val eventDispatcher: EventDispatcher
 
     /** The app-lifetime scope; cancelled when the test ends, so no work outlives its test. */
     val coroutineScope: CoroutineScope
@@ -193,6 +204,13 @@ interface TestAppGraph : ViewModelGraph {
     @Provides
     @SingleIn(AppScope::class)
     fun provideImageLoader(context: PlatformContext): ImageLoader = fakeImageLoader(context)
+
+    @Provides
+    @SingleIn(AppScope::class)
+    fun provideSheetDecoderSource(
+        songRepository: SongRepository,
+        urlInfoProvider: UrlInfoProvider,
+    ): FlatColourSheetDecoderSource = FlatColourSheetDecoderSource(songRepository, urlInfoProvider)
 
     // --- What the apps' AppModules bind ---
 

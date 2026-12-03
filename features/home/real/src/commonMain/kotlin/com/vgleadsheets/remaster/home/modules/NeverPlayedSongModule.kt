@@ -64,7 +64,7 @@ class NeverPlayedSongModule @Inject constructor(
                                         dataId = song.id,
                                         title = song.name,
                                         pdfConfigById = PdfConfigById(
-                                            songId = song.id,
+                                            documentId = song.id,
                                             pageNumber = 0,
                                             isAltSelected = false,
                                             pdfSize = PdfSize.MEDIUM,

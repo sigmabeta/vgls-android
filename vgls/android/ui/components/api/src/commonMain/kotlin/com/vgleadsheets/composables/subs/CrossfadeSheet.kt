@@ -361,7 +361,7 @@ private fun BoxScope.ErrorState(
 
     EmptyListIndicator(
         model = ErrorStateListModel(
-            failedOperationName = "Load PDF with ID ${pdfConfigById.songId}",
+            failedOperationName = "Load PDF with ID ${pdfConfigById.documentId}",
             errorString = error.imageLoadErrorStringId().text(),
             error = error
         ),

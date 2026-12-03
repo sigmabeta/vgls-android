@@ -8,6 +8,7 @@ import net.sigmabeta.sage.coroutines.bindings.AppScopeBindings
 import net.sigmabeta.sage.coroutines.bindings.JvmDispatcherBindings
 import net.sigmabeta.sage.di.AppScope
 import net.sigmabeta.sage.logging.Hatchet
+import net.sigmabeta.sage.pdf.DocumentRegionDecoderSource
 import net.sigmabeta.sage.storage.common.Storage
 import net.sigmabeta.sage.ui.StringProvider
 import net.sigmabeta.sage.ui.desktopwindow.WindowFocus
@@ -35,6 +36,9 @@ interface JvmVglsGraph : ViewModelGraph {
     // loader so the shared UI's AsyncImage/rememberAsyncImagePainter resolve — the JVM analog of
     // android's ImagesModule side-effecting SingletonImageLoader.setSafe.
     val imageLoader: ImageLoader
+
+    // The viewer's whole-Sheet decoder (PDFBox), provided at the Compose root as LocalSheetDecoderSource.
+    val sheetDecoderSource: DocumentRegionDecoderSource
 
     // Fed by the window via WindowFocus.TrackWindowFocus; gates JvmNetworkStatusProvider's polling.
     val windowFocus: WindowFocus

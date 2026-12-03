@@ -3,7 +3,6 @@ package com.vgleadsheets.di
 import android.app.Application
 import android.content.Context
 import com.vgleadsheets.offline.OfflineDownloader
-import com.vgleadsheets.pdf.subsample.PdfSubsampleSource
 import com.vgleadsheets.remaster.ActivityDependencyInitializer
 import com.vgleadsheets.wakelocks.WakeLockManagerImpl
 import dev.zacsweers.metro.DependencyGraph
@@ -12,6 +11,7 @@ import dev.zacsweers.metro.SingleIn
 import dev.zacsweers.metrox.viewmodel.ViewModelGraph
 import net.sigmabeta.sage.di.AppScope
 import net.sigmabeta.sage.logging.Hatchet
+import net.sigmabeta.sage.pdf.DocumentRegionDecoderSource
 import net.sigmabeta.sage.ui.StringProvider
 import net.sigmabeta.sage.viewmodel.factory.ViewModelFactoryBindings
 
@@ -30,7 +30,7 @@ interface VglsAppGraph : ViewModelGraph {
     // Read by RemasteredActivity (via the ActivityGraph interface VglsApplication implements).
     val hatchet: Hatchet
     val activityDependencyInitializer: ActivityDependencyInitializer
-    val pdfSubsampleSourceFactory: PdfSubsampleSource.Factory
+    val sheetDecoderSource: DocumentRegionDecoderSource
 
     // Handed to ProvideVglsRenderers at the Compose root (Android + Desktop mirror).
     val stringProvider: StringProvider

@@ -74,6 +74,7 @@ dependencies {
     implementation(projects.vgls.android.ui.components.api)
     implementation(projects.vgls.android.ui.theme.api)
     implementation(projects.vgls.android.ui.list.api)
+    implementation(projects.vgls.android.pdf.api)
     implementation(projects.vgls.android.pdf.real)
     implementation(projects.vgls.android.images.real)
     // Coil core: the desktop app builds its own ImageLoader (PDF keyer/fetcher + the PDFBox decoder)
