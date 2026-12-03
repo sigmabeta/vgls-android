@@ -32,5 +32,12 @@ kotlin {
                 implementation(projects.vgls.common.notif.api)
             }
         }
+        named("jvmTest") {
+            dependencies {
+                implementation(kotlin("test"))
+                implementation(libs.kotlinx.coroutines.test)
+                implementation(libs.sage.testing.testSupport)
+            }
+        }
     }
 }

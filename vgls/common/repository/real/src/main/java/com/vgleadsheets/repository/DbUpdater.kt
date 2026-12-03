@@ -33,6 +33,7 @@ import kotlinx.coroutines.flow.flowOn
 import kotlinx.coroutines.flow.take
 import kotlinx.coroutines.withContext
 import net.sigmabeta.sage.appcomm.LCE
+import net.sigmabeta.sage.appcomm.rethrowIfCancelled
 import net.sigmabeta.sage.coroutines.SageDispatchers
 import net.sigmabeta.sage.logging.Hatchet
 import net.sigmabeta.sage.time.TimeProvider
@@ -261,6 +262,7 @@ class DbUpdater(
             val digest = vglsApi.getDigest()
             emit(LCE.Content(digest))
         } catch (ex: Exception) {
+            rethrowIfCancelled(ex)
             hatchet.e("API request for digest failed: ${ex.message}")
             emit(LCE.Error("Load digest", ex))
         }
