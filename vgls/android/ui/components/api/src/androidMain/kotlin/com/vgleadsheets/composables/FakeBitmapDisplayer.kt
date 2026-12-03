@@ -8,7 +8,8 @@ import androidx.compose.runtime.remember
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
-import com.vgleadsheets.composables.previews.FullScreenOf
+import com.vgleadsheets.ui.theme.AppTheme
+import net.sigmabeta.sage.ui.composables.previews.FullScreenOf
 import net.sigmabeta.sage.ui.composables.subs.ElevatedRoundRect
 import com.vgleadsheets.pdf.fake.FakeBitmapRenderer
 import kotlin.random.Random
@@ -51,7 +52,7 @@ fun FakeBitmapDisplayer(
 @Composable
 private fun Light() {
     val randomizer = Random(RANDOMIZER_SEED)
-    FullScreenOf { paddingValues ->
+    FullScreenOf(theme = { dark, content -> AppTheme(darkTheme = dark) { content() } }) { paddingValues ->
         Sample(randomizer.nextLong(), paddingValues)
     }
 }
@@ -60,7 +61,7 @@ private fun Light() {
 @Composable
 private fun Dark() {
     val randomizer = Random(RANDOMIZER_SEED)
-    FullScreenOf(darkTheme = true) { paddingValues ->
+    FullScreenOf(darkTheme = true, theme = { dark, content -> AppTheme(darkTheme = dark) { content() } }) { paddingValues ->
         Sample(randomizer.nextLong(), paddingValues)
     }
 }

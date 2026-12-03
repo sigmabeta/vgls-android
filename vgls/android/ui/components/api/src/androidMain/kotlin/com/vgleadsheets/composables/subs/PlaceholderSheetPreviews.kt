@@ -16,7 +16,8 @@ import androidx.compose.ui.draw.alpha
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.tooling.preview.Preview
 import coil3.compose.AsyncImage
-import com.vgleadsheets.composables.previews.FullscreenBlack
+import com.vgleadsheets.ui.theme.AppTheme
+import net.sigmabeta.sage.ui.composables.previews.FullscreenBlack
 import com.vgleadsheets.images.LoadingIndicatorConfig
 import net.sigmabeta.sage.images.PdfSize
 import kotlinx.collections.immutable.toImmutableList
@@ -24,7 +25,7 @@ import kotlinx.collections.immutable.toImmutableList
 @Preview
 @Composable
 private fun PortraitLoadingKirby() {
-    FullscreenBlack {
+    FullscreenBlack(theme = { content -> AppTheme { content() } }) {
         SampleLoadingKirby()
     }
 }
@@ -32,7 +33,7 @@ private fun PortraitLoadingKirby() {
 @Preview(widthDp = 600, heightDp = 400)
 @Composable
 private fun LandscapeLoadingKirby() {
-    FullscreenBlack {
+    FullscreenBlack(theme = { content -> AppTheme { content() } }) {
         SampleLoadingKirby()
     }
 }
@@ -40,7 +41,7 @@ private fun LandscapeLoadingKirby() {
 @Preview
 @Composable
 private fun PortraitLoadingArms() {
-    FullscreenBlack {
+    FullscreenBlack(theme = { content -> AppTheme { content() } }) {
         SampleLoadingArms()
     }
 }

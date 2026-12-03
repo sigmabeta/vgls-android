@@ -9,7 +9,8 @@ import androidx.compose.runtime.remember
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.tooling.preview.Preview
-import com.vgleadsheets.composables.previews.FullScreenOf
+import com.vgleadsheets.ui.theme.AppTheme
+import net.sigmabeta.sage.ui.composables.previews.FullScreenOf
 import com.vgleadsheets.pdf.PdfToBitmapRenderer
 import net.sigmabeta.sage.ui.perf.LocalLogger
 import kotlin.math.roundToInt
@@ -38,7 +39,7 @@ fun PdfDisplayer(
 @Composable
 private fun Light() {
     val randomizer = Random(RANDOMIZER_SEED)
-    FullScreenOf { paddingValues ->
+    FullScreenOf(theme = { dark, content -> AppTheme(darkTheme = dark) { content() } }) { paddingValues ->
         Sample(randomizer.nextLong(), paddingValues)
     }
 }
@@ -47,7 +48,7 @@ private fun Light() {
 @Composable
 private fun Dark() {
     val randomizer = Random(RANDOMIZER_SEED)
-    FullScreenOf(darkTheme = true) { paddingValues ->
+    FullScreenOf(darkTheme = true, theme = { dark, content -> AppTheme(darkTheme = dark) { content() } }) { paddingValues ->
         Sample(randomizer.nextLong(), paddingValues)
     }
 }
