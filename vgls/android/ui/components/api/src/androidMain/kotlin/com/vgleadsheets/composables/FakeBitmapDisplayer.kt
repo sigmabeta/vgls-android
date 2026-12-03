@@ -61,7 +61,10 @@ private fun Light() {
 @Composable
 private fun Dark() {
     val randomizer = Random(RANDOMIZER_SEED)
-    FullScreenOf(darkTheme = true, theme = { dark, content -> AppTheme(darkTheme = dark) { content() } }) { paddingValues ->
+    FullScreenOf(
+        darkTheme = true,
+        theme = { dark, content -> AppTheme(darkTheme = dark) { content() } },
+    ) { paddingValues ->
         Sample(randomizer.nextLong(), paddingValues)
     }
 }
