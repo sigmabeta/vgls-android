@@ -9,6 +9,7 @@ import com.vgleadsheets.database.source.FavoriteSongDataSource
 import com.vgleadsheets.model.history.Favorite
 import com.vgleadsheets.repository.FavoriteRepository
 import com.vgleadsheets.analytics.NoopVglsAnalytics
+import com.vgleadsheets.testing.stub
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.ExperimentalCoroutinesApi
