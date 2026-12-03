@@ -6,7 +6,7 @@ name: CI
 # workflow (not yet ported); this file only runs the no-secrets verification checks.
 #
 # Checkout, Java and Gradle setup come from SAGE's shared setup action, and the static-analysis job is
-# SAGE's reusable workflow, both pinned at the tag v1. The remote Gradle build cache
+# SAGE's reusable workflow, both pinned at the tag v2. The remote Gradle build cache
 # (gradle.sebacloud.org, configured in settings.gradle.kts) is anonymous-read always; the setup action
 # exports GRADLE_CACHE_USER / GRADLE_CACHE_PASSWORD from the secrets passed to it, which is what lets CI
 # push. Absent (fork PRs, or before the secrets are added) → read-only, build still works.
@@ -14,13 +14,16 @@ name: CI
 # Scope: no native code (so no NDK/CMake install), no js() target, no jpackage installers.
 
 on:
-  push:
   pull_request:
+  push:
+    branches: [beta, release]
   workflow_dispatch:
 
 concurrency:
-  group: ci-${{ github.ref }}
-  cancel-in-progress: true
+  group: ci-${{ github.workflow }}-${{ github.ref }}
+  # A push to a long-lived branch is a merged PR; it always finishes: its result is the record for that commit
+  # (and it writes the Gradle cache).
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
 
 env:
   # vgm-metadata server for IGDB cover art (apps/*/build.gradle.kts → vgmMetadataUrl()). Public and
@@ -37,7 +40,7 @@ jobs:
     # doesn't reach a called workflow, so the metadata URL is passed again; secrets are listed one by one.
     permissions:
       contents: read
-    uses: sigmabeta/sage/.github/workflows/static-analysis.yml@v1
+    uses: sigmabeta/sage/.github/workflows/static-analysis.yml@v2
     with:
       submodules: recursive
       fetch-depth: '0'
@@ -54,7 +57,7 @@ jobs:
     needs: static-analysis
     runs-on: ubuntu-latest
     steps:
-      - uses: sigmabeta/sage/.github/actions/setup@v1
+      - uses: sigmabeta/sage/.github/actions/setup@v2
         with:
           submodules: recursive
           fetch-depth: '0'
@@ -69,7 +72,7 @@ jobs:
     needs: static-analysis
     runs-on: ubuntu-latest
     steps:
-      - uses: sigmabeta/sage/.github/actions/setup@v1
+      - uses: sigmabeta/sage/.github/actions/setup@v2
         with:
           submodules: recursive
           fetch-depth: '0'
@@ -88,7 +91,7 @@ jobs:
     needs: static-analysis
     runs-on: ubuntu-latest
     steps:
-      - uses: sigmabeta/sage/.github/actions/setup@v1
+      - uses: sigmabeta/sage/.github/actions/setup@v2
         with:
           submodules: recursive
           fetch-depth: '0'
@@ -107,7 +110,7 @@ jobs:
     needs: static-analysis
     runs-on: ubuntu-latest
     steps:
-      - uses: sigmabeta/sage/.github/actions/setup@v1
+      - uses: sigmabeta/sage/.github/actions/setup@v2
         with:
           submodules: recursive
           fetch-depth: '0'
@@ -128,7 +131,7 @@ jobs:
     needs: static-analysis
     runs-on: ubuntu-latest
     steps:
-      - uses: sigmabeta/sage/.github/actions/setup@v1
+      - uses: sigmabeta/sage/.github/actions/setup@v2
         with:
           submodules: recursive
           fetch-depth: '0' # full history + tags for git-version's version code / name
