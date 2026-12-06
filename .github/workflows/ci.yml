@@ -86,6 +86,14 @@ jobs:
         with:
           name: host-test-reports
           path: '**/build/reports/tests/**'
+      # A failed UI spec writes its screenshot and semantics dump here; without this a red run is
+      # undiagnosable.
+      - uses: actions/upload-artifact@v4
+        if: failure()
+        with:
+          name: host-test-failures
+          path: '**/build/uitest-failures/**'
+          if-no-files-found: ignore
 
   screenshot:
     needs: static-analysis
