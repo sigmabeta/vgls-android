@@ -1,19 +1,12 @@
 import java.util.Properties
 import com.android.build.api.dsl.ApplicationBuildType
 import javax.inject.Inject
-import net.sigmabeta.sage.plugins.versioning.AppVersioning
-import net.sigmabeta.sage.plugins.versioning.BranchRules
-import net.sigmabeta.sage.plugins.versioning.CommitCounting
-import net.sigmabeta.sage.plugins.versioning.TagParsing
-import net.sigmabeta.sage.plugins.versioning.VersionLayout
 
 plugins {
     alias(libs.plugins.sage.android.app)
     alias(libs.plugins.sage.compose.android.app)
     alias(libs.plugins.sage.di)
 
-    alias(libs.plugins.git.version)
-    alias(libs.plugins.sage.app.versioning)
     alias(libs.plugins.gradle.publisher)
 //    alias(libs.plugins.licenses) //  No support for AGP 9 yet
 }
@@ -122,9 +115,6 @@ android {
 
     defaultConfig {
         applicationId = "com.vgleadsheets"
-
-        versionCode = 1
-        versionName = "debug"
 
         // The vgm-metadata server for IGDB cover art; null turns the pull off. See vgmMetadataUrl().
         val metadataUrl = vgmMetadataUrl()
@@ -380,43 +370,6 @@ dependencies {
     testImplementation(libs.junit4)
 
     // UI tests: the specs run on the desktop and on a device from :vgls:common:uitest, over a Metro test graph.
-}
-
-appVersioning {
-    releaseBuildOnly.set(true)
-
-    // Counting from the first tag of the release line, not the latest tag: a pre-release tag
-    // (2.2.0-beta01 cut after 2.2.0-alpha) resets commitsSinceLatestTag, which made the version code
-    // go BACKWARDS (...alpha+33 -> ...beta01+2) and Play rejected the upload with 403 "does not
-    // allow any existing users to upgrade". The layout is built inside the lambda: a script-level
-    // one would make it capture the whole build script, which Gradle can't serialize.
-    overrideVersionCode { gitTag, providers, _ ->
-        AppVersioning.versionCode(
-            layout = VersionLayout(
-                minorCapacity = 10,
-                patchCapacity = 100,
-                prerelease = null, // Any pre-release suffix is dropped; the version name carries the full tag.
-                commitCapacity = 100,
-                platform = 1, // Replace with a when statement if we ever support more than just mobile.
-                platformCapacity = 10,
-                branchCapacity = 10,
-                tagParsing = TagParsing.Strict,
-                counting = CommitCounting.FromLineStart,
-                branches = BranchRules(
-                    variables = CiEnv.BRANCH_VARIABLES,
-                    codes = mapOf("release" to 9, "beta" to 8),
-                    default = 7,
-                ),
-            ),
-            rawTagName = gitTag.rawTagName,
-            commitsSinceLatestTag = gitTag.commitsSinceLatestTag,
-            providers = providers,
-        )
-    }
-
-    overrideVersionName { gitTag, _, _ ->
-        AppVersioning.versionName(gitTag.rawTagName, gitTag.commitsSinceLatestTag)
-    }
 }
 
 // google-services.json is a gitignored secret; when absent, Firebase is left out entirely (deps,
