@@ -8,14 +8,13 @@
 # run gives you the full picture. Differences from CI, on purpose:
 #   - The Gradle daemon is left on (faster local reruns; CI uses --no-daemon in throwaway containers).
 #   - --max-workers is left at the machine default.
-#   - configuration-cache stays OFF (CI runs --no-configuration-cache; some tasks aren't CC-safe).
 #   - Both `apk` (assembleDebug) and `apk-release` (assembleRelease) run. Release builds locally now
 #     that Firebase is optional (no google-services.json -> Noop backend) and signing falls back to
 #     the committed dev keystore — so the release APK is dev-signed, not upload-signed.
 #   - CI's android-lint job (`:apps:android:lintRelease`) isn't a separate task here, but `apk-release`
 #     compiles the same release variant; run `./gradlew :apps:android:lintRelease` for the lint checks.
 #   - The Google Play publish path is not mirrored here (needs the Play + upload-signing secrets); it's
-#     a separate CI workflow, not yet ported from CircleCI. `shared-build` (:apps:jvm:classes) compiles
+#     a separate CI workflow (.github/workflows/release.yml). `shared-build` (:apps:jvm:classes) compiles
 #     the desktop/JVM target — cheap insurance against android-only leaks in commonMain.
 #
 # The on-device `device-ui` and `device-startup` tasks (scripts/benchmark/device-{ui,startup}.sh) are NOT part
@@ -49,7 +48,8 @@ fi
 . "$ROOT/sage/scripts/verify-lib.sh"
 
 VERIFY_ROOT="$ROOT"
-# Match CI's caching posture (build-cache on, configuration-cache off); plain console for grep-able logs.
+# Match CI's caching posture (build cache on; the configuration cache is on in gradle.properties); plain console
+# for grep-able logs.
 VERIFY_GRADLE_FLAGS=(--build-cache --console=plain)
 
 # name | kind | command.  kind=gradle -> run "./gradlew <cmd> <flags>"; kind=shell -> run <cmd> as-is.

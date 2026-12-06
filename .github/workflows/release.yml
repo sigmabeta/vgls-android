@@ -97,14 +97,15 @@ jobs:
             echo "No GOOGLE_SERVICES_JSON secret; building without Firebase."
           fi
 
-      # No --build-cache here: the version code depends on SAGE_BRANCH, which Gradle doesn't track as
-      # a task input, so a cached version-info output from another branch could mis-number the
-      # upload. Release builds are rare; build them from scratch.
+      # No --build-cache here. SAGE's versioning declares SAGE_BRANCH and GITHUB_REF_NAME as inputs of
+      # the version task, so a cached version-info output from another branch can no longer mis-number
+      # the upload; but release builds are rare, and building them from scratch keeps what ships
+      # independent of the cache's contents.
       - name: Build release APK and bundle
         env:
           UPLOAD_KEY: ${{ secrets.UPLOAD_KEY }}
           UPLOAD_KEYPASS: ${{ secrets.UPLOAD_KEYPASS }}
-        run: ./gradlew :apps:android:assembleRelease :apps:android:bundleRelease --no-configuration-cache --no-daemon --max-workers=4
+        run: ./gradlew :apps:android:assembleRelease :apps:android:bundleRelease --no-daemon --max-workers=4
 
       - uses: actions/upload-artifact@v4
         with:
@@ -119,4 +120,4 @@ jobs:
           UPLOAD_KEY: ${{ secrets.UPLOAD_KEY }}
           UPLOAD_KEYPASS: ${{ secrets.UPLOAD_KEYPASS }}
           ANDROID_PUBLISHER_CREDENTIALS: ${{ secrets.ANDROID_PUBLISHER_CREDENTIALS }}
-        run: ./gradlew :apps:android:publishReleaseBundle --no-configuration-cache --no-daemon --max-workers=4
+        run: ./gradlew :apps:android:publishReleaseBundle --no-daemon --max-workers=4

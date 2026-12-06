@@ -45,7 +45,7 @@ jobs:
       submodules: recursive
       fetch-depth: '0'
       tasks: ktlintCheck detekt
-      gradle-args: --continue --build-cache --no-configuration-cache --no-daemon --max-workers=2
+      gradle-args: --continue --build-cache --no-daemon --max-workers=2
       env: VGM_METADATA_URL=https://metadata.sebacloud.org/
       report-name: static-analysis-reports
       report-path: '**/build/reports/**'
@@ -66,7 +66,7 @@ jobs:
       # Compiles the desktop/JVM target. assembleDebug does NOT build it, so an android-only leak in
       # commonMain would otherwise slip through — this catches it cheaply.
       - name: Compile shared JVM code
-        run: ./gradlew :apps:jvm:classes --build-cache --no-configuration-cache --no-daemon --max-workers=4
+        run: ./gradlew :apps:jvm:classes --build-cache --no-daemon --max-workers=4
 
   host-test:
     needs: static-analysis
@@ -80,7 +80,7 @@ jobs:
           cache-password: ${{ secrets.GRADLE_CACHE_PASSWORD }}
       # Every module's JVM unit tests (root `hostTest` aggregates them); Paparazzi has its own job.
       - name: Run host tests
-        run: ./gradlew hostTest --continue --build-cache --no-configuration-cache --no-daemon --max-workers=4
+        run: ./gradlew hostTest --continue --build-cache --no-daemon --max-workers=4
       - uses: actions/upload-artifact@v4
         if: always()
         with:
@@ -107,7 +107,7 @@ jobs:
           cache-user: ${{ secrets.GRADLE_CACHE_USER || 'ci' }}
           cache-password: ${{ secrets.GRADLE_CACHE_PASSWORD }}
       - name: Verify Paparazzi snapshots
-        run: ./gradlew :vgls:android:ui:previews:real:verifyPaparazziDebug --continue --build-cache --no-configuration-cache --no-daemon --max-workers=2
+        run: ./gradlew :vgls:android:ui:previews:real:verifyPaparazziDebug --continue --build-cache --no-daemon --max-workers=2
       - uses: actions/upload-artifact@v4
         if: always()
         with:
@@ -128,7 +128,7 @@ jobs:
       # secret-free: with no google-services.json the release variant compiles against the Noop perf
       # backend and pulls no Firebase (checkShouldIncludeFirebase() in apps/android/build.gradle.kts).
       - name: Android lint (release)
-        run: ./gradlew :apps:android:lintRelease --build-cache --no-configuration-cache --no-daemon --max-workers=4
+        run: ./gradlew :apps:android:lintRelease --build-cache --no-daemon --max-workers=4
       - uses: actions/upload-artifact@v4
         if: always()
         with:
@@ -146,17 +146,17 @@ jobs:
           cache-user: ${{ secrets.GRADLE_CACHE_USER || 'ci' }}
           cache-password: ${{ secrets.GRADLE_CACHE_PASSWORD }}
       # Debug build only — no signing/google-services secrets needed. The signed release APK/bundle is
-      # built and published to Google Play by the (not-yet-ported) release workflow.
+      # built and published to Google Play by the release workflow (release.yml).
       - name: Assemble debug APK
-        run: ./gradlew :apps:android:assembleDebug --build-cache --no-configuration-cache --no-daemon --max-workers=4
+        run: ./gradlew :apps:android:assembleDebug --build-cache --no-daemon --max-workers=4
       # The benchmark variant has sources of its own (Fixture bindings, restore receiver) that no other
       # job compiles. Compile only; the minified benchmark APK is built when measuring.
       - name: Compile benchmark sources
-        run: ./gradlew :apps:android:compileBenchmarkKotlin --build-cache --no-configuration-cache --no-daemon --max-workers=4
+        run: ./gradlew :apps:android:compileBenchmarkKotlin --build-cache --no-daemon --max-workers=4
       # The :benchmark test module (Scenarios, driver glue). Compile only: nothing assembles the minified APK
       # or runs on a device in CI. Its ktlint and detekt run in the static-analysis job with every module's.
       - name: Compile benchmark test module
-        run: ./gradlew :benchmark:compileBenchmarkKotlin --build-cache --no-configuration-cache --no-daemon --max-workers=4
+        run: ./gradlew :benchmark:compileBenchmarkKotlin --build-cache --no-daemon --max-workers=4
       - uses: actions/upload-artifact@v4
         with:
           name: debug-apk

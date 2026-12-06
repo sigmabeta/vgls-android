@@ -373,9 +373,10 @@ dependencies {
 }
 
 // google-services.json is a gitignored secret; when absent, Firebase is left out entirely (deps,
-// plugins, and the perf backend — see the src/main sourceSets wiring above). The path is resolved
-// against Gradle's working dir (the root project), so it points at the app module explicitly.
-fun checkShouldIncludeFirebase(): Boolean = File("apps/android/google-services.json").exists()
+// plugins, and the perf backend — see the src/main sourceSets wiring above). Resolved against this
+// module's directory: a bare relative File resolves against the daemon's, which the configuration cache
+// then tracks as the wrong path.
+fun checkShouldIncludeFirebase(): Boolean = file("google-services.json").exists()
 
 /**
  * The branch a CI build is for: `SAGE_BRANCH` (set by the GitHub release workflow, where
