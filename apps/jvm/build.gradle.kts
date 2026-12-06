@@ -1,4 +1,8 @@
 import java.util.Properties
+import net.sigmabeta.sage.plugins.versioning.AppPlatform
+import net.sigmabeta.sage.plugins.versioning.AppVersion
+import net.sigmabeta.sage.plugins.versioning.appVersionWarning
+
 plugins {
     alias(libs.plugins.sage.jvm)
     alias(libs.plugins.metro)
@@ -6,6 +10,37 @@ plugins {
     // (provides compose.desktop.currentOs → the per-OS Skia native).
     alias(libs.plugins.compose.compiler)
     alias(libs.plugins.compose.multiplatform)
+    // sageAppVersion: the tag-derived version every SAGE app shares, with the desktop's platform digit.
+    alias(libs.plugins.sage.app.versioning)
+}
+
+// Writes the desktop version where DesktopVersion.load() reads it. The version is a lazy input, so git is only
+// asked when this task runs, and a new commit or tag reruns it.
+abstract class WriteDesktopVersion : DefaultTask() {
+    @get:Input
+    abstract val version: Property<AppVersion>
+
+    @get:OutputDirectory
+    abstract val outputDirectory: DirectoryProperty
+
+    @TaskAction
+    fun write() {
+        val version = version.get()
+        appVersionWarning(version, AppPlatform.Desktop)?.let { logger.warn(it) }
+        val file = outputDirectory.file("com/vgleadsheets/jvm/version.properties").get().asFile
+        file.parentFile.mkdirs()
+        // Written by hand rather than with Properties.store, which adds a timestamp and so changes on every run.
+        file.writeText("versionName=${version.name}\nversionCode=${version.code}\n")
+    }
+}
+
+val writeDesktopVersion = tasks.register<WriteDesktopVersion>("writeDesktopVersion") {
+    version.set(sageAppVersion.desktop)
+    outputDirectory.set(layout.buildDirectory.dir("generated/desktopVersion"))
+}
+
+sourceSets.main {
+    resources.srcDir(writeDesktopVersion)
 }
 
 compose.desktop {
