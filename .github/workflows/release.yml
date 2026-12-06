@@ -57,9 +57,9 @@ jobs:
             exit 1
           fi
 
-      # Checkout, Java and Gradle setup from SAGE's shared setup action, pinned at v2. No build-cache
+      # Checkout, Java and Gradle setup from SAGE's shared setup action, pinned at v3. No build-cache
       # credentials: the release builds below deliberately run without --build-cache.
-      - uses: sigmabeta/sage/.github/actions/setup@v2
+      - uses: sigmabeta/sage/.github/actions/setup@v3
         with:
           # The commit CI verified, not the branch tip at the time this run starts.
           ref: ${{ github.event.workflow_run.head_sha || github.sha }}
