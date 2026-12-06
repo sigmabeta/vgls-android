@@ -14,6 +14,7 @@ import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.catch
 import kotlinx.coroutines.flow.combine
+import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.flow.filter
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.flatMapLatest
@@ -73,7 +74,11 @@ class UpdateManager(
             .filter { it }
             .onEach { refreshLastApiUpdateTime() }
             .onEach { launchCoverAndPhotoRefresh(force = false) }
-            .flatMapLatest { dbUpdateTimeCheckFlow() }
+            // The check re-runs when this manager's own statistics write lands, and answers the same
+            // "update needed" again. Restarting on that answer cancels the update it already started
+            // and reads the catalogue before the first one has written it, so the second run
+            // re-inserts every row. A fresh outer check (a retry) still starts a fresh dedupe.
+            .flatMapLatest { dbUpdateTimeCheckFlow().distinctUntilChanged() }
             .filter { it }
             .flatMapLatest { refreshInternal() }
             .filter { it }
