@@ -378,15 +378,15 @@ dependencies {
 fun checkShouldIncludeFirebase(): Boolean = File("apps/android/google-services.json").exists()
 
 /**
- * The branch a CI build is for: `VGLS_BRANCH` (set by the GitHub release workflow, where
+ * The branch a CI build is for: `SAGE_BRANCH` (set by the GitHub release workflow, where
  * GITHUB_REF_NAME names the default branch rather than the one being built), else
- * GITHUB_REF_NAME, else the legacy CircleCI variable. Null for local builds.
+ * GITHUB_REF_NAME. Null for local builds.
  *
- * An object, not a top-level function: the version-code lambda reads its variable list, and a script-level
- * function would make that lambda capture the whole build script, which Gradle can't serialize.
+ * The same variables, in the same order, as SAGE's versioning reads for the version code's branch digit, so
+ * BuildConfig.BUILD_BRANCH names the branch that digit describes.
  */
 object CiEnv {
-    val BRANCH_VARIABLES = listOf("VGLS_BRANCH", "GITHUB_REF_NAME", "CIRCLE_BRANCH")
+    val BRANCH_VARIABLES = listOf("SAGE_BRANCH", "GITHUB_REF_NAME")
 
     fun branch(): String? = BRANCH_VARIABLES
         .firstNotNullOfOrNull { name -> System.getenv(name)?.takeIf { it.isNotBlank() } }
