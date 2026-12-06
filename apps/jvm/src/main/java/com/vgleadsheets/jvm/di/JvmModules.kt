@@ -8,7 +8,7 @@ import com.vgleadsheets.appcomm.ActionDeserializer
 import com.vgleadsheets.dispatchers.DelayManagerImpl
 import com.vgleadsheets.environment.Environment
 import com.vgleadsheets.jvm.DataDirMigration
-import com.vgleadsheets.jvm.DesktopVersion
+import com.vgleadsheets.jvm.DesktopBuildInfo
 import com.vgleadsheets.notif.NotifManager
 import com.vgleadsheets.notif.createNotifManager
 import com.vgleadsheets.repository.UpdateManager
@@ -88,15 +88,14 @@ object JvmPlatformModule {
 
     @Provides
     @SingleIn(AppScope::class)
-    fun provideAppInfo(): AppInfo = DesktopVersion.load().let { version ->
-        AppInfo(
-            isDebug = true,
-            versionName = version.name,
-            versionCode = version.code,
-            buildTimeMs = 0L,
-            buildBranch = "desktop",
-        )
-    }
+    fun provideAppInfo(): AppInfo = AppInfo(
+        isDebug = true,
+        versionName = DesktopBuildInfo.VERSION_NAME,
+        versionCode = DesktopBuildInfo.VERSION_CODE,
+        // The commit's time; null without git, which the menu shows as 0, as before.
+        buildTimeMs = DesktopBuildInfo.BUILD_TIME_MS,
+        buildBranch = DesktopBuildInfo.BUILD_BRANCH,
+    )
 
     @Provides
     @SingleIn(AppScope::class)
