@@ -57,14 +57,13 @@ jobs:
             exit 1
           fi
 
-      # Checkout, Java and Gradle setup from SAGE's shared setup action, pinned at v3. No build-cache
-      # credentials: the release builds below deliberately run without --build-cache.
-      - uses: sigmabeta/sage/.github/actions/setup@v3
+      # Checkout, Java and Gradle setup from SAGE's shared setup action, pinned at v4; its defaults
+      # check out full history and tags, which the version code needs. No cache-url or credentials:
+      # the release builds below don't use the remote build cache.
+      - uses: sigmabeta/sage/.github/actions/setup@v4
         with:
           # The commit CI verified, not the branch tip at the time this run starts.
           ref: ${{ github.event.workflow_run.head_sha || github.sha }}
-          submodules: recursive
-          fetch-depth: '0' # full history + tags for git-version's version code / name
 
       # The play plugin uploads src/main/play/release-notes/<language>/<track>.txt as "What's new"; with
       # no file it silently reuses the previous release's notes. Generated from AppUpdate.kt for the
@@ -97,10 +96,11 @@ jobs:
             echo "No GOOGLE_SERVICES_JSON secret; building without Firebase."
           fi
 
-      # No --build-cache here. SAGE's versioning declares SAGE_BRANCH and GITHUB_REF_NAME as inputs of
-      # the version task, so a cached version-info output from another branch can no longer mis-number
-      # the upload; but release builds are rare, and building them from scratch keeps what ships
-      # independent of the cache's contents.
+      # No --build-cache and no remote cache (no cache-url above); gradle.properties still turns on the
+      # local cache, which starts empty on a fresh runner. SAGE's versioning declares SAGE_BRANCH and
+      # GITHUB_REF_NAME as inputs of the version task, so a cached version-info output from another
+      # branch can no longer mis-number the upload; but release builds are rare, and building them from
+      # scratch keeps what ships independent of the cache's contents.
       - name: Build release APK and bundle
         env:
           UPLOAD_KEY: ${{ secrets.UPLOAD_KEY }}
