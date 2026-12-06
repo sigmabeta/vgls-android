@@ -21,6 +21,7 @@ import androidx.compose.ui.test.onAllNodesWithTag
 import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.onNodeWithText
+import androidx.compose.ui.test.onRoot
 import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performKeyInput
 import androidx.compose.ui.test.performTouchInput
@@ -28,6 +29,7 @@ import androidx.compose.ui.test.click
 import androidx.compose.ui.test.pinch
 import androidx.compose.ui.test.swipe
 import androidx.compose.ui.test.pressKey
+import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import coil3.SingletonImageLoader
 import com.vgleadsheets.model.Part
@@ -38,6 +40,7 @@ import com.vgleadsheets.ui.viewer.ViewerTags
 import com.vgleadsheets.ui.viewer.ViewerViewModel
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.runBlocking
+import kotlin.math.abs
 import net.sigmabeta.sage.appcomm.SageEvent
 import net.sigmabeta.sage.viewmodel.factory.SageMetroViewModelFactory
 import com.vgleadsheets.composables.ProvideVglsRenderers
@@ -213,6 +216,11 @@ class VglsUiTest internal constructor(
         compose.waitUntil(timeoutMillis = LOAD_TIMEOUT_MS) {
             compose.onAllNodes(hasContentDescription(description)).fetchSemanticsNodes().isNotEmpty()
         }
+        // The viewer hides the app chrome a moment after it opens, which grows it to the whole window
+        // and makes the strip place its Page again. A gesture sent while that happens is dropped, so
+        // wait for the viewer to fill the window, and for the strip to stop placing itself, first.
+        eventually("the viewer fills the window") { stripFillsRoot() }
+        awaitStripAtRest()
         // The Page's node appears a frame before the strip is laid out: its Turn controls stay
         // disabled, and its scroll state unreadable, until telephoto reports the viewport. A gesture
         // sent in that window is swallowed, so wait for the strip to be armed first.
@@ -328,6 +336,33 @@ class VglsUiTest internal constructor(
 
     private fun strip() = compose.onNode(stripMatcher())
 
+    /** True when the strip fills the window, as it does once the viewer has hidden the app chrome. */
+    private fun stripFillsRoot(): Boolean {
+        fun Dp.matches(other: Dp) = abs((this - other).value) <= ROOT_SLACK_DP
+
+        val root = compose.onRoot().getUnclippedBoundsInRoot()
+        val strip = strip().getUnclippedBoundsInRoot()
+        return strip.left.matches(root.left) &&
+            strip.top.matches(root.top) &&
+            strip.right.matches(root.right) &&
+            strip.bottom.matches(root.bottom)
+    }
+
+    /** Waits until the strip's scroll position holds still, so it has finished placing its Page. */
+    private fun awaitStripAtRest() {
+        var previous: Float? = null
+        var unchanged = 0
+        compose.waitUntil(timeoutMillis = LOAD_TIMEOUT_MS) {
+            val offset = stripRange()?.value?.invoke()
+            unchanged = if (offset != null && offset == previous) unchanged + 1 else 0
+            previous = offset
+            unchanged >= AT_REST_SAMPLES
+        }
+    }
+
+    private fun stripRange() = compose.onAllNodes(stripMatcher()).fetchSemanticsNodes().singleOrNull()
+        ?.config?.getOrNull(SemanticsProperties.HorizontalScrollAxisRange)
+
     private fun isFullyVisible(song: Song, page: Int): Boolean {
         val nodes = compose.onAllNodes(hasContentDescription(pageDescription(song, page))).fetchSemanticsNodes()
         if (nodes.isEmpty()) return false
@@ -365,6 +400,12 @@ class VglsUiTest internal constructor(
 
         const val PINCH_START_PX = 20f
         const val PINCH_END_PX = 300f
+
+        /** How far the strip's bounds may sit from the window's to count as filling it, in dp. */
+        const val ROOT_SLACK_DP = 1f
+
+        /** How many times the strip's offset must read the same to count as at rest. */
+        const val AT_REST_SAMPLES = 3
     }
 }
 
