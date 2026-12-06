@@ -7,6 +7,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.input.key.Key
 import androidx.compose.ui.semantics.SemanticsProperties
+import androidx.compose.ui.semantics.getOrNull
 import androidx.compose.ui.test.ComposeTimeoutException
 import androidx.compose.ui.test.ComposeUiTest
 import androidx.compose.ui.test.ExperimentalTestApi
@@ -212,6 +213,15 @@ class VglsUiTest internal constructor(
         compose.waitUntil(timeoutMillis = LOAD_TIMEOUT_MS) {
             compose.onAllNodes(hasContentDescription(description)).fetchSemanticsNodes().isNotEmpty()
         }
+        // The Page's node appears a frame before the strip is laid out: its Turn controls stay
+        // disabled, and its scroll state unreadable, until telephoto reports the viewport. A gesture
+        // sent in that window is swallowed, so wait for the strip to be armed first.
+        assertPageFullyVisible(song, landsOn)
+        eventually("the page strip is laid out and can scroll") {
+            val range = compose.onAllNodes(stripMatcher()).fetchSemanticsNodes().singleOrNull()
+                ?.config?.getOrNull(SemanticsProperties.HorizontalScrollAxisRange)
+            range != null && range.maxValue.invoke() > 0f
+        }
         compose.waitForIdle()
         pauseForObservation()
     }
@@ -313,10 +323,10 @@ class VglsUiTest internal constructor(
         viewerViewModel?.uiState?.value?.focusedPage == page
     }
 
-    private fun strip() = compose.onNode(
-        SemanticsMatcher.keyIsDefined(SemanticsProperties.HorizontalScrollAxisRange) and
-            hasAnyDescendant(hasContentDescription(PAGE_DESCRIPTION_MARK, substring = true)),
-    )
+    private fun stripMatcher() = SemanticsMatcher.keyIsDefined(SemanticsProperties.HorizontalScrollAxisRange) and
+        hasAnyDescendant(hasContentDescription(PAGE_DESCRIPTION_MARK, substring = true))
+
+    private fun strip() = compose.onNode(stripMatcher())
 
     private fun isFullyVisible(song: Song, page: Int): Boolean {
         val nodes = compose.onAllNodes(hasContentDescription(pageDescription(song, page))).fetchSemanticsNodes()
