@@ -12,6 +12,7 @@ import dev.zacsweers.metro.ContributesIntoMap
 import dev.zacsweers.metro.Inject
 import dev.zacsweers.metro.binding
 import dev.zacsweers.metrox.viewmodel.ViewModelKey
+import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.flow.asFlow
 import kotlinx.coroutines.flow.catch
 import kotlinx.coroutines.flow.filterNotNull
@@ -81,6 +82,7 @@ class HomeViewModel @Inject constructor(
         }
     }
 
+    @OptIn(ExperimentalCoroutinesApi::class)
     private fun onDbSeeWhatsNewClicked() {
         tagRepository.getIdOfPublishDateTagKey()
             .take(1)
@@ -205,6 +207,7 @@ class HomeViewModel @Inject constructor(
         emitEvent(VglsEvent.RefreshDb)
     }
 
+    @OptIn(ExperimentalCoroutinesApi::class)
     private fun setup() {
         val modulesByPriority = homeModuleProvider
             .modules

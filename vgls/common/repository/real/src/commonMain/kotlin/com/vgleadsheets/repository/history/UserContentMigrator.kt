@@ -3,6 +3,7 @@ package com.vgleadsheets.repository.history
 import com.vgleadsheets.database.dao.SongDataSource
 import com.vgleadsheets.model.Song
 import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.flow.filter
 import kotlinx.coroutines.flow.flatMapLatest
 import kotlinx.coroutines.flow.flow
@@ -33,6 +34,7 @@ class UserContentMigrator(
         .take(1)
         .map { processSongs(it) }
 
+    @OptIn(ExperimentalCoroutinesApi::class)
     private fun autoMigrateIfNecessary() {
         settingsManager.getNeedsAutoMigrate()
             .take(1)
