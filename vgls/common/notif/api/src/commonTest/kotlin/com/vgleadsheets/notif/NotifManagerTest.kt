@@ -2,6 +2,7 @@ package com.vgleadsheets.notif
 
 import com.vgleadsheets.strings.VglsStringId
 import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.test.StandardTestDispatcher
 import kotlinx.coroutines.test.TestScope
 import kotlinx.coroutines.test.advanceUntilIdle
@@ -20,6 +21,7 @@ private val STATE_SERIALIZER = net.sigmabeta.sage.notif.NotifState.serializer(
     NotifCategory.serializer(),
 )
 
+@OptIn(ExperimentalCoroutinesApi::class)
 class NotifManagerTest {
     private fun TestScope.managerOver(storage: FakeStorage): NotifManager =
         createManager(storage, CoroutineScope(StandardTestDispatcher(testScheduler)))

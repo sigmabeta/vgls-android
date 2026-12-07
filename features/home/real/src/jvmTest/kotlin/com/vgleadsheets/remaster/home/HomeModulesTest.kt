@@ -75,7 +75,9 @@ class HomeModulesTest {
         val expected = combinedOutput(NOW, provider)
 
         // A module that drew first (and often) must not shift what any other module gets.
-        repeat(DRAWS) { provider.randomFor("MostSongsGamesModule").nextInt() }
+        repeat(DRAWS) {
+            val _ = provider.randomFor("MostSongsGamesModule").nextInt()
+        }
 
         assertEquals(expected, combinedOutput(NOW, provider))
     }
