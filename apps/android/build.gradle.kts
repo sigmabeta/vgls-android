@@ -90,16 +90,8 @@ androidComponents {
     }
 }
 
-// What the shared app plugins leave to the module: warnings-as-errors, the coroutines opt-in, the
-// test fork count and the Compose compiler's stability config and reports.
-kotlin {
-    compilerOptions {
-        val warningsAsErrors: String? by project
-        allWarningsAsErrors.set(warningsAsErrors.toBoolean())
-        freeCompilerArgs.add("-opt-in=kotlinx.coroutines.ExperimentalCoroutinesApi")
-    }
-}
-
+// What the shared app plugins leave to the module: the test fork count and the Compose compiler's
+// stability config and reports. Warnings-as-errors comes from sage.android.app.
 tasks.withType<Test>().configureEach {
     maxParallelForks = (Runtime.getRuntime().availableProcessors() / 3).coerceAtLeast(1)
 }
