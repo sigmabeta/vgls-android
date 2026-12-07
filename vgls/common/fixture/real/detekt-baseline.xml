@@ -1,0 +1,16 @@
+<?xml version="1.0" ?>
+<SmellBaseline>
+  <ManuallySuppressedIssues/>
+  <CurrentIssues>
+    <ID>StringShouldBeRawString:FixtureFiles.kt:FixtureFiles$" \"${song.filename}\": " + "{\"main\": ${quote(main)}, \"alt\": ${quote(alt)}, \"lyric\": ${quote(lyric)}}"</ID>
+    <ID>StringShouldBeRawString:FixtureFiles.kt:FixtureFiles$" \"sheets\": {\n"</ID>
+    <ID>StringShouldBeRawString:FixtureFiles.kt:FixtureFiles$"\n },\n \"composerPhotos\": {\n"</ID>
+    <ID>StringShouldBeRawString:FixtureFiles.kt:FixtureFiles$"\n },\n \"covers\": {\n"</ID>
+    <ID>StringShouldBeRawString:FixtureFiles.kt:FixtureFiles$"\n }\n}\n"</ID>
+    <ID>StringShouldBeRawString:FixtureFiles.kt:FixtureFiles$"{\n \"fixtureHash\": \"${catalog.hash}\",\n"</ID>
+    <ID>StringShouldBeRawString:FixturePdf.kt:FixturePdf$"&lt;&lt; /Length ${content.length} &gt;&gt;\nstream\n$content\nendstream"</ID>
+    <ID>StringShouldBeRawString:FixturePdf.kt:FixturePdf.PdfBody$"$number 0 obj\n$content\nendobj\n"</ID>
+    <ID>StringShouldBeRawString:FixturePdf.kt:FixturePdf.PdfBody$"startxref\n$xref\n%%EOF\n"</ID>
+    <ID>StringShouldBeRawString:FixtureRestorer.kt:FixtureManifestInfo.Companion$"\"$name\"\\s*:\\s*$valuePattern"</ID>
+  </CurrentIssues>
+</SmellBaseline>

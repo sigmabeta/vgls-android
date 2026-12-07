@@ -2,6 +2,6 @@
 <SmellBaseline>
   <ManuallySuppressedIssues/>
   <CurrentIssues>
-    <ID>ReturnCount:State.kt$State$private fun Composer.aboutItems(stringProvider: StringProvider): List&lt;ListModel&gt;</ID>
+    <ID>ReturnCount:State.kt:State$private fun Composer.aboutItems: List&lt;ListModel&gt;</ID>
   </CurrentIssues>
 </SmellBaseline>

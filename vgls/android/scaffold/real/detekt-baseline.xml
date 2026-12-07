@@ -2,21 +2,21 @@
 <SmellBaseline>
   <ManuallySuppressedIssues/>
   <CurrentIssues>
-    <ID>LongMethod:VglsNavSuiteScaffold.kt$@OptIn(ExperimentalMaterial3Api::class) @Composable @Suppress("MaxLineLength") fun VglsNavSuiteScaffold( layoutType: NavigationSuiteType, currentRoute: String?, navEventSink: EventSink, topBarConfig: TopBarConfig, navBarState: NavBarState, snackbarHostState: SnackbarHostState, modifier: Modifier = Modifier, screen: @Composable (PaddingValues) -&gt; Unit = {}, )</ID>
-    <ID>MagicNumber:VglsScreens.kt$3</ID>
-    <ID>MagicNumber:VglsScreens.kt$4</ID>
-    <ID>MaxLineLength:VglsScreens.kt$BrowseScreen$ListScreenContent(metroViewModel&lt;BrowseViewModel&gt;(), route, LocalDisplayWidthClass.current, Modifier.fillMaxSize())</ID>
-    <ID>MaxLineLength:VglsScreens.kt$ComposersListScreen$ListScreenContent(metroViewModel&lt;ComposerListViewModel&gt;(), route, LocalDisplayWidthClass.current, Modifier.fillMaxSize())</ID>
-    <ID>MaxLineLength:VglsScreens.kt$DifficultyListScreen$ListScreenContent(metroViewModel&lt;DifficultyListViewModel&gt;(), route, LocalDisplayWidthClass.current, Modifier.fillMaxSize())</ID>
-    <ID>MaxLineLength:VglsScreens.kt$FavoritesScreen$ListScreenContent(metroViewModel&lt;FavoritesViewModel&gt;(), route, LocalDisplayWidthClass.current, Modifier.fillMaxSize())</ID>
-    <ID>MaxLineLength:VglsScreens.kt$GamesListScreen$ListScreenContent(metroViewModel&lt;GameListViewModel&gt;(), route, LocalDisplayWidthClass.current, Modifier.fillMaxSize())</ID>
-    <ID>MaxLineLength:VglsScreens.kt$HomeScreen$ListScreenContent(metroViewModel&lt;HomeViewModel&gt;(), route, LocalDisplayWidthClass.current, Modifier.fillMaxSize())</ID>
-    <ID>MaxLineLength:VglsScreens.kt$MenuScreen$ListScreenContent(metroViewModel&lt;MenuViewModel&gt;(), route, LocalDisplayWidthClass.current, Modifier.fillMaxSize())</ID>
-    <ID>MaxLineLength:VglsScreens.kt$OfflineScreen$ListScreenContent(metroViewModel&lt;OfflineContentViewModel&gt;(), route, LocalDisplayWidthClass.current, Modifier.fillMaxSize())</ID>
-    <ID>MaxLineLength:VglsScreens.kt$OfflineUpdatesScreen$ListScreenContent(metroViewModel&lt;OfflineUpdatesViewModel&gt;(), route, LocalDisplayWidthClass.current, Modifier.fillMaxSize())</ID>
-    <ID>MaxLineLength:VglsScreens.kt$PartsScreen$ListScreenContent(metroViewModel&lt;PartsListViewModel&gt;(), route, LocalDisplayWidthClass.current, Modifier.fillMaxSize())</ID>
-    <ID>MaxLineLength:VglsScreens.kt$SongsListScreen$ListScreenContent(metroViewModel&lt;SongListViewModel&gt;(), route, LocalDisplayWidthClass.current, Modifier.fillMaxSize())</ID>
-    <ID>MaxLineLength:VglsScreens.kt$TagsListScreen$ListScreenContent(metroViewModel&lt;TagListViewModel&gt;(), route, LocalDisplayWidthClass.current, Modifier.fillMaxSize())</ID>
-    <ID>MaxLineLength:VglsScreens.kt$UpdatesScreen$ListScreenContent(metroViewModel&lt;UpdatesViewModel&gt;(), route, LocalDisplayWidthClass.current, Modifier.fillMaxSize())</ID>
+    <ID>LongMethod:VglsNavSuiteScaffold.kt:@OptIn(ExperimentalMaterial3Api::class) @Composable @Suppress("MaxLineLength") fun VglsNavSuiteScaffold</ID>
+    <ID>MagicNumber:VglsScreens.kt:3</ID>
+    <ID>MagicNumber:VglsScreens.kt:4</ID>
+    <ID>MaxLineLength:VglsScreens.kt:BrowseScreen$ListScreenContent(metroViewModel&lt;BrowseViewModel&gt;(), route, LocalDisplayWidthClass.current, Modifier.fillMaxSize())</ID>
+    <ID>MaxLineLength:VglsScreens.kt:ComposersListScreen$ListScreenContent(metroViewModel&lt;ComposerListViewModel&gt;(), route, LocalDisplayWidthClass.current, Modifier.fillMaxSize())</ID>
+    <ID>MaxLineLength:VglsScreens.kt:DifficultyListScreen$ListScreenContent(metroViewModel&lt;DifficultyListViewModel&gt;(), route, LocalDisplayWidthClass.current, Modifier.fillMaxSize())</ID>
+    <ID>MaxLineLength:VglsScreens.kt:FavoritesScreen$ListScreenContent(metroViewModel&lt;FavoritesViewModel&gt;(), route, LocalDisplayWidthClass.current, Modifier.fillMaxSize())</ID>
+    <ID>MaxLineLength:VglsScreens.kt:GamesListScreen$ListScreenContent(metroViewModel&lt;GameListViewModel&gt;(), route, LocalDisplayWidthClass.current, Modifier.fillMaxSize())</ID>
+    <ID>MaxLineLength:VglsScreens.kt:HomeScreen$ListScreenContent(metroViewModel&lt;HomeViewModel&gt;(), route, LocalDisplayWidthClass.current, Modifier.fillMaxSize())</ID>
+    <ID>MaxLineLength:VglsScreens.kt:MenuScreen$ListScreenContent(metroViewModel&lt;MenuViewModel&gt;(), route, LocalDisplayWidthClass.current, Modifier.fillMaxSize())</ID>
+    <ID>MaxLineLength:VglsScreens.kt:OfflineScreen$ListScreenContent(metroViewModel&lt;OfflineContentViewModel&gt;(), route, LocalDisplayWidthClass.current, Modifier.fillMaxSize())</ID>
+    <ID>MaxLineLength:VglsScreens.kt:OfflineUpdatesScreen$ListScreenContent(metroViewModel&lt;OfflineUpdatesViewModel&gt;(), route, LocalDisplayWidthClass.current, Modifier.fillMaxSize())</ID>
+    <ID>MaxLineLength:VglsScreens.kt:PartsScreen$ListScreenContent(metroViewModel&lt;PartsListViewModel&gt;(), route, LocalDisplayWidthClass.current, Modifier.fillMaxSize())</ID>
+    <ID>MaxLineLength:VglsScreens.kt:SongsListScreen$ListScreenContent(metroViewModel&lt;SongListViewModel&gt;(), route, LocalDisplayWidthClass.current, Modifier.fillMaxSize())</ID>
+    <ID>MaxLineLength:VglsScreens.kt:TagsListScreen$ListScreenContent(metroViewModel&lt;TagListViewModel&gt;(), route, LocalDisplayWidthClass.current, Modifier.fillMaxSize())</ID>
+    <ID>MaxLineLength:VglsScreens.kt:UpdatesScreen$ListScreenContent(metroViewModel&lt;UpdatesViewModel&gt;(), route, LocalDisplayWidthClass.current, Modifier.fillMaxSize())</ID>
   </CurrentIssues>
 </SmellBaseline>

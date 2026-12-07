@@ -2,6 +2,6 @@
 <SmellBaseline>
   <ManuallySuppressedIssues/>
   <CurrentIssues>
-    <ID>MaxLineLength:VglsFonts.android.kt$fun</ID>
+    <ID>MaxLineLength:VglsFonts.android.kt:fun</ID>
   </CurrentIssues>
 </SmellBaseline>
