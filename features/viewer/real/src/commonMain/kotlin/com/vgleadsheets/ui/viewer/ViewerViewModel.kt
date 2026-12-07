@@ -44,7 +44,8 @@ import net.sigmabeta.sage.settings.GeneralSettingsManager
 import net.sigmabeta.sage.ui.StringProvider
 import com.vgleadsheets.wakelocks.WakeLockManager
 
-class ViewerViewModel @AssistedInject constructor(
+@AssistedInject
+class ViewerViewModel(
     private val stringProvider: StringProvider,
     private val songRepository: SongRepository,
     private val songHistoryRepository: SongHistoryRepository,
@@ -379,7 +380,7 @@ class ViewerViewModel @AssistedInject constructor(
     }
 
     @AssistedFactory
-    @ManualViewModelAssistedFactoryKey(Factory::class)
+    @ManualViewModelAssistedFactoryKey
     @ContributesIntoMap(AppScope::class)
     fun interface Factory : ManualViewModelAssistedFactory {
         fun create(

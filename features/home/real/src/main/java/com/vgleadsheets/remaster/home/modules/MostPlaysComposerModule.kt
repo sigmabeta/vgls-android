@@ -23,7 +23,8 @@ import kotlin.time.Duration
 import kotlin.time.Duration.Companion.days
 import dev.zacsweers.metro.Inject
 
-class MostPlaysComposerModule @Inject constructor(
+@Inject
+class MostPlaysComposerModule(
     private val songHistoryRepository: SongHistoryRepository,
     private val stringProvider: StringProvider,
     private val randomProvider: RandomProvider,

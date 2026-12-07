@@ -17,7 +17,8 @@ import net.sigmabeta.sage.ui.Icon
 import net.sigmabeta.sage.ui.StringProvider
 import dev.zacsweers.metro.Inject
 
-class MostSongsComposersModule @Inject constructor(
+@Inject
+class MostSongsComposersModule(
     private val composerRepository: ComposerRepository,
     private val stringProvider: StringProvider,
     private val randomProvider: RandomProvider,

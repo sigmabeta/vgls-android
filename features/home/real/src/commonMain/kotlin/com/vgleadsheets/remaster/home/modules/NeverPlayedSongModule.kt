@@ -26,7 +26,8 @@ import net.sigmabeta.sage.time.TimeProvider
 import net.sigmabeta.sage.ui.StringProvider
 import dev.zacsweers.metro.Inject
 
-class NeverPlayedSongModule @Inject constructor(
+@Inject
+class NeverPlayedSongModule(
     private val randomRepository: RandomRepository,
     private val songHistoryRepository: SongHistoryRepository,
     private val stringProvider: StringProvider,

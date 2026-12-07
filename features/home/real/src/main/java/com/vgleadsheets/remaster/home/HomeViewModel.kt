@@ -37,7 +37,8 @@ import kotlinx.datetime.LocalDate
 
 @ContributesIntoMap(AppScope::class, binding = binding<ViewModel>())
 @ViewModelKey
-class HomeViewModel @Inject constructor(
+@Inject
+class HomeViewModel(
     override val stringProvider: StringProvider,
     override val analytics: Analytics,
     override val hatchet: Hatchet,

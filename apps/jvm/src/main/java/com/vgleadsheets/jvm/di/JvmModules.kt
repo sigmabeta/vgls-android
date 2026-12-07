@@ -114,7 +114,6 @@ object JvmPlatformModule {
     fun provideStringProvider(): StringProvider = runBlocking { MapStringProvider(loadVglsStrings()) }
 
     @Provides
-    @SingleIn(AppScope::class)
     @Named("RunningTest")
     @Suppress("FunctionOnlyReturningConstant")
     fun provideRunningTest(): Boolean = false

@@ -19,7 +19,8 @@ import net.sigmabeta.sage.logging.Hatchet
 import net.sigmabeta.sage.pdf.PdfConfigById
 import dev.zacsweers.metro.Inject
 
-class RealSheetDownloader @Inject constructor(
+@Inject
+class RealSheetDownloader(
     private val storageDirectoryProvider: StorageDirectoryProvider,
     private val urlInfoProvider: UrlInfoProvider,
     private val songRepository: SongRepository,

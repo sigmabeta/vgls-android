@@ -206,7 +206,6 @@ fun provideStringProvider(): StringProvider = runBlocking { MapStringProvider(lo
     )
 
     @Provides
-    @SingleIn(AppScope::class)
     @Named("RunningTest")
     @Suppress("FunctionOnlyReturningConstant")
     fun provideRunningTest(): Boolean = false

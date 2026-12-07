@@ -2,7 +2,6 @@ package com.vgleadsheets.di.images
 
 import coil3.network.okhttp.OkHttpNetworkFetcherFactory
 import com.vgleadsheets.bitmaps.FakePdfImageGenerator
-import com.vgleadsheets.bitmaps.LoadingIndicatorGenerator
 import com.vgleadsheets.downloader.FakeSheetDownloader
 import com.vgleadsheets.downloader.RealSheetDownloader
 import com.vgleadsheets.downloader.SheetDownloader
@@ -33,13 +32,6 @@ import okio.FileSystem
 object ImagesComponentsModule {
     @Provides
     fun provideLoadingIndicatorKeyer(): LoadingIndicatorKeyer = LoadingIndicatorKeyer()
-
-    @Provides
-    fun provideLoadingIndicatorFetcherFactory(
-        generator: LoadingIndicatorGenerator
-    ): LoadingIndicatorFetcher.Factory = LoadingIndicatorFetcher.Factory(
-        generator = generator,
-    )
 
     @Provides
     fun providePdfImageKeyer(urlInfoProvider: UrlInfoProvider): PdfImageKeyer = PdfImageKeyer(

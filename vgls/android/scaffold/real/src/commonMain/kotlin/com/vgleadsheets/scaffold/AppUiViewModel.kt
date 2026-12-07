@@ -23,7 +23,8 @@ import net.sigmabeta.sage.di.AppScope
  */
 @ContributesIntoMap(AppScope::class, binding = binding<ViewModel>())
 @ViewModelKey
-class AppUiViewModel @Inject constructor(
+@Inject
+class AppUiViewModel(
     sheetColorManager: SheetColorManager,
     themeManager: ThemeManager,
 ) : ViewModel() {
