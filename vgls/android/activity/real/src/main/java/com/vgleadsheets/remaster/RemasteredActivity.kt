@@ -1,7 +1,7 @@
 package com.vgleadsheets.remaster
 
 import android.content.Intent
-import android.net.Uri
+import androidx.core.net.toUri
 import android.os.Bundle
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
@@ -152,7 +152,7 @@ class RemasteredActivity : ComponentActivity() {
     private fun handleNavEvent(event: ActivityEvent) {
         when (event) {
             ActivityEvent.Finish -> finish()
-            is ActivityEvent.LaunchUrl -> startActivity(Intent(Intent.ACTION_VIEW, Uri.parse(event.url)))
+            is ActivityEvent.LaunchUrl -> startActivity(Intent(Intent.ACTION_VIEW, event.url.toUri()))
             ActivityEvent.Restart -> restartApp()
         }
     }

@@ -1,0 +1,35 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!--
+  The app's lint configuration. It replaces SAGE's shared sage-lint.xml wholesale, because lint
+  takes a single config file: the first two entries below are copies of SAGE's, and the third is
+  VGLS's own. Keep the copies in step with
+  sage/sage-build-logic/convention/src/main/resources/net/sigmabeta/sage/lint/sage-lint.xml.
+
+  With warningsAsErrors=true any finding fails the build, so only ignores for findings in
+  third-party code no module here can fix belong in this file. Scope each to its artifact.
+-->
+<lint>
+    <!--
+      Bouncy Castle's PKIX jar ships a trust manager with an empty checkServerTrusted. It reaches
+      the lint classpath through Paparazzi's layoutlib in screenshot modules; it is test tooling,
+      never in an app.
+    -->
+    <issue id="TrustAllX509TrustManager">
+        <ignore path="**/bcpkix-jdk18on-*.jar" />
+    </issue>
+    <!--
+      androidx.lifecycle's bundled lint checks are built against an older lint API than AGP's, so
+      lint skips them and says so. Nothing in this build can update them.
+    -->
+    <issue id="ObsoleteLintCustomCheck">
+        <ignore path="**/lifecycle-runtime*/jars/lint.jar" />
+    </issue>
+    <!--
+      SAGE's :android:resources ships a placeholder fragment_ layout that no app inflates. The
+      module lives in the pinned sage submodule, so the app cannot remove the file; with
+      checkDependencies=true lint sees it in the dependency's resources.
+    -->
+    <issue id="UnusedResources">
+        <ignore path="**/sage/android/resources/src/main/res/layout/fragment_.xml" />
+    </issue>
+</lint>
