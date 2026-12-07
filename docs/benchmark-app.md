@@ -118,7 +118,7 @@ scripts/benchmark/device-ui.sh                              # measure every atta
 scripts/benchmark/device-ui.sh --scenario ui.home_scroll    # one Scenario (also ui.games_scroll, ui.songs_scroll,
                                                             # ui.composers_scroll, ui.game_detail_scroll)
 scripts/benchmark/device-ui.sh --iterations 5
-./verify.sh --device-ui                                     # opt-in in the full suite; "no device" (exit 3) is SKIP, not FAIL
+scripts/ci/verify.sh --device-ui                            # opt-in in the full suite; "no device" (exit 3) is SKIP, not FAIL
 ```
 
 Default: 5 iterations. Each run only measures; the result is under `build/perfbench-device/<axis>/current`.
@@ -206,7 +206,7 @@ fails without the other (a failed axis keeps its own failure artifacts and does 
 ```sh
 scripts/benchmark/device-startup.sh                          # measure every attached phone
 scripts/benchmark/device-startup.sh --scenario startup.cold  # one Scenario (or startup.warm)
-./verify.sh --device-startup                                  # opt-in; "no device" (exit 3) is SKIP, not FAIL
+scripts/ci/verify.sh --device-startup                       # opt-in; "no device" (exit 3) is SKIP, not FAIL
 ```
 
 ### What "first content" is, and who reports it

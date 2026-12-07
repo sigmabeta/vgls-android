@@ -1,6 +1,8 @@
 exit: 0
 --- stdout
-Running 11 verification task(s); logs -> build/verification/logs
+Running 12 verification task(s); logs -> build/verification/logs
+──▶ strings          sage/scripts/check-user-facing-strings.sh --string-id-type VglsStringId
+    PASS in Ns
 ──▶ ktlint           ./gradlew ktlintCheck --continue
     PASS in Ns
 ──▶ detekt           ./gradlew detekt --continue
@@ -29,6 +31,7 @@ Verification summary — DATE
 
   TASK             RESULT     TIME
   ----             ------     ----
+  strings          PASS Ns
   ktlint           PASS Ns
   detekt           PASS Ns
   screenshot       PASS Ns
@@ -42,7 +45,6 @@ Verification summary — DATE
   device-startup   PASS Ns
 
 OVERALL: PASS
-WARNING: sage submodule is not initialised — run 'git submodule update --init --recursive'
 
 Artifacts under build/verification/:
   logs/          full output per task (start here for any FAIL)
@@ -50,17 +52,18 @@ Artifacts under build/verification/:
   paparazzi/     screenshot diff/failure images (per module)
   apk/           debug APK (apps/android)
   apk-release/   release APK (apps/android, dev-signed)
-  device-ui/     on-device ui-axis result (only when --device-ui ran)
-  device-startup/ on-device startup-axis result (only when --device-startup ran)
+  device-ui/     on-device ui-axis result (only when selected)
+  device-startup/ on-device startup-axis result (only when selected)
 
 ✔ all verification tasks passed — artifacts in build/verification/
 --- stderr
-warning: sage submodule is not initialised — run 'git submodule update --init --recursive'
+
 --- summary.txt
 Verification summary — DATE
 
   TASK             RESULT     TIME
   ----             ------     ----
+  strings          PASS Ns
   ktlint           PASS Ns
   detekt           PASS Ns
   screenshot       PASS Ns
@@ -74,7 +77,6 @@ Verification summary — DATE
   device-startup   PASS Ns
 
 OVERALL: PASS
-WARNING: sage submodule is not initialised — run 'git submodule update --init --recursive'
 
 Artifacts under build/verification/:
   logs/          full output per task (start here for any FAIL)
@@ -82,8 +84,8 @@ Artifacts under build/verification/:
   paparazzi/     screenshot diff/failure images (per module)
   apk/           debug APK (apps/android)
   apk-release/   release APK (apps/android, dev-signed)
-  device-ui/     on-device ui-axis result (only when --device-ui ran)
-  device-startup/ on-device startup-axis result (only when --device-startup ran)
+  device-ui/     on-device ui-axis result (only when selected)
+  device-startup/ on-device startup-axis result (only when selected)
 --- files
 ./.verify-lib-output
 ./apk-release/app-release.apk
@@ -101,6 +103,7 @@ Artifacts under build/verification/:
 ./logs/ktlint.log
 ./logs/screenshot.log
 ./logs/shared-build.log
+./logs/strings.log
 ./paparazzi/mod-a/failures/diff.png
 ./reports/mod-a/detekt/detekt.html
 ./summary.txt

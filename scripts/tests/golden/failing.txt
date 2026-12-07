@@ -1,6 +1,8 @@
 exit: 1
 --- stdout
-Running 9 verification task(s); logs -> build/verification/logs
+Running 10 verification task(s); logs -> build/verification/logs
+──▶ strings          sage/scripts/check-user-facing-strings.sh --string-id-type VglsStringId
+    PASS in Ns
 ──▶ ktlint           ./gradlew ktlintCheck --continue
     PASS in Ns
 ──▶ detekt           ./gradlew detekt --continue
@@ -25,6 +27,7 @@ Verification summary — DATE
 
   TASK             RESULT     TIME
   ----             ------     ----
+  strings          PASS Ns
   ktlint           PASS Ns
   detekt           FAIL Ns
   screenshot       PASS Ns
@@ -36,7 +39,6 @@ Verification summary — DATE
   apk-release      PASS Ns
 
 OVERALL: FAIL
-WARNING: sage submodule is not initialised — run 'git submodule update --init --recursive'
 
 Artifacts under build/verification/:
   logs/          full output per task (start here for any FAIL)
@@ -47,12 +49,13 @@ Artifacts under build/verification/:
 
 x verification failed — see build/verification/logs/ and the summary above
 --- stderr
-warning: sage submodule is not initialised — run 'git submodule update --init --recursive'
+
 --- summary.txt
 Verification summary — DATE
 
   TASK             RESULT     TIME
   ----             ------     ----
+  strings          PASS Ns
   ktlint           PASS Ns
   detekt           FAIL Ns
   screenshot       PASS Ns
@@ -64,7 +67,6 @@ Verification summary — DATE
   apk-release      PASS Ns
 
 OVERALL: FAIL
-WARNING: sage submodule is not initialised — run 'git submodule update --init --recursive'
 
 Artifacts under build/verification/:
   logs/          full output per task (start here for any FAIL)
@@ -85,6 +87,7 @@ Artifacts under build/verification/:
 ./logs/ktlint.log
 ./logs/screenshot.log
 ./logs/shared-build.log
+./logs/strings.log
 ./paparazzi/mod-a/failures/diff.png
 ./reports/mod-a/detekt/detekt.html
 ./summary.txt

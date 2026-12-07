@@ -38,6 +38,7 @@ import net.sigmabeta.sage.di.AppScope
 import net.sigmabeta.sage.list.DelayManager
 import net.sigmabeta.sage.logging.Hatchet
 import net.sigmabeta.sage.settings.DebugSettingsManager
+import net.sigmabeta.sage.ui.StringProvider
 import net.sigmabeta.sage.ui.composables.showSageSnackbar
 
 @ContributesIntoMap(AppScope::class, binding = binding<ViewModel>())
@@ -52,6 +53,7 @@ class NavViewModel(
     private val notifManager: NotifManager,
     private val updateManager: UpdateManager,
     private val debugSettingsManager: DebugSettingsManager,
+    private val stringProvider: StringProvider,
     override val showDebugProvider: ShowDebugProvider,
 ) : VglsViewModel<NavState>() {
     init {
@@ -234,7 +236,10 @@ class NavViewModel(
         } catch (ex: IllegalStateException) {
             sendEvent(
                 SageEvent.ShowSnackbar(
-                    message = "Unimplemented screen: $destination",
+                    message = stringProvider.getStringOneArg(
+                        VglsStringId.SNACKBAR_UNIMPLEMENTED_SCREEN,
+                        destination
+                    ),
                     withDismissAction = true,
                     source = "Navigation"
                 )

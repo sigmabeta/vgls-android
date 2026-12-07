@@ -7,6 +7,7 @@ import com.vgleadsheets.appcomm.VglsEvent
 import com.vgleadsheets.nav.Destination
 import com.vgleadsheets.repository.RandomRepository
 import com.vgleadsheets.repository.TagRepository
+import com.vgleadsheets.strings.VglsStringId
 import com.vgleadsheets.viewmodel.list.VglsListViewModel
 import dev.zacsweers.metro.ContributesIntoMap
 import dev.zacsweers.metro.Inject
@@ -181,7 +182,7 @@ class HomeViewModel(
         hatchet.e("Error occurred: $message")
         emitEvent(
             SageEvent.ShowSnackbar(
-                message = "An error occurred. Try again after an app update.",
+                message = stringProvider.getString(VglsStringId.SNACKBAR_ERROR_GENERIC),
                 withDismissAction = false,
                 actionDetails = null,
                 source = Destination.HOME.destName
@@ -192,7 +193,10 @@ class HomeViewModel(
     private fun onUnimplementedAction(action: SageAction) {
         emitEvent(
             SageEvent.ShowSnackbar(
-                message = "Unimplemented action: $action.",
+                message = stringProvider.getStringOneArg(
+                    VglsStringId.SNACKBAR_UNIMPLEMENTED_ACTION,
+                    action.toString()
+                ),
                 withDismissAction = false,
                 actionDetails = null,
                 source = Destination.HOME.destName

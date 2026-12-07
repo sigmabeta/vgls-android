@@ -24,21 +24,21 @@
 # which is reported as SKIP and does not fail the run. Never use them where a farm run is in progress.
 #
 # Usage:
-#   ./verify.sh                       # run everything
-#   ./verify.sh host-test             # JVM unit tests only (every module's jvmTest/test; not Paparazzi)
-#   ./verify.sh detekt screenshot     # run only the named task(s)
-#   ./verify.sh --skip-apps           # everything except the heavy android builds (debug + release APK)
-#   ./verify.sh --rerun               # force every task to re-run (Gradle --rerun-tasks)
-#   ./verify.sh --device-ui           # also run the on-device Home scroll benchmark (opt-in, see below)
-#   ./verify.sh --device-startup      # also run the on-device cold and warm launch benchmark (opt-in)
-#   ./verify.sh --list                # list task names
-#   VERIFY_OUT=/tmp/v ./verify.sh     # override the output folder
+#   scripts/ci/verify.sh                       # run everything
+#   scripts/ci/verify.sh host-test             # JVM unit tests only (every module's jvmTest/test; not Paparazzi)
+#   scripts/ci/verify.sh detekt screenshot     # run only the named task(s)
+#   scripts/ci/verify.sh --skip-apps           # everything except the heavy android builds (debug + release APK)
+#   scripts/ci/verify.sh --rerun               # force every task to re-run (Gradle --rerun-tasks)
+#   scripts/ci/verify.sh --device-ui           # also run the on-device Home scroll benchmark (opt-in, see below)
+#   scripts/ci/verify.sh --device-startup      # also run the on-device cold and warm launch benchmark (opt-in)
+#   scripts/ci/verify.sh --list                # list task names
+#   VERIFY_OUT=/tmp/v scripts/ci/verify.sh     # override the output folder
 #
 set -uo pipefail
 
 # The runner lives in the sage submodule. Without it (a clone made without --recurse-submodules)
 # nothing below can run, so say what is wrong and how to fix it before sourcing.
-ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
+ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/../.." && pwd)"
 if [ ! -f "$ROOT/sage/scripts/verify-lib.sh" ]; then
   echo "error: the SAGE submodule is not initialised (sage/scripts/verify-lib.sh is missing)." >&2
   echo "       run: git submodule update --init --recursive" >&2
@@ -55,6 +55,7 @@ VERIFY_GRADLE_FLAGS=(--build-cache --console=plain)
 # name | kind | command.  kind=gradle -> run "./gradlew <cmd> <flags>"; kind=shell -> run <cmd> as-is.
 # Order = cheapest feedback first, then the heavy android builds. Mirrors the CI jobs.
 VERIFY_TASKS=(
+  "strings|shell|sage/scripts/check-user-facing-strings.sh --string-id-type VglsStringId"
   "ktlint|gradle|ktlintCheck --continue"
   "detekt|gradle|detekt --continue"
   "screenshot|gradle|:vgls:android:ui:previews:real:verifyPaparazziDebug --continue"
@@ -67,14 +68,14 @@ VERIFY_TASKS=(
   "benchmark-module|gradle|:benchmark:compileBenchmarkKotlin"
   "apk|gradle|:apps:android:assembleDebug"
   "apk-release|gradle|:apps:android:assembleRelease"
-  # On-device, opt-in. The library reports exit 3 from an opt-in task as SKIP, which is the "no device" flag.
-  "device-ui|shell|scripts/benchmark/device-ui.sh"
-  "device-startup|shell|scripts/benchmark/device-startup.sh"
 )
-VERIFY_OPT_IN="device-ui device-startup"
 # The heavy android builds, skippable with --skip-apps.
 VERIFY_HEAVY="apk apk-release"
 VERIFY_FLAGS=("--device-ui|device-ui" "--device-startup|device-startup")
+# On-device, opt-in, one row per axis. The library adds the "device-<axis>" rows, marks them opt-in,
+# copies build/perfbench-device/<axis>/current into the output folder and describes them in the
+# summary. The library reports exit 3 from an opt-in task as SKIP, which is the "no device" flag.
+verify_device_tasks ui startup
 
 # Artifacts the generic sweeps (build/reports, JUnit XML) don't cover: only from tasks that ran.
 verify_collect() {
@@ -83,13 +84,6 @@ verify_collect() {
   # Debug APK.
   if verify_ran apk && [ -d apps/android/build/outputs/apk/debug ]; then
     mkdir -p "$VERIFY_OUT_DIR/apk"; cp -r apps/android/build/outputs/apk/debug/. "$VERIFY_OUT_DIR/apk/"
-  fi
-  # On-device results (current run's document).
-  if verify_ran device-ui && [ -d build/perfbench-device/ui/current ]; then
-    mkdir -p "$VERIFY_OUT_DIR/device-ui"; cp -r build/perfbench-device/ui/current/. "$VERIFY_OUT_DIR/device-ui/"
-  fi
-  if verify_ran device-startup && [ -d build/perfbench-device/startup/current ]; then
-    mkdir -p "$VERIFY_OUT_DIR/device-startup"; cp -r build/perfbench-device/startup/current/. "$VERIFY_OUT_DIR/device-startup/"
   fi
   # Release APK (dev-signed, no Firebase).
   if verify_ran apk-release && [ -d apps/android/build/outputs/apk/release ]; then
@@ -100,8 +94,6 @@ verify_describe() {
   verify_desc paparazzi "screenshot diff/failure images (per module)"
   verify_desc apk "debug APK (apps/android)"
   verify_desc apk-release "release APK (apps/android, dev-signed)"
-  verify_desc device-ui "on-device ui-axis result (only when --device-ui ran)"
-  verify_desc device-startup "on-device startup-axis result (only when --device-startup ran)"
 }
 
 verify_main "$@"

@@ -12,10 +12,7 @@
 #
 # Exit 3 means skipped (no device), not failed.
 set -uo pipefail
-ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/../.." && pwd)"
 AXIS="startup"
 TEST_CLASS="com.vgleadsheets.benchmark.macro.StartupBenchmark"
-BENCHMARK_TASK=":benchmark:connectedBenchmarkAndroidTest"
-ADDITIONAL_OUT="benchmark/build/outputs/connected_android_test_additional_output"
-source "$ROOT/sage/testing/perfbench/scripts/device-common.sh"
+source "${BASH_SOURCE[0]%/*}/../../sage/testing/perfbench/scripts/device-common.sh"
 benchmark_device_main "$@"
