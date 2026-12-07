@@ -278,7 +278,7 @@ data class State(
     @Suppress("ReturnCount")
     private fun appVersionCode(stringProvider: StringProvider) = ifShowDebugEnabled {
         val versionCode = appInfo?.versionCode
-        val value = versionCode?.let { appInfo?.versionCode.toString() }
+        val value = versionCode?.let { appInfo.versionCode.toString() }
 
         LabelValueListModel(
             label = stringProvider.getString(VglsStringId.SETTINGS_LABEL_APP_VERSION_CODE),
