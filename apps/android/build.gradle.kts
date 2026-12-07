@@ -192,8 +192,6 @@ android {
         checkDependencies = true
         ignoreTestSources = true
         checkReleaseBuilds = false
-        // SAGE's shared config plus the app's own ignores; see lint.xml.
-        lintConfig = file("lint.xml")
     }
 
     buildFeatures {
