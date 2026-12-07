@@ -92,7 +92,7 @@ scripts/ci/verify.sh                    # the full CI-mirroring suite (see below
   `commonMain` slips through. Use `:apps:jvm:classes` (or the module's
   `compileKotlinJvm` / `compileCommonMainKotlinMetadata`).
 - Paparazzi: `verifyPaparazziDebug` *checks* the goldens; `recordPaparazziDebug` overwrites
-  them (git-LFS). **Presenting screenshots to the user for review:** run `./paparazzi-diff.sh` and
+  them (git-LFS). **Presenting screenshots to the user for review:** run `scripts/dev/paparazzi-diff.sh` and
   follow "Presenting screenshots for review" in
   [`sage/CODING_STANDARDS.md`](sage/CODING_STANDARDS.md#presenting-screenshots-for-review). Only
   re-record when the change is intentional and reviewed.
@@ -105,7 +105,7 @@ scripts/ci/verify.sh                    # the full CI-mirroring suite (see below
 
 1. **`scripts/ci/verify.sh` passes** (`OVERALL: PASS`) — the full CI-mirroring suite (ktlint, detekt,
    Paparazzi, JVM shared build, android-lint, debug APK).
-2. **`./paparazzi-diff.sh` has been run and its summary presented to the user for approval** —
+2. **`scripts/dev/paparazzi-diff.sh` has been run and its summary presented to the user for approval** —
    report the most-divergent snapshots (AE%) and whether each change is intended; **the human must
    approve the screenshot changes** (and, if goldens need updating, explicitly OK the re-record —
    never re-record goldens on your own).
