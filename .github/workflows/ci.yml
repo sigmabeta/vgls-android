@@ -6,7 +6,7 @@ name: CI
 # verification checks.
 #
 # Checkout, Java and Gradle setup come from SAGE's shared setup action, and the static-analysis job is
-# SAGE's reusable workflow, both pinned at the tag v4; their defaults (recursive submodules, full
+# SAGE's reusable workflow, both pinned at the tag v5; their defaults (recursive submodules, full
 # history and tags for the version code, LFS for the Paparazzi goldens) are what this app needs. The
 # remote Gradle build cache is the GRADLE_CACHE_URL repository variable, passed as `cache-url`; it is
 # anonymous-read always. The setup exports GRADLE_CACHE_USER / GRADLE_CACHE_PASSWORD from the secrets
@@ -42,7 +42,7 @@ jobs:
     # doesn't reach a called workflow, so the metadata URL is passed again; secrets are listed one by one.
     permissions:
       contents: read
-    uses: sigmabeta/sage/.github/workflows/static-analysis.yml@v4
+    uses: sigmabeta/sage/.github/workflows/static-analysis.yml@v5
     with:
       env: VGM_METADATA_URL=https://metadata.sebacloud.org/
       cache-url: ${{ vars.GRADLE_CACHE_URL }}
@@ -56,7 +56,7 @@ jobs:
     needs: static-analysis
     runs-on: ubuntu-latest
     steps:
-      - uses: sigmabeta/sage/.github/actions/setup@v4
+      - uses: sigmabeta/sage/.github/actions/setup@v5
         with:
           cache-url: ${{ vars.GRADLE_CACHE_URL }}
           cache-user: ${{ secrets.GRADLE_CACHE_USER || 'ci' }}
@@ -70,7 +70,7 @@ jobs:
     needs: static-analysis
     runs-on: ubuntu-latest
     steps:
-      - uses: sigmabeta/sage/.github/actions/setup@v4
+      - uses: sigmabeta/sage/.github/actions/setup@v5
         with:
           cache-url: ${{ vars.GRADLE_CACHE_URL }}
           cache-user: ${{ secrets.GRADLE_CACHE_USER || 'ci' }}
@@ -96,7 +96,7 @@ jobs:
     needs: static-analysis
     runs-on: ubuntu-latest
     steps:
-      - uses: sigmabeta/sage/.github/actions/setup@v4
+      - uses: sigmabeta/sage/.github/actions/setup@v5
         with:
           cache-url: ${{ vars.GRADLE_CACHE_URL }}
           cache-user: ${{ secrets.GRADLE_CACHE_USER || 'ci' }}
@@ -113,7 +113,7 @@ jobs:
     needs: static-analysis
     runs-on: ubuntu-latest
     steps:
-      - uses: sigmabeta/sage/.github/actions/setup@v4
+      - uses: sigmabeta/sage/.github/actions/setup@v5
         with:
           cache-url: ${{ vars.GRADLE_CACHE_URL }}
           cache-user: ${{ secrets.GRADLE_CACHE_USER || 'ci' }}
@@ -133,7 +133,7 @@ jobs:
     needs: static-analysis
     runs-on: ubuntu-latest
     steps:
-      - uses: sigmabeta/sage/.github/actions/setup@v4
+      - uses: sigmabeta/sage/.github/actions/setup@v5
         with:
           cache-url: ${{ vars.GRADLE_CACHE_URL }}
           cache-user: ${{ secrets.GRADLE_CACHE_USER || 'ci' }}
