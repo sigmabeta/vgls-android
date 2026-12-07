@@ -1,6 +1,8 @@
 exit: 0
 --- stdout
-Running 11 verification task(s); logs -> build/verification/logs
+Running 12 verification task(s); logs -> build/verification/logs
+──▶ strings          sage/scripts/check-user-facing-strings.sh --string-id-type VglsStringId
+    PASS in Ns
 ──▶ ktlint           ./gradlew ktlintCheck --continue
     PASS in Ns
 ──▶ detekt           ./gradlew detekt --continue
@@ -29,6 +31,7 @@ Verification summary — DATE
 
   TASK             RESULT     TIME
   ----             ------     ----
+  strings          PASS Ns
   ktlint           PASS Ns
   detekt           PASS Ns
   screenshot       PASS Ns
@@ -62,6 +65,7 @@ Verification summary — DATE
 
   TASK             RESULT     TIME
   ----             ------     ----
+  strings          PASS Ns
   ktlint           PASS Ns
   detekt           PASS Ns
   screenshot       PASS Ns
@@ -103,6 +107,7 @@ Artifacts under build/verification/:
 ./logs/ktlint.log
 ./logs/screenshot.log
 ./logs/shared-build.log
+./logs/strings.log
 ./paparazzi/mod-a/failures/diff.png
 ./reports/mod-a/detekt/detekt.html
 ./summary.txt

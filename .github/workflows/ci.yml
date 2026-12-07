@@ -46,6 +46,8 @@ jobs:
     with:
       env: VGM_METADATA_URL=https://metadata.sebacloud.org/
       cache-url: ${{ vars.GRADLE_CACHE_URL }}
+      # A user-facing string must come from a string resource, not a Kotlin literal.
+      pre-script: sage/scripts/check-user-facing-strings.sh --string-id-type VglsStringId
     secrets:
       cache-user: ${{ secrets.GRADLE_CACHE_USER || 'ci' }}
       cache-password: ${{ secrets.GRADLE_CACHE_PASSWORD }}

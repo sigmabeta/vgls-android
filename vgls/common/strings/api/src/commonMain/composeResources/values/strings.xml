@@ -133,6 +133,16 @@
     <string name="notif_title_app_update_error">App Update Error</string>
     <string name="snackbar_screen_off">The display will turn off soon.</string>
     <string name="snackbar_cta_screen_off">Keep on</string>
+    <string name="snackbar_update_enqueued">Update job enqueued!</string>
+    <string name="snackbar_usage_cleared">Usage history clear successful!</string>
+    <string name="snackbar_sheets_cleared">Sheet database clear successful!</string>
+    <string name="snackbar_songs_added">Added %1$d songs.</string>
+    <string name="snackbar_songs_added_legacy">Added %1$d songs to legacy data.</string>
+    <string name="snackbar_songs_migrated">Migrated %1$d songs from legacy data.</string>
+    <string name="snackbar_offline_download_enqueued">Offline download job enqueued!</string>
+    <string name="snackbar_error_generic">An error occurred. Try again after an app update.</string>
+    <string name="snackbar_unimplemented_action">Unimplemented action: %1$s.</string>
+    <string name="snackbar_unimplemented_screen">Unimplemented screen: %1$s</string>
     <string name="error_api_update">Sheet Update Failed</string>
     <string name="error_db_update">Database Update Failed</string>
     <string name="error_update_api_prefix">Couldn't check for updates.</string>

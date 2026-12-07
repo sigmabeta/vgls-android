@@ -12,6 +12,7 @@ import com.vgleadsheets.repository.history.UserContentGenerator
 import com.vgleadsheets.repository.history.UserContentMigrator
 import com.vgleadsheets.settings.display.SheetColorManager
 import com.vgleadsheets.settings.display.ThemeManager
+import com.vgleadsheets.strings.VglsStringId
 import com.vgleadsheets.viewmodel.list.VglsListViewModel
 import dev.zacsweers.metro.ContributesIntoMap
 import dev.zacsweers.metro.Inject
@@ -105,7 +106,7 @@ class MenuViewModel(
         updateState { it.copy(refreshCheckStatus = LCE.Content(Unit)) }
         emitEvent(
             SageEvent.ShowSnackbar(
-                "Update job enqueued!",
+                stringProvider.getString(VglsStringId.SNACKBAR_UPDATE_ENQUEUED),
                 false,
                 source = "DebugMenu"
             )
@@ -123,7 +124,7 @@ class MenuViewModel(
                 updateState { it.copy(usageDbClearStatus = LCE.Content(Unit)) }
                 emitEvent(
                     SageEvent.ShowSnackbar(
-                        "Usage history clear successful!",
+                        stringProvider.getString(VglsStringId.SNACKBAR_USAGE_CLEARED),
                         false,
                         source = "DebugMenu"
                     )
@@ -145,7 +146,7 @@ class MenuViewModel(
                 updateState { it.copy(sheetDbClearStatus = LCE.Content(Unit)) }
                 emitEvent(
                     SageEvent.ShowSnackbar(
-                        "Sheet database clear successful!",
+                        stringProvider.getString(VglsStringId.SNACKBAR_SHEETS_CLEARED),
                         false,
                         source = "DebugMenu"
                     )
@@ -353,7 +354,7 @@ class MenuViewModel(
             .onEach { songsAdded ->
                 emitEvent(
                     SageEvent.ShowSnackbar(
-                        "Added $songsAdded songs.",
+                        stringProvider.getStringOneInt(VglsStringId.SNACKBAR_SONGS_ADDED, songsAdded),
                         false,
                         source = "DebugMenu"
                     )
@@ -370,7 +371,10 @@ class MenuViewModel(
             .onEach { songsAdded ->
                 emitEvent(
                     SageEvent.ShowSnackbar(
-                        "Added $songsAdded songs to legacy data.",
+                        stringProvider.getStringOneInt(
+                            VglsStringId.SNACKBAR_SONGS_ADDED_LEGACY,
+                            songsAdded
+                        ),
                         false,
                         source = "DebugMenu"
                     )
@@ -387,7 +391,10 @@ class MenuViewModel(
             .onEach { songsAdded ->
                 emitEvent(
                     SageEvent.ShowSnackbar(
-                        "Migrated $songsAdded songs from legacy data.",
+                        stringProvider.getStringOneInt(
+                            VglsStringId.SNACKBAR_SONGS_MIGRATED,
+                            songsAdded
+                        ),
                         false,
                         source = "DebugMenu"
                     )
@@ -401,7 +408,7 @@ class MenuViewModel(
         hatchet.e("Error occurred: $message")
         emitEvent(
             SageEvent.ShowSnackbar(
-                message = "An error occurred. Try again after an app update.",
+                message = stringProvider.getString(VglsStringId.SNACKBAR_ERROR_GENERIC),
                 withDismissAction = false,
                 actionDetails = null,
                 source = Destination.HOME.destName
@@ -415,7 +422,7 @@ class MenuViewModel(
         updateState { it.copy(offlineDownloadStatus = LCE.Content(Unit)) }
         emitEvent(
             SageEvent.ShowSnackbar(
-                "Offline download job enqueued!",
+                stringProvider.getString(VglsStringId.SNACKBAR_OFFLINE_DOWNLOAD_ENQUEUED),
                 false,
                 source = "DebugMenu"
             )

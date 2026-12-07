@@ -63,7 +63,7 @@ new_case list
 app_test_run -- --list
 assert_rc "--list exits 0" 0 "$RC"
 assert_eq "--list prints the task names in order" \
-  "ktlint detekt screenshot host-test shared-build benchmark-compile benchmark-module apk apk-release device-ui device-startup" \
+  "strings ktlint detekt screenshot host-test shared-build benchmark-compile benchmark-module apk apk-release device-ui device-startup" \
   "$(printf '%s' "$OUT" | tr '\n' ' ' | sed 's/ $//')"
 
 new_case unknown-option
