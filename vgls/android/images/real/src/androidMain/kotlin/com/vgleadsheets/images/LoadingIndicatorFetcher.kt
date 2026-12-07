@@ -30,7 +30,8 @@ class LoadingIndicatorFetcher(
         )
     }
 
-    class Factory @Inject constructor(
+    @Inject
+    class Factory(
         private val generator: LoadingIndicatorGenerator
     ) : Fetcher.Factory<LoadingIndicatorConfig> {
         override fun create(

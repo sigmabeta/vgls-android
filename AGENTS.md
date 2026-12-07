@@ -84,6 +84,9 @@ Android (minSdk 26 / compileSdk 37) and desktop JVM (`:apps:jvm`).
   summary. Run it before any `git push`, and only push if it reports `OVERALL: PASS`.
   `./verify.sh --list` / `--skip-apps` / `--rerun` / `<task-name>…` scope it.
 - Both **detekt and ktlint** gate commit/push — run both (verify.sh does).
+- Kotlin and Android lint warnings, and Gradle deprecations, fail the build
+  (`warningsAsErrors` and `org.gradle.warning.mode=fail` in `gradle.properties`). Fix the cause;
+  don't suppress it.
 - When touching shared code, also compile the JVM target, not just Android:
   `assembleDebug` does **not** build the JVM/desktop target, so an android-only leak in
   `commonMain` slips through. Use `:apps:jvm:classes` (or the module's

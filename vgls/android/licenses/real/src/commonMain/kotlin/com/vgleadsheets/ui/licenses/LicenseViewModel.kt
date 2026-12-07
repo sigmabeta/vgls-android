@@ -22,7 +22,8 @@ import net.sigmabeta.sage.ui.StringProvider
 
 @ContributesIntoMap(AppScope::class, binding = binding<ViewModel>())
 @ViewModelKey
-class LicenseViewModel @Inject constructor(
+@Inject
+class LicenseViewModel(
     override val hatchet: Hatchet,
     override val dispatchers: SageDispatchers,
     override val analytics: Analytics,

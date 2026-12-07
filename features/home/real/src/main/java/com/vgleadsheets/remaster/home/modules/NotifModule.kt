@@ -14,7 +14,8 @@ import net.sigmabeta.sage.list.DelayManager
 import net.sigmabeta.sage.ui.StringProvider
 import dev.zacsweers.metro.Inject
 
-class NotifModule @Inject constructor(
+@Inject
+class NotifModule(
     private val notifManager: NotifManager,
     private val actionDeserializer: ActionDeserializer,
     private val stringProvider: StringProvider,

@@ -24,7 +24,8 @@ import net.sigmabeta.sage.ui.StringProvider
 import dev.zacsweers.metro.Inject
 import kotlin.time.Duration.Companion.days
 
-class RecentSongsModule @Inject constructor(
+@Inject
+class RecentSongsModule(
     private val songHistoryRepository: SongHistoryRepository,
     private val stringProvider: StringProvider,
     private val timeProvider: TimeProvider,

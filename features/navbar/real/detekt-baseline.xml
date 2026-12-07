@@ -2,6 +2,6 @@
 <SmellBaseline>
   <ManuallySuppressedIssues/>
   <CurrentIssues>
-    <ID>MaxLineLength:NavBarItem.kt$NavBarItem$Favorites : NavBarItem</ID>
+    <ID>MaxLineLength:NavBarItem.kt:NavBarItem$Favorites : NavBarItem</ID>
   </CurrentIssues>
 </SmellBaseline>

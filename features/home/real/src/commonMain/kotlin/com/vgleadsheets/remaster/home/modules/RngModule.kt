@@ -15,7 +15,8 @@ import net.sigmabeta.sage.ui.Icon
 import net.sigmabeta.sage.ui.StringProvider
 import dev.zacsweers.metro.Inject
 
-class RngModule @Inject constructor(
+@Inject
+class RngModule(
     private val stringProvider: StringProvider,
     delayManager: DelayManager,
 ) : HomeModule(

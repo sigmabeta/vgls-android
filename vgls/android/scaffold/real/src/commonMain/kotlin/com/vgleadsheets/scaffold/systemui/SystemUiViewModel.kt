@@ -21,7 +21,8 @@ import net.sigmabeta.sage.logging.Hatchet
 
 @ContributesIntoMap(AppScope::class, binding = binding<ViewModel>())
 @ViewModelKey
-class SystemUiViewModel @Inject constructor(
+@Inject
+class SystemUiViewModel(
     override val analytics: Analytics,
     override val dispatchers: SageDispatchers,
     override val delayManager: DelayManager,

@@ -32,6 +32,7 @@ import androidx.compose.ui.test.pressKey
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import coil3.SingletonImageLoader
+import coil3.annotation.DelicateCoilApi
 import com.vgleadsheets.model.Part
 import com.vgleadsheets.model.Song
 import com.vgleadsheets.nav.Destination
@@ -82,7 +83,7 @@ fun runVglsUiTest(block: VglsUiTest.() -> Unit) {
  * syncs into the database on start), which `waitForIdle` does not wait for, so the verbs that act on
  * or assert loaded content wait for it to be shown first, for at most the harness's load timeout.
  */
-@OptIn(ExperimentalTestApi::class)
+@OptIn(ExperimentalTestApi::class, DelicateCoilApi::class)
 class VglsUiTest internal constructor(
     compose: ComposeUiTest,
     private val graph: TestAppGraph,

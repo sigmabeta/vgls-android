@@ -46,7 +46,8 @@ import net.sigmabeta.sage.search.allSettled
 import net.sigmabeta.sage.search.anyHasContent
 import net.sigmabeta.sage.ui.StringProvider
 
-class SearchViewModel @AssistedInject constructor(
+@AssistedInject
+class SearchViewModel(
     override val dispatchers: SageDispatchers,
     override val delayManager: DelayManager,
     override val hatchet: Hatchet,
@@ -298,7 +299,7 @@ class SearchViewModel @AssistedInject constructor(
     }
 
     @AssistedFactory
-    @ManualViewModelAssistedFactoryKey(Factory::class)
+    @ManualViewModelAssistedFactoryKey
     @ContributesIntoMap(AppScope::class)
     fun interface Factory : ManualViewModelAssistedFactory {
         fun create(

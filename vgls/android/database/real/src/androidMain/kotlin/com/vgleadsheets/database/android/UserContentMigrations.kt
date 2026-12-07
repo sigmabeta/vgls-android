@@ -8,8 +8,8 @@ object UserContentMigrations {
         UserContentDatabaseVersions.ORIGINAL,
         UserContentDatabaseVersions.ADDED_OFFLINE_SONGS
     ) {
-        override fun migrate(database: SupportSQLiteDatabase) {
-            database.execSQL(AddedOfflineSqlStatements.CREATE_OFFLINE_SONGS)
+        override fun migrate(db: SupportSQLiteDatabase) {
+            db.execSQL(AddedOfflineSqlStatements.CREATE_OFFLINE_SONGS)
         }
     }
 
@@ -17,8 +17,8 @@ object UserContentMigrations {
         UserContentDatabaseVersions.ADDED_OFFLINE_SONGS,
         UserContentDatabaseVersions.ADDED_OFFLINE_COMPOSERS
     ) {
-        override fun migrate(database: SupportSQLiteDatabase) {
-            database.execSQL(AddedOfflineSqlStatements.CREATE_OFFLINE_COMPOSERS)
+        override fun migrate(db: SupportSQLiteDatabase) {
+            db.execSQL(AddedOfflineSqlStatements.CREATE_OFFLINE_COMPOSERS)
         }
     }
 
@@ -26,8 +26,8 @@ object UserContentMigrations {
         UserContentDatabaseVersions.ADDED_OFFLINE_COMPOSERS,
         UserContentDatabaseVersions.ADDED_OFFLINE_GAMES
     ) {
-        override fun migrate(database: SupportSQLiteDatabase) {
-            database.execSQL(AddedOfflineSqlStatements.CREATE_OFFLINE_GAMES)
+        override fun migrate(db: SupportSQLiteDatabase) {
+            db.execSQL(AddedOfflineSqlStatements.CREATE_OFFLINE_GAMES)
         }
     }
 

@@ -17,7 +17,8 @@ import kotlin.math.roundToInt
 import kotlin.system.measureTimeMillis
 
 @SingleIn(AppScope::class)
-class FakePdfImageGenerator @Inject constructor(
+@Inject
+class FakePdfImageGenerator(
     private val context: Context,
     private val hatchet: Hatchet,
     @Named("VglsUrl") private val vglsUrl: String?

@@ -29,7 +29,7 @@ class DelayManagerImpl(
     private fun checkDelaySetting() {
         settingsManager
             .getShouldDelay()
-            .onEach { shouldUseDelayState.value = it ?: false }
+            .onEach { shouldUseDelayState.value = it }
             .flowOn(dispatchers.disk)
             .launchIn(coroutineScope)
     }

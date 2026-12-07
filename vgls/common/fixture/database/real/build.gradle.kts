@@ -30,7 +30,7 @@ val generateFixtureDatabases = tasks.register<JavaExec>("generateFixtureDatabase
 }
 
 // Consumers (the benchmark build's assets) wire this directory without knowing how it is produced.
-val fixtureDatabases by configurations.creating {
+val fixtureDatabases = configurations.create("fixtureDatabases") {
     isCanBeConsumed = true
     isCanBeResolved = false
 }
@@ -55,7 +55,7 @@ val generateFixtureFiles = tasks.register<JavaExec>("generateFixtureFiles") {
     outputs.cacheIf { true }
 }
 
-val fixtureFiles by configurations.creating {
+val fixtureFiles = configurations.create("fixtureFiles") {
     isCanBeConsumed = true
     isCanBeResolved = false
 }

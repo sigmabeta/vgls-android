@@ -24,6 +24,7 @@ import dev.zacsweers.metro.AssistedInject
 import dev.zacsweers.metro.ContributesIntoMap
 import dev.zacsweers.metrox.viewmodel.ManualViewModelAssistedFactory
 import dev.zacsweers.metrox.viewmodel.ManualViewModelAssistedFactoryKey
+import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.flow.filter
 import kotlinx.coroutines.flow.flatMapConcat
 import kotlinx.coroutines.flow.flowOn
@@ -145,6 +146,7 @@ class SongDetailViewModel(
             .runInBackground()
     }
 
+    @OptIn(ExperimentalCoroutinesApi::class)
     private fun fetchGame() {
         updateGame(LCE.Loading(LOAD_OPERATION_GAME))
         internalUiState
@@ -377,7 +379,7 @@ class SongDetailViewModel(
     }
 
     @AssistedFactory
-    @ManualViewModelAssistedFactoryKey(Factory::class)
+    @ManualViewModelAssistedFactoryKey
     @ContributesIntoMap(AppScope::class)
     fun interface Factory : ManualViewModelAssistedFactory {
         fun create(@Assisted idArg: Long): SongDetailViewModel

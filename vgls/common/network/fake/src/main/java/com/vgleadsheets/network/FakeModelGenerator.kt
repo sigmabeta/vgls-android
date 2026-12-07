@@ -13,7 +13,8 @@ import dev.zacsweers.metro.Inject
 import dev.zacsweers.metro.Named
 
 @Suppress("TooManyFunctions", "UnusedPrivateMember")
-class FakeModelGenerator @Inject constructor(
+@Inject
+class FakeModelGenerator(
     private val random: Random,
     @Named("RngSeed") private val seed: Long,
     private val stringGenerator: StringGenerator,

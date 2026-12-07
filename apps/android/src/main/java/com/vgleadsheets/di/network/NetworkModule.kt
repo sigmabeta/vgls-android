@@ -33,7 +33,6 @@ import java.util.Random
 @ContributesTo(AppScope::class)
 object NetworkModule {
     @Provides
-    @SingleIn(AppScope::class)
     @Named("RngSeed")
     fun provideSeed(): Long = SEED_RANDOM_NUMBER_GENERATOR
 
@@ -126,9 +125,6 @@ object NetworkModule {
         @Named("ProbeOkHttp") base: OkHttpClient,
         failFast: OkHttpOfflineFailFastInterceptor,
     ): OkHttpClient = base.newBuilder().addInterceptor(failFast).build()
-
-    @Provides
-    fun provideHatchetLogger(hatchet: Hatchet): HatchetOkHttpLogger = HatchetOkHttpLogger(hatchet)
 
     @Provides
     @Named("HttpLoggingInterceptor")

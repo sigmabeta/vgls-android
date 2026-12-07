@@ -41,7 +41,6 @@ import java.util.Random
 @ContributesTo(AppScope::class)
 object JvmNetworkModule {
     @Provides
-    @SingleIn(AppScope::class)
     @Named("RngSeed")
     fun provideSeed(): Long = SEED_RANDOM_NUMBER_GENERATOR
 

@@ -19,7 +19,8 @@ import kotlin.math.roundToInt
 import kotlin.system.measureTimeMillis
 
 @SingleIn(AppScope::class)
-class LoadingIndicatorGenerator @Inject constructor(
+@Inject
+class LoadingIndicatorGenerator(
     private val context: Context,
     private val hatchet: Hatchet,
     @Named("VglsUrl") private val vglsUrl: String?

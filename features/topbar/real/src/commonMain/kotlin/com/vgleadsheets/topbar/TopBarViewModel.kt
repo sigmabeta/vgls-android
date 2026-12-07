@@ -26,7 +26,8 @@ import com.vgleadsheets.nav.Destination
 
 @ContributesIntoMap(AppScope::class, binding = binding<ViewModel>())
 @ViewModelKey
-class TopBarViewModel @Inject constructor(
+@Inject
+class TopBarViewModel(
     private val selectedPartManager: SelectedPartManager,
     override val analytics: Analytics,
     override val dispatchers: SageDispatchers,

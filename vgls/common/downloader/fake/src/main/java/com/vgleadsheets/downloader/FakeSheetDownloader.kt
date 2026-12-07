@@ -9,7 +9,8 @@ import kotlinx.coroutines.flow.first
 import okio.FileSystem
 import dev.zacsweers.metro.Inject
 
-class FakeSheetDownloader @Inject constructor(
+@Inject
+class FakeSheetDownloader(
     private val storageDirectoryProvider: StorageDirectoryProvider,
     private val urlInfoProvider: UrlInfoProvider,
     private val songRepository: SongRepository,

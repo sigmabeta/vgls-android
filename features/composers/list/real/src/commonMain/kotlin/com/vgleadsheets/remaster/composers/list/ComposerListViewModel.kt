@@ -35,7 +35,8 @@ import net.sigmabeta.sage.ui.StringProvider
  */
 @ContributesIntoMap(AppScope::class, binding = binding<ViewModel>())
 @ViewModelKey
-class ComposerListViewModel @Inject constructor(
+@Inject
+class ComposerListViewModel(
     override val stringProvider: StringProvider,
     override val analytics: Analytics,
     override val hatchet: Hatchet,

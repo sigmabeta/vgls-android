@@ -1,10 +1,5 @@
 <?xml version="1.0" ?>
 <SmellBaseline>
   <ManuallySuppressedIssues/>
-  <CurrentIssues>
-    <ID>UnusedParameter:Browse.kt$stringProvider: StringProvider</ID>
-    <ID>UnusedParameter:Menu.kt$stringProvider: StringProvider</ID>
-    <ID>UnusedParameter:Updates.kt$stringProvider: StringProvider</ID>
-    <ID>UnusedPrivateProperty:DifficultyValueList.kt$val modelGenerator = FakeModelGenerator( random, seed, StringGenerator(random) )</ID>
-  </CurrentIssues>
+  <CurrentIssues/>
 </SmellBaseline>

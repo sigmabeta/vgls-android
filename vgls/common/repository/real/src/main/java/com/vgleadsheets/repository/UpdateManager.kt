@@ -11,6 +11,7 @@ import com.vgleadsheets.notif.NotifCategory
 import com.vgleadsheets.notif.NotifManager
 import com.vgleadsheets.strings.VglsStringId
 import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.catch
 import kotlinx.coroutines.flow.combine
@@ -68,6 +69,7 @@ class UpdateManager(
 
     fun getLastApiUpdateTime(): Flow<Time> = getLastApiUpdateTimeInternal()
 
+    @OptIn(ExperimentalCoroutinesApi::class)
     private fun setupApiUpdateTimeCheckFlow() {
         getLastCheckTime()
             .map { checkLastUpdateTimeIsOldEnough(it) }

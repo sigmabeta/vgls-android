@@ -1,7 +1,5 @@
 <?xml version="1.0" ?>
 <SmellBaseline>
   <ManuallySuppressedIssues/>
-  <CurrentIssues>
-    <ID>UnusedParameter:State.kt$State$stringProvider: StringProvider</ID>
-  </CurrentIssues>
+  <CurrentIssues/>
 </SmellBaseline>

@@ -2,8 +2,8 @@
 <SmellBaseline>
   <ManuallySuppressedIssues/>
   <CurrentIssues>
-    <ID>ComplexCondition:DeepLink.kt$DeepLink$path.isEmpty() || path.any { it == '?' || it == '#' || it.isWhitespace() }</ID>
-    <ID>ReturnCount:DeepLink.kt$DeepLink$fun parse(text: String): String?</ID>
-    <ID>ReturnCount:DeepLink.kt$DeepLink$private fun routeIfMatches(destination: Destination, segments: List&lt;String&gt;): String?</ID>
+    <ID>ComplexCondition:DeepLink.kt:DeepLink$path.isEmpty() || path.any { it == '?' || it == '#' || it.isWhitespace() }</ID>
+    <ID>ReturnCount:DeepLink.kt:DeepLink$fun parse: String?</ID>
+    <ID>ReturnCount:DeepLink.kt:DeepLink$private fun routeIfMatches: String?</ID>
   </CurrentIssues>
 </SmellBaseline>

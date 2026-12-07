@@ -42,7 +42,8 @@ import net.sigmabeta.sage.ui.composables.showSageSnackbar
 
 @ContributesIntoMap(AppScope::class, binding = binding<ViewModel>())
 @ViewModelKey
-class NavViewModel @Inject constructor(
+@Inject
+class NavViewModel(
     override val dispatchers: SageDispatchers,
     override val delayManager: DelayManager,
     override val hatchet: Hatchet,

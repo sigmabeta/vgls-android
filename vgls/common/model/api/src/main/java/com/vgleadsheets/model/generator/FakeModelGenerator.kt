@@ -211,7 +211,7 @@ class FakeModelGenerator constructor(
 
     @Suppress("MagicNumber")
     private fun getComposersForSong(): List<Composer> {
-        val availableComposers = possibleComposers!!
+        val availableComposers = possibleComposers
         val randomNumber = random.nextInt(10)
         val composerCount = if (randomNumber < 1) {
             3
@@ -270,13 +270,13 @@ class FakeModelGenerator constructor(
     }
 
     private fun getTags(): Map<String, List<String>> {
-        if (possibleTags == null) {
+        if (!::possibleTags.isInitialized) {
             generateTags()
         }
 
         val songTags = mutableMapOf<String, List<String>>()
 
-        possibleTags!!.forEach { possibleTag ->
+        possibleTags.forEach { possibleTag ->
             val valuesSize = possibleTag.value.size
             val selectedValue = possibleTag.value[random.nextInt(valuesSize)]
 

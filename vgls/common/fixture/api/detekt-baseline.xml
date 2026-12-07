@@ -1,0 +1,7 @@
+<?xml version="1.0" ?>
+<SmellBaseline>
+  <ManuallySuppressedIssues/>
+  <CurrentIssues>
+    <ID>StringShouldBeRawString:SheetPaging.kt:", page (\\d+)@-?\\d+,-?\\d+$"</ID>
+  </CurrentIssues>
+</SmellBaseline>

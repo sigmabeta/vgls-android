@@ -2,6 +2,7 @@ package com.vgleadsheets.jvm.di
 
 import coil3.ImageLoader
 import coil3.PlatformContext
+import coil3.annotation.ExperimentalCoilApi
 import coil3.disk.DiskCache
 import coil3.network.ktor3.KtorNetworkFetcherFactory
 import com.vgleadsheets.downloader.SheetDownloader
@@ -66,6 +67,7 @@ object JvmImagesModule {
 
     @Provides
     @SingleIn(AppScope::class)
+    @OptIn(ExperimentalCoilApi::class)
     fun provideImageLoader(
         pdfImageKeyer: PdfImageKeyer,
         pdfImageFetcherFactory: PdfImageFetcher.Factory,

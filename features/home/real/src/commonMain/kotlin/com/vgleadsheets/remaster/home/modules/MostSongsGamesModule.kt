@@ -18,7 +18,8 @@ import net.sigmabeta.sage.ui.Icon
 import net.sigmabeta.sage.ui.StringProvider
 import dev.zacsweers.metro.Inject
 
-class MostSongsGamesModule @Inject constructor(
+@Inject
+class MostSongsGamesModule(
     private val gameRepository: GameRepository,
     private val stringProvider: StringProvider,
     private val randomProvider: RandomProvider,

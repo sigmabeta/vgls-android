@@ -16,7 +16,8 @@ import net.sigmabeta.sage.list.DelayManager
 import net.sigmabeta.sage.ui.StringProvider
 import dev.zacsweers.metro.Inject
 
-class MostPlaysTagValuesModule @Inject constructor(
+@Inject
+class MostPlaysTagValuesModule(
     private val songHistoryRepository: SongHistoryRepository,
     private val stringProvider: StringProvider,
     delayManager: DelayManager,
