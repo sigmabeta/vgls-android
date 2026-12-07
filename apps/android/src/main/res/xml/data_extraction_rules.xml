@@ -1,8 +1,8 @@
 <?xml version="1.0" encoding="utf-8"?>
 <!--
-  VGLS stores nothing that should leave the device through a backup or a device-to-device
-  transfer; android:allowBackup="false" already says so. Android 12+ reads this file for the
-  transfer path, so it excludes every domain rather than falling back to the default (everything).
+  Cloud backup stays off, matching android:allowBackup="false": every domain is excluded.
+  Device-to-device transfer carries the app's data, as it did before this file existed, so its
+  rules are left empty. (Pre-Android-12, allowBackup="false" already turns off both paths.)
 -->
 <data-extraction-rules>
     <cloud-backup>
@@ -12,11 +12,5 @@
         <exclude domain="sharedpref" path="." />
         <exclude domain="external" path="." />
     </cloud-backup>
-    <device-transfer>
-        <exclude domain="root" path="." />
-        <exclude domain="file" path="." />
-        <exclude domain="database" path="." />
-        <exclude domain="sharedpref" path="." />
-        <exclude domain="external" path="." />
-    </device-transfer>
+    <device-transfer />
 </data-extraction-rules>
