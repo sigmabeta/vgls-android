@@ -50,8 +50,8 @@ Artifacts under build/verification/:
   paparazzi/     screenshot diff/failure images (per module)
   apk/           debug APK (apps/android)
   apk-release/   release APK (apps/android, dev-signed)
-  device-ui/     on-device ui-axis result (only when --device-ui ran)
-  device-startup/ on-device startup-axis result (only when --device-startup ran)
+  device-ui/     on-device ui-axis result (only when selected)
+  device-startup/ on-device startup-axis result (only when selected)
 
 ✔ all verification tasks passed — artifacts in build/verification/
 --- stderr
@@ -82,8 +82,8 @@ Artifacts under build/verification/:
   paparazzi/     screenshot diff/failure images (per module)
   apk/           debug APK (apps/android)
   apk-release/   release APK (apps/android, dev-signed)
-  device-ui/     on-device ui-axis result (only when --device-ui ran)
-  device-startup/ on-device startup-axis result (only when --device-startup ran)
+  device-ui/     on-device ui-axis result (only when selected)
+  device-startup/ on-device startup-axis result (only when selected)
 --- files
 ./.verify-lib-output
 ./apk-release/app-release.apk

@@ -67,14 +67,14 @@ VERIFY_TASKS=(
   "benchmark-module|gradle|:benchmark:compileBenchmarkKotlin"
   "apk|gradle|:apps:android:assembleDebug"
   "apk-release|gradle|:apps:android:assembleRelease"
-  # On-device, opt-in. The library reports exit 3 from an opt-in task as SKIP, which is the "no device" flag.
-  "device-ui|shell|scripts/benchmark/device-ui.sh"
-  "device-startup|shell|scripts/benchmark/device-startup.sh"
 )
-VERIFY_OPT_IN="device-ui device-startup"
 # The heavy android builds, skippable with --skip-apps.
 VERIFY_HEAVY="apk apk-release"
 VERIFY_FLAGS=("--device-ui|device-ui" "--device-startup|device-startup")
+# On-device, opt-in, one row per axis. The library adds the "device-<axis>" rows, marks them opt-in,
+# copies build/perfbench-device/<axis>/current into the output folder and describes them in the
+# summary. The library reports exit 3 from an opt-in task as SKIP, which is the "no device" flag.
+verify_device_tasks ui startup
 
 # Artifacts the generic sweeps (build/reports, JUnit XML) don't cover: only from tasks that ran.
 verify_collect() {
@@ -83,13 +83,6 @@ verify_collect() {
   # Debug APK.
   if verify_ran apk && [ -d apps/android/build/outputs/apk/debug ]; then
     mkdir -p "$VERIFY_OUT_DIR/apk"; cp -r apps/android/build/outputs/apk/debug/. "$VERIFY_OUT_DIR/apk/"
-  fi
-  # On-device results (current run's document).
-  if verify_ran device-ui && [ -d build/perfbench-device/ui/current ]; then
-    mkdir -p "$VERIFY_OUT_DIR/device-ui"; cp -r build/perfbench-device/ui/current/. "$VERIFY_OUT_DIR/device-ui/"
-  fi
-  if verify_ran device-startup && [ -d build/perfbench-device/startup/current ]; then
-    mkdir -p "$VERIFY_OUT_DIR/device-startup"; cp -r build/perfbench-device/startup/current/. "$VERIFY_OUT_DIR/device-startup/"
   fi
   # Release APK (dev-signed, no Firebase).
   if verify_ran apk-release && [ -d apps/android/build/outputs/apk/release ]; then
@@ -100,8 +93,6 @@ verify_describe() {
   verify_desc paparazzi "screenshot diff/failure images (per module)"
   verify_desc apk "debug APK (apps/android)"
   verify_desc apk-release "release APK (apps/android, dev-signed)"
-  verify_desc device-ui "on-device ui-axis result (only when --device-ui ran)"
-  verify_desc device-startup "on-device startup-axis result (only when --device-startup ran)"
 }
 
 verify_main "$@"
