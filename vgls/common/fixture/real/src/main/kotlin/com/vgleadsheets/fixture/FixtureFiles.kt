@@ -167,7 +167,7 @@ class FixtureFiles private constructor(
             val files = sortedMapOf<String, FixtureFile>()
             fun pdf(pages: Int, variant: Int) {
                 val path = pdfPath(pages, variant)
-                files.getOrPut(path) {
+                val _ = files.getOrPut(path) {
                     FixtureFile(path, FixtureFile.Kind.PDF, pages, 0, 0) {
                         FixturePdf.build(pages, catalog.seed * 100 + pages * 10 + variant)
                     }
@@ -179,7 +179,7 @@ class FixtureFiles private constructor(
                 if (song.lyricPageCount > 0) pdf(song.lyricPageCount, pdfVariant(song.id, 2))
             }
             fun image(path: String, width: Int, height: Int, seed: Long) {
-                files.getOrPut(path) {
+                val _ = files.getOrPut(path) {
                     FixtureFile(path, FixtureFile.Kind.IMAGE, 0, width, height) {
                         FixtureImagePixels.render(width, height, seed)
                     }
