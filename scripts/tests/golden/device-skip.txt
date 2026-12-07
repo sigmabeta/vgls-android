@@ -42,7 +42,6 @@ Verification summary — DATE
   device-startup   SKIP Ns
 
 OVERALL: PASS
-WARNING: sage submodule is not initialised — run 'git submodule update --init --recursive'
 WARNING: device-ui was skipped — see build/verification/logs/device-ui.log
 WARNING: device-startup was skipped — see build/verification/logs/device-startup.log
 
@@ -57,7 +56,7 @@ Artifacts under build/verification/:
 
 ✔ all verification tasks passed — artifacts in build/verification/
 --- stderr
-warning: sage submodule is not initialised — run 'git submodule update --init --recursive'
+
 --- summary.txt
 Verification summary — DATE
 
@@ -76,7 +75,6 @@ Verification summary — DATE
   device-startup   SKIP Ns
 
 OVERALL: PASS
-WARNING: sage submodule is not initialised — run 'git submodule update --init --recursive'
 WARNING: device-ui was skipped — see build/verification/logs/device-ui.log
 WARNING: device-startup was skipped — see build/verification/logs/device-startup.log
 

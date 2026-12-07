@@ -36,7 +36,6 @@ Verification summary — DATE
   apk-release      PASS Ns
 
 OVERALL: FAIL
-WARNING: sage submodule is not initialised — run 'git submodule update --init --recursive'
 
 Artifacts under build/verification/:
   logs/          full output per task (start here for any FAIL)
@@ -47,7 +46,7 @@ Artifacts under build/verification/:
 
 x verification failed — see build/verification/logs/ and the summary above
 --- stderr
-warning: sage submodule is not initialised — run 'git submodule update --init --recursive'
+
 --- summary.txt
 Verification summary — DATE
 
@@ -64,7 +63,6 @@ Verification summary — DATE
   apk-release      PASS Ns
 
 OVERALL: FAIL
-WARNING: sage submodule is not initialised — run 'git submodule update --init --recursive'
 
 Artifacts under build/verification/:
   logs/          full output per task (start here for any FAIL)
