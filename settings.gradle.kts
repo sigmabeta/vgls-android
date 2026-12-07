@@ -21,18 +21,15 @@ plugins {
 includeBuild("sage/sage-build-logic")
 includeBuild("sage")
 
+// The remote build cache comes from sage.settings: on when GRADLE_CACHE_URL (or the sage.buildCache.url
+// property) is set. Only CI pushes, and only with GRADLE_CACHE_PASSWORD set; everyone else reads anonymously.
 sageSettings {
     // Auto-publishes build scans on CI only; locally nothing is uploaded unless you pass `--scan`.
     publishBuildScansOnCi()
-
-    // Remote: the self-hosted gradle/build-cache-node behind Caddy (TLS) at sebacloud.org. Only CI
-    // pushes, and only with GRADLE_CACHE_PASSWORD set; everyone else reads anonymously.
-    remoteBuildCache("https://gradle.sebacloud.org/cache/")
 }
 
 buildCache {
-    // Local cache: fast within-build / same-machine reuse. CircleCI persists this directory across
-    // jobs via save_cache/restore_cache, so keep it at the repo-relative `build-cache` path.
+    // Local cache: fast within-build / same-machine reuse, at the repo-relative `build-cache` path.
     local {
         directory = File(rootDir, "build-cache")
     }

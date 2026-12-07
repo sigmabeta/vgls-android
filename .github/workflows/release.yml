@@ -27,9 +27,9 @@ env:
   # admin token to a build: it would ship inside the APK.
   VGM_METADATA_URL: https://metadata.sebacloud.org/
   # The branch being released. Under workflow_run, GITHUB_REF_NAME is the default branch, not the
-  # one CI ran on, so apps/android/build.gradle.kts reads this first (CiEnv.branch()) for the version
-  # code's branch digit.
-  VGLS_BRANCH: ${{ github.event.workflow_run.head_branch || github.ref_name }}
+  # one CI ran on, so SAGE's versioning reads this first for the version code's branch digit, and
+  # apps/android/build.gradle.kts (CiEnv.branch()) for BuildConfig.BUILD_BRANCH.
+  SAGE_BRANCH: ${{ github.event.workflow_run.head_branch || github.ref_name }}
 
 jobs:
   publish:
@@ -39,12 +39,12 @@ jobs:
     steps:
       - name: Choose the Google Play track
         run: |
-          case "$VGLS_BRANCH" in
+          case "$SAGE_BRANCH" in
             release) track=production ;;
             beta)    track=beta ;;
-            *) echo "::error::Releases publish from beta or release, not '$VGLS_BRANCH'"; exit 1 ;;
+            *) echo "::error::Releases publish from beta or release, not '$SAGE_BRANCH'"; exit 1 ;;
           esac
-          echo "Publishing $VGLS_BRANCH to the Google Play '$track' track."
+          echo "Publishing $SAGE_BRANCH to the Google Play '$track' track."
           echo "TRACK=$track" >> "$GITHUB_ENV"
 
       - name: Check signing secrets
@@ -57,14 +57,13 @@ jobs:
             exit 1
           fi
 
-      # Checkout, Java and Gradle setup from SAGE's shared setup action, pinned at v2. No build-cache
-      # credentials: the release builds below deliberately run without --build-cache.
-      - uses: sigmabeta/sage/.github/actions/setup@v2
+      # Checkout, Java and Gradle setup from SAGE's shared setup action, pinned at v4; its defaults
+      # check out full history and tags, which the version code needs. No cache-url or credentials:
+      # the release builds below don't use the remote build cache.
+      - uses: sigmabeta/sage/.github/actions/setup@v4
         with:
           # The commit CI verified, not the branch tip at the time this run starts.
           ref: ${{ github.event.workflow_run.head_sha || github.sha }}
-          submodules: recursive
-          fetch-depth: '0' # full history + tags for git-version's version code / name
 
       # The play plugin uploads src/main/play/release-notes/<language>/<track>.txt as "What's new"; with
       # no file it silently reuses the previous release's notes. Generated from AppUpdate.kt for the
@@ -97,18 +96,20 @@ jobs:
             echo "No GOOGLE_SERVICES_JSON secret; building without Firebase."
           fi
 
-      # No --build-cache here: the version code depends on VGLS_BRANCH, which Gradle doesn't track as
-      # a task input, so a cached version-info output from another branch could mis-number the
-      # upload. Release builds are rare; build them from scratch.
+      # No --build-cache and no remote cache (no cache-url above); gradle.properties still turns on the
+      # local cache, which starts empty on a fresh runner. SAGE's versioning declares SAGE_BRANCH and
+      # GITHUB_REF_NAME as inputs of the version task, so a cached version-info output from another
+      # branch can no longer mis-number the upload; but release builds are rare, and building them from
+      # scratch keeps what ships independent of the cache's contents.
       - name: Build release APK and bundle
         env:
           UPLOAD_KEY: ${{ secrets.UPLOAD_KEY }}
           UPLOAD_KEYPASS: ${{ secrets.UPLOAD_KEYPASS }}
-        run: ./gradlew :apps:android:assembleRelease :apps:android:bundleRelease --no-configuration-cache --no-daemon --max-workers=4
+        run: ./gradlew :apps:android:assembleRelease :apps:android:bundleRelease --no-daemon --max-workers=4
 
       - uses: actions/upload-artifact@v4
         with:
-          name: release-${{ env.VGLS_BRANCH }}
+          name: release-${{ env.SAGE_BRANCH }}
           path: |
             apps/android/build/outputs/apk/release/*.apk
             apps/android/build/outputs/bundle/release/*.aab
@@ -119,4 +120,4 @@ jobs:
           UPLOAD_KEY: ${{ secrets.UPLOAD_KEY }}
           UPLOAD_KEYPASS: ${{ secrets.UPLOAD_KEYPASS }}
           ANDROID_PUBLISHER_CREDENTIALS: ${{ secrets.ANDROID_PUBLISHER_CREDENTIALS }}
-        run: ./gradlew :apps:android:publishReleaseBundle --no-configuration-cache --no-daemon --max-workers=4
+        run: ./gradlew :apps:android:publishReleaseBundle --no-daemon --max-workers=4

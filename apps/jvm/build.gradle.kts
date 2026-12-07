@@ -1,4 +1,5 @@
 import java.util.Properties
+
 plugins {
     alias(libs.plugins.sage.jvm)
     alias(libs.plugins.metro)
@@ -6,6 +7,17 @@ plugins {
     // (provides compose.desktop.currentOs → the per-OS Skia native).
     alias(libs.plugins.compose.compiler)
     alias(libs.plugins.compose.multiplatform)
+    // Generates DesktopBuildInfo: the tag-derived version every SAGE app shares (desktop platform digit),
+    // with the branch, commit and commit time.
+    alias(libs.plugins.sage.desktop.app)
+}
+
+sageDesktopApp {
+    buildInfoPackage.set("com.vgleadsheets.jvm")
+    // A build without git or a tag (a source archive) says so, rather than reading as version 0.0.0.
+    fallbackVersionName.set("desktop")
+    fallbackVersionCode.set(1)
+    fallbackBranch.set("desktop")
 }
 
 compose.desktop {
