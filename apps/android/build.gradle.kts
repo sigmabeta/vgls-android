@@ -53,12 +53,12 @@ abstract class StageFixtureAssets : DefaultTask() {
 
 // The Fixture's generated files, resolved from the modules that produce them. Only the benchmark variant
 // bundles them (see androidComponents below), so debug and release never see them.
-val fixtureDatabases by configurations.creating {
+val fixtureDatabases = configurations.create("fixtureDatabases") {
     isCanBeConsumed = false
     isCanBeResolved = true
 }
 
-val fixtureFiles by configurations.creating {
+val fixtureFiles = configurations.create("fixtureFiles") {
     isCanBeConsumed = false
     isCanBeResolved = true
 }
