@@ -1,7 +1,7 @@
 name: CI
 
 # Push / PR checks for every branch — the GitHub Actions replacement for the former CircleCI
-# build_analyze_deploy workflow. These are the same tasks ./verify.sh runs locally. The signed-release
+# build_analyze_deploy workflow. These are the same tasks scripts/ci/verify.sh runs locally. The signed-release
 # + Google Play publish path is a separate workflow (release.yml); this file only runs the no-secrets
 # verification checks.
 #

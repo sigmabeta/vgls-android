@@ -24,21 +24,21 @@
 # which is reported as SKIP and does not fail the run. Never use them where a farm run is in progress.
 #
 # Usage:
-#   ./verify.sh                       # run everything
-#   ./verify.sh host-test             # JVM unit tests only (every module's jvmTest/test; not Paparazzi)
-#   ./verify.sh detekt screenshot     # run only the named task(s)
-#   ./verify.sh --skip-apps           # everything except the heavy android builds (debug + release APK)
-#   ./verify.sh --rerun               # force every task to re-run (Gradle --rerun-tasks)
-#   ./verify.sh --device-ui           # also run the on-device Home scroll benchmark (opt-in, see below)
-#   ./verify.sh --device-startup      # also run the on-device cold and warm launch benchmark (opt-in)
-#   ./verify.sh --list                # list task names
-#   VERIFY_OUT=/tmp/v ./verify.sh     # override the output folder
+#   scripts/ci/verify.sh                       # run everything
+#   scripts/ci/verify.sh host-test             # JVM unit tests only (every module's jvmTest/test; not Paparazzi)
+#   scripts/ci/verify.sh detekt screenshot     # run only the named task(s)
+#   scripts/ci/verify.sh --skip-apps           # everything except the heavy android builds (debug + release APK)
+#   scripts/ci/verify.sh --rerun               # force every task to re-run (Gradle --rerun-tasks)
+#   scripts/ci/verify.sh --device-ui           # also run the on-device Home scroll benchmark (opt-in, see below)
+#   scripts/ci/verify.sh --device-startup      # also run the on-device cold and warm launch benchmark (opt-in)
+#   scripts/ci/verify.sh --list                # list task names
+#   VERIFY_OUT=/tmp/v scripts/ci/verify.sh     # override the output folder
 #
 set -uo pipefail
 
 # The runner lives in the sage submodule. Without it (a clone made without --recurse-submodules)
 # nothing below can run, so say what is wrong and how to fix it before sourcing.
-ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
+ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/../.." && pwd)"
 if [ ! -f "$ROOT/sage/scripts/verify-lib.sh" ]; then
   echo "error: the SAGE submodule is not initialised (sage/scripts/verify-lib.sh is missing)." >&2
   echo "       run: git submodule update --init --recursive" >&2

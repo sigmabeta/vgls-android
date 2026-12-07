@@ -38,7 +38,8 @@ new_case() {
   export STUB_DIR="$CASE_DIR/stub"
   export STUB_RM_SAFE="$CASE_DIR"
   mkdir -p "$ROOT" "$STUB_DIR" "$CASE_DIR/bin"
-  cp "$REPO/verify.sh" "$ROOT/verify.sh"
+  mkdir -p "$ROOT/scripts/ci"
+  cp "$REPO/scripts/ci/verify.sh" "$ROOT/scripts/ci/verify.sh"
   if [ "${2:-}" != no-sage ]; then
     mkdir -p "$ROOT/sage/scripts"
     cp "$REPO/sage/scripts/verify-lib.sh" "$ROOT/sage/scripts/verify-lib.sh"
@@ -54,7 +55,7 @@ new_case() {
 }
 
 run_case() {
-  (cd "$ROOT" || exit 99; PATH="$CASE_DIR/bin:$PATH" /bin/bash verify.sh "$@") \
+  (cd "$ROOT" || exit 99; PATH="$CASE_DIR/bin:$PATH" /bin/bash scripts/ci/verify.sh "$@") \
     >"$CASE_DIR/stdout" 2>"$CASE_DIR/stderr" </dev/null
   RC=$?
   OUT_TXT="$(cat "$CASE_DIR/stdout")"

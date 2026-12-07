@@ -75,14 +75,14 @@ Android (minSdk 26 / compileSdk 37) and desktop JVM (`:apps:jvm`).
 ./gradlew ktlintCheck                   # lint (ktlint via the Gradle plugin; reports per module)
 ./gradlew ktlintFormat                  # auto-fix ktlint findings
 ./gradlew :vgls:android:ui:previews:real:verifyPaparazziDebug   # screenshot tests
-./verify.sh                             # the full CI-mirroring suite (see below)
+scripts/ci/verify.sh                    # the full CI-mirroring suite (see below)
 ```
 
-- **`./verify.sh`** runs the same tasks CI does (ktlint, detekt, Paparazzi, a JVM
+- **`scripts/ci/verify.sh`** runs the same tasks CI does (ktlint, detekt, Paparazzi, a JVM
   shared build, android-lint, debug APK), independently (one failure doesn't stop the
   rest), and collates logs/reports/APK under `build/verification/` with a pass/fail
   summary. Run it before any `git push`, and only push if it reports `OVERALL: PASS`.
-  `./verify.sh --list` / `--skip-apps` / `--rerun` / `<task-name>…` scope it.
+  `scripts/ci/verify.sh --list` / `--skip-apps` / `--rerun` / `<task-name>…` scope it.
 - Both **detekt and ktlint** gate commit/push — run both (verify.sh does).
 - Kotlin and Android lint warnings, and Gradle deprecations, fail the build
   (`warningsAsErrors` and `org.gradle.warning.mode=fail` in `gradle.properties`). Fix the cause;
@@ -103,7 +103,7 @@ Android (minSdk 26 / compileSdk 37) and desktop JVM (`:apps:jvm`).
 
 `git push` is forbidden unless **all three** hold — no exceptions, no "it's a tiny change":
 
-1. **`./verify.sh` passes** (`OVERALL: PASS`) — the full CI-mirroring suite (ktlint, detekt,
+1. **`scripts/ci/verify.sh` passes** (`OVERALL: PASS`) — the full CI-mirroring suite (ktlint, detekt,
    Paparazzi, JVM shared build, android-lint, debug APK).
 2. **`./paparazzi-diff.sh` has been run and its summary presented to the user for approval** —
    report the most-divergent snapshots (AE%) and whether each change is intended; **the human must
