@@ -1,23 +1,42 @@
 # VGLeadSheets for Android
 
-The mobile companion to the website www.vgleadsheets.com. Offers a mobile-tailored experience for viewing sheet music from video games, designed specifically for jam sessions (both the app and the sheets).
+The mobile and desktop companion to [vgleadsheets.com](https://www.vgleadsheets.com): sheet music
+for video game songs, laid out for reading at a jam session.
 
-## HD Remaster
-
-VGLeadSheets has been remastered in glorious 4K! Well, not really, that's not a thing with apps. But version 2.0.0 introduces a brand new UI built with Jetpack Compose, support for large displays, a nearly-full rewrite of all features, and numerous performance improvements.
+- **Find songs** by game, composer, tag or difficulty, or search the whole catalog. Home suggests
+  songs based on what you have read before; that history stays on your device.
+- **Pick your part.** Sheets come in C, Bb, Eb, F, G, Alto, Bass and Vocals parts, and the app
+  remembers your choice.
+- **Read comfortably.** Sheets render as sharp PDFs that stay crisp when you zoom, pages turn with
+  on-screen buttons or a page-turn pedal, and the screen can stay on while you play.
+- **Play offline.** Mark a song, game or composer as available offline and the app downloads every
+  sheet for it, then checks for new revisions once a week while charging on Wi-Fi.
+- **Make it yours** with favorites, light or dark mode and three visual themes for sheets.
+- Works on phones, tablets, foldables and as a desktop app.
 
 <img src="demo-screenshot.png" height="704" alt="Demo Screenshot">    ![Demo Video](https://github.com/user-attachments/assets/5baa9e1a-db63-49c7-ae79-61ec07120029)
 
 ## Building
 
-VGLeadSheets should build and install just like any other Android app:
+You need JDK 17 or newer and the Android SDK, with `sdk.dir` set in `local.properties`.
 
-```./gradlew :app:installDebug```
-or
-```./gradlew :app:installRelease```
+```sh
+git clone --recurse-submodules https://github.com/sigmabeta/vgls-android.git
+cd vgls-android
 
-## Performance benchmarks
+./gradlew :apps:android:installDebug   # install on a connected Android device
+./gradlew :apps:jvm:run                # run the desktop app
+```
 
-`scripts/benchmark/device-ui.sh` measures scrolling and `scripts/benchmark/device-startup.sh` measures cold and warm launch
-on attached phones against the offline benchmark build.
-See [docs/benchmark-app.md](docs/benchmark-app.md).
+If you cloned without `--recurse-submodules`, run `git submodule update --init --recursive` first.
+Builds without a `google-services.json` leave out Firebase and work without one.
+
+## Documentation
+
+| Document | Covers |
+|----------|--------|
+| [Benchmarks](docs/benchmark-app.md) | Device scroll and startup benchmarks and the offline benchmark build |
+| [Benchmark module](benchmark/README.md) | The on-device benchmark module and its Scenarios |
+| [Decisions](docs/adr/) | Architecture decision records |
+| [Glossary](GLOSSARY.md) | The terms the code and docs use |
+| [Privacy policy](PRIVACY.md) | What the app collects and keeps |
