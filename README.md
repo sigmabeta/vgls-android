@@ -30,3 +30,13 @@ cd vgls-android
 
 If you cloned without `--recurse-submodules`, run `git submodule update --init --recursive` first.
 Builds without a `google-services.json` leave out Firebase and work without one.
+
+## Documentation
+
+| Document | Covers |
+|----------|--------|
+| [Benchmarks](docs/benchmark-app.md) | Device scroll and startup benchmarks and the offline benchmark build |
+| [Benchmark module](benchmark/README.md) | The on-device benchmark module and its Scenarios |
+| [Decisions](docs/adr/) | Architecture decision records |
+| [Glossary](GLOSSARY.md) | The terms the code and docs use |
+| [Privacy policy](PRIVACY.md) | What the app collects and keeps |
