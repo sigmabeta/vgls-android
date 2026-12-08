@@ -96,6 +96,8 @@ scripts/ci/verify.sh                    # the full CI-mirroring suite (see below
   follow "Presenting screenshots for review" in
   [`sage/CODING_STANDARDS.md`](sage/CODING_STANDARDS.md#presenting-screenshots-for-review). Only
   re-record when the change is intentional and reviewed.
+- Device performance benchmarks (`scripts/benchmark/device-ui.sh`, `device-startup.sh`) and the
+  offline benchmark build are described in [`docs/benchmark-app.md`](docs/benchmark-app.md).
 - Don't boot an AVD to verify — stop after build + lint and hand device testing to the
   user. Don't `git commit` / `git push` unless explicitly asked.
 
