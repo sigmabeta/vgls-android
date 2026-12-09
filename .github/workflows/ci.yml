@@ -51,6 +51,7 @@ jobs:
     secrets:
       cache-user: ${{ secrets.GRADLE_CACHE_USER || 'ci' }}
       cache-password: ${{ secrets.GRADLE_CACHE_PASSWORD }}
+      cache-encryption-key: ${{ secrets.GRADLE_ENCRYPTION_KEY }}
 
   shared-build:
     needs: static-analysis
@@ -61,6 +62,7 @@ jobs:
           cache-url: ${{ vars.GRADLE_CACHE_URL }}
           cache-user: ${{ secrets.GRADLE_CACHE_USER || 'ci' }}
           cache-password: ${{ secrets.GRADLE_CACHE_PASSWORD }}
+          cache-encryption-key: ${{ secrets.GRADLE_ENCRYPTION_KEY }}
       # Compiles the desktop/JVM target. assembleDebug does NOT build it, so an android-only leak in
       # commonMain would otherwise slip through — this catches it cheaply.
       - name: Compile shared JVM code
@@ -75,6 +77,7 @@ jobs:
           cache-url: ${{ vars.GRADLE_CACHE_URL }}
           cache-user: ${{ secrets.GRADLE_CACHE_USER || 'ci' }}
           cache-password: ${{ secrets.GRADLE_CACHE_PASSWORD }}
+          cache-encryption-key: ${{ secrets.GRADLE_ENCRYPTION_KEY }}
       # Every module's JVM unit tests (root `hostTest` aggregates them); Paparazzi has its own job.
       - name: Run host tests
         run: ./gradlew hostTest --continue --build-cache --no-daemon --max-workers=4
@@ -101,6 +104,7 @@ jobs:
           cache-url: ${{ vars.GRADLE_CACHE_URL }}
           cache-user: ${{ secrets.GRADLE_CACHE_USER || 'ci' }}
           cache-password: ${{ secrets.GRADLE_CACHE_PASSWORD }}
+          cache-encryption-key: ${{ secrets.GRADLE_ENCRYPTION_KEY }}
       - name: Verify Paparazzi snapshots
         run: ./gradlew :vgls:android:ui:previews:real:verifyPaparazziDebug --continue --build-cache --no-daemon --max-workers=2
       - uses: actions/upload-artifact@v4
@@ -118,6 +122,7 @@ jobs:
           cache-url: ${{ vars.GRADLE_CACHE_URL }}
           cache-user: ${{ secrets.GRADLE_CACHE_USER || 'ci' }}
           cache-password: ${{ secrets.GRADLE_CACHE_PASSWORD }}
+          cache-encryption-key: ${{ secrets.GRADLE_ENCRYPTION_KEY }}
       # Release-variant lint — lints the shippable config (minify/proguard, release manifest). Runs
       # secret-free: with no google-services.json the release variant compiles against the Noop perf
       # backend and pulls no Firebase (checkShouldIncludeFirebase() in apps/android/build.gradle.kts).
@@ -138,6 +143,7 @@ jobs:
           cache-url: ${{ vars.GRADLE_CACHE_URL }}
           cache-user: ${{ secrets.GRADLE_CACHE_USER || 'ci' }}
           cache-password: ${{ secrets.GRADLE_CACHE_PASSWORD }}
+          cache-encryption-key: ${{ secrets.GRADLE_ENCRYPTION_KEY }}
       # Debug build only — no signing/google-services secrets needed. The signed release APK/bundle is
       # built and published to Google Play by the release workflow (release.yml).
       - name: Assemble debug APK
