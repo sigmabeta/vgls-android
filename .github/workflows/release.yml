@@ -30,6 +30,9 @@ env:
   # one CI ran on, so SAGE's versioning reads this first for the version code's branch digit, and
   # apps/android/build.gradle.kts (CiEnv.branch()) for BuildConfig.BUILD_BRANCH.
   SAGE_BRANCH: ${{ github.event.workflow_run.head_branch || github.ref_name }}
+  # Turns on the git-derived version: without it every Android build, release included, is 0.0.0-dev.
+  # A `workflow_run` publish is not a tag run, so SAGE's tag guard can't catch a missing switch here.
+  SAGE_RELEASE: 'true'
 
 jobs:
   publish:
@@ -57,10 +60,10 @@ jobs:
             exit 1
           fi
 
-      # Checkout, Java and Gradle setup from SAGE's shared setup action, pinned at v5; its defaults
-      # check out full history and tags, which the version code needs. No cache-url or credentials:
-      # the release builds below don't use the remote build cache.
-      - uses: sigmabeta/sage/.github/actions/setup@v5
+      # Checkout, Java and Gradle setup from SAGE's shared setup action, pinned at v6; its defaults
+      # check out full history and tags, which the release version code (SAGE_RELEASE) needs. No
+      # cache-url or credentials: the release builds below don't use the remote build cache.
+      - uses: sigmabeta/sage/.github/actions/setup@v6
         with:
           # The commit CI verified, not the branch tip at the time this run starts.
           ref: ${{ github.event.workflow_run.head_sha || github.sha }}

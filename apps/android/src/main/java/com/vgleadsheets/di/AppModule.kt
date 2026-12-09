@@ -3,6 +3,7 @@ package com.vgleadsheets.di
 import android.content.Context
 import com.vgleadsheets.BuildConfig
 import com.vgleadsheets.appcomm.ActionDeserializer
+import com.vgleadsheets.buildinfo.BuildInfoAsset
 import com.vgleadsheets.dispatchers.DelayManagerImpl
 import com.vgleadsheets.environment.Environment
 import com.vgleadsheets.notif.NotifManager
@@ -54,13 +55,7 @@ fun provideStringProvider(): StringProvider = runBlocking { MapStringProvider(lo
 
     @Provides
     @SingleIn(AppScope::class)
-    fun provideAppInfo(): AppInfo = AppInfo(
-        isDebug = BuildConfig.DEBUG,
-        versionName = BuildConfig.VERSION_NAME,
-        versionCode = BuildConfig.VERSION_CODE,
-        buildTimeMs = BuildConfig.BUILD_TIME,
-        buildBranch = BuildConfig.BUILD_BRANCH,
-    )
+    fun provideAppInfo(context: Context): AppInfo = BuildInfoAsset.appInfo(context, isDebug = BuildConfig.DEBUG)
 
     @Provides
     @SingleIn(AppScope::class)
