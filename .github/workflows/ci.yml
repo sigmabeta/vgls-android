@@ -6,13 +6,13 @@ name: CI
 # verification checks.
 #
 # Checkout, Java and Gradle setup come from SAGE's shared setup action, and the static-analysis job is
-# SAGE's reusable workflow, both pinned at the tag v6; their defaults (recursive submodules, LFS for
-# the Paparazzi goldens) are what this app needs, and these check builds take SAGE's synthetic
-# 0.0.0-dev version rather than one from git. The remote Gradle build cache is the GRADLE_CACHE_URL
-# repository variable, passed as `cache-url`; it is
-# anonymous-read always. The setup exports GRADLE_CACHE_USER / GRADLE_CACHE_PASSWORD from the secrets
-# passed to it, which is what lets CI push. Absent (fork PRs, or before the secrets are added) →
-# read-only, build still works. No variable → no remote cache.
+# SAGE's reusable workflow, both pinned at the tag v7; recursive submodules is what this app needs, and
+# only the screenshot job keeps the LFS default, for the Paparazzi goldens. These check builds take
+# SAGE's synthetic 0.0.0-dev version rather than one from git. The remote Gradle build cache is the
+# GRADLE_CACHE_URL repository variable, passed as `cache-url`; it is anonymous-read always. The setup
+# exports GRADLE_CACHE_USER / GRADLE_CACHE_PASSWORD from the secrets passed to it, which is what lets CI
+# push. Absent (fork PRs, or before the secrets are added) → read-only, build still works. No variable
+# → no remote cache.
 #
 # Scope: no native code (so the setup installs no NDK/CMake), no js() target, no jpackage installers.
 
@@ -43,10 +43,12 @@ jobs:
     # doesn't reach a called workflow, so the metadata URL is passed again; secrets are listed one by one.
     permissions:
       contents: read
-    uses: sigmabeta/sage/.github/workflows/static-analysis.yml@v6
+    uses: sigmabeta/sage/.github/workflows/static-analysis.yml@v7
     with:
       env: VGM_METADATA_URL=https://metadata.sebacloud.org/
       cache-url: ${{ vars.GRADLE_CACHE_URL }}
+      # ktlint and detekt read sources only; no Paparazzi golden is involved here.
+      lfs: 'false'
       # A user-facing string must come from a string resource, not a Kotlin literal.
       pre-script: sage/scripts/check-user-facing-strings.sh --string-id-type VglsStringId
     secrets:
@@ -58,12 +60,13 @@ jobs:
     needs: static-analysis
     runs-on: ubuntu-latest
     steps:
-      - uses: sigmabeta/sage/.github/actions/setup@v6
+      - uses: sigmabeta/sage/.github/actions/setup@v7
         with:
           cache-url: ${{ vars.GRADLE_CACHE_URL }}
           cache-user: ${{ secrets.GRADLE_CACHE_USER || 'ci' }}
           cache-password: ${{ secrets.GRADLE_CACHE_PASSWORD }}
           cache-encryption-key: ${{ secrets.GRADLE_ENCRYPTION_KEY }}
+          lfs: 'false'
       # Compiles the desktop/JVM target. assembleDebug does NOT build it, so an android-only leak in
       # commonMain would otherwise slip through — this catches it cheaply.
       - name: Compile shared JVM code
@@ -73,12 +76,13 @@ jobs:
     needs: static-analysis
     runs-on: ubuntu-latest
     steps:
-      - uses: sigmabeta/sage/.github/actions/setup@v6
+      - uses: sigmabeta/sage/.github/actions/setup@v7
         with:
           cache-url: ${{ vars.GRADLE_CACHE_URL }}
           cache-user: ${{ secrets.GRADLE_CACHE_USER || 'ci' }}
           cache-password: ${{ secrets.GRADLE_CACHE_PASSWORD }}
           cache-encryption-key: ${{ secrets.GRADLE_ENCRYPTION_KEY }}
+          lfs: 'false'
       # Every module's JVM unit tests (root `hostTest` aggregates them); Paparazzi has its own job.
       - name: Run host tests
         run: ./gradlew hostTest --continue --build-cache --no-daemon --max-workers=4
@@ -100,7 +104,7 @@ jobs:
     needs: static-analysis
     runs-on: ubuntu-latest
     steps:
-      - uses: sigmabeta/sage/.github/actions/setup@v6
+      - uses: sigmabeta/sage/.github/actions/setup@v7
         with:
           cache-url: ${{ vars.GRADLE_CACHE_URL }}
           cache-user: ${{ secrets.GRADLE_CACHE_USER || 'ci' }}
@@ -118,12 +122,13 @@ jobs:
     needs: static-analysis
     runs-on: ubuntu-latest
     steps:
-      - uses: sigmabeta/sage/.github/actions/setup@v6
+      - uses: sigmabeta/sage/.github/actions/setup@v7
         with:
           cache-url: ${{ vars.GRADLE_CACHE_URL }}
           cache-user: ${{ secrets.GRADLE_CACHE_USER || 'ci' }}
           cache-password: ${{ secrets.GRADLE_CACHE_PASSWORD }}
           cache-encryption-key: ${{ secrets.GRADLE_ENCRYPTION_KEY }}
+          lfs: 'false'
       # Release-variant lint — lints the shippable config (minify/proguard, release manifest). Runs
       # secret-free: with no google-services.json the release variant compiles against the Noop perf
       # backend and pulls no Firebase (checkShouldIncludeFirebase() in apps/android/build.gradle.kts).
@@ -139,24 +144,22 @@ jobs:
     needs: static-analysis
     runs-on: ubuntu-latest
     steps:
-      - uses: sigmabeta/sage/.github/actions/setup@v6
+      - uses: sigmabeta/sage/.github/actions/setup@v7
         with:
           cache-url: ${{ vars.GRADLE_CACHE_URL }}
           cache-user: ${{ secrets.GRADLE_CACHE_USER || 'ci' }}
           cache-password: ${{ secrets.GRADLE_CACHE_PASSWORD }}
           cache-encryption-key: ${{ secrets.GRADLE_ENCRYPTION_KEY }}
-      # Debug build only — no signing/google-services secrets needed. The signed release APK/bundle is
-      # built and published to Google Play by the release workflow (release.yml).
-      - name: Assemble debug APK
-        run: ./gradlew :apps:android:assembleDebug --build-cache --no-daemon --max-workers=4
-      # The benchmark variant has sources of its own (Fixture bindings, restore receiver) that no other
-      # job compiles. Compile only; the minified benchmark APK is built when measuring.
-      - name: Compile benchmark sources
-        run: ./gradlew :apps:android:compileBenchmarkKotlin --build-cache --no-daemon --max-workers=4
-      # The :benchmark test module (Scenarios, driver glue). Compile only: nothing assembles the minified APK
-      # or runs on a device in CI. Its ktlint and detekt run in the static-analysis job with every module's.
-      - name: Compile benchmark test module
-        run: ./gradlew :benchmark:compileBenchmarkKotlin --build-cache --no-daemon --max-workers=4
+          lfs: 'false'
+      # Debug build only — no signing/google-services secrets needed; the signed release APK/bundle is
+      # built and published to Google Play by the release workflow (release.yml). One Gradle invocation
+      # for all three: assembleDebug, plus compile-only builds of the benchmark variant (its own Fixture
+      # bindings and restore receiver) and of the :benchmark test module (Scenarios, driver glue) —
+      # sources no other job compiles. A second `./gradlew` would pay the configuration again. Nothing
+      # assembles the minified benchmark APK or runs on a device in CI, and both modules' ktlint and
+      # detekt run in the static-analysis job with every module's.
+      - name: Assemble debug APK and compile benchmark sources
+        run: ./gradlew :apps:android:assembleDebug :apps:android:compileBenchmarkKotlin :benchmark:compileBenchmarkKotlin --build-cache --no-daemon --max-workers=4
       - uses: actions/upload-artifact@v4
         with:
           name: debug-apk

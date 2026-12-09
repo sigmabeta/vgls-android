@@ -60,10 +60,10 @@ jobs:
             exit 1
           fi
 
-      # Checkout, Java and Gradle setup from SAGE's shared setup action, pinned at v6; its defaults
+      # Checkout, Java and Gradle setup from SAGE's shared setup action, pinned at v7; its defaults
       # check out full history and tags, which the release version code (SAGE_RELEASE) needs. No
       # cache-url or credentials: the release builds below don't use the remote build cache.
-      - uses: sigmabeta/sage/.github/actions/setup@v6
+      - uses: sigmabeta/sage/.github/actions/setup@v7
         with:
           # The commit CI verified, not the branch tip at the time this run starts.
           ref: ${{ github.event.workflow_run.head_sha || github.sha }}
