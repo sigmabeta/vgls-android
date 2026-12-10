@@ -21,3 +21,11 @@ internal inline fun <T> traceSection(name: String, block: () -> T): T {
 object VglsPdfRenderTrace : PdfRenderTrace {
     override fun <T> around(block: () -> T): T = traceSection(TraceSections.PDF_RENDER_PAGE) { block() }
 }
+
+/**
+ * Wraps each viewer region decode in the [TraceSections.PDF_RENDER_REGION] section the benchmark reads.
+ * One call is one region, however many Pages the region touches.
+ */
+object VglsPdfRegionTrace : PdfRenderTrace {
+    override fun <T> around(block: () -> T): T = traceSection(TraceSections.PDF_RENDER_REGION) { block() }
+}

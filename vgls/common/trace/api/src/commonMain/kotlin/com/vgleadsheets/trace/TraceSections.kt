@@ -9,7 +9,7 @@ object TraceSections {
     /** One whole page rendered to a bitmap (sheet thumbnails and list cards, via the Coil decoder). */
     const val PDF_RENDER_PAGE = "VGLS.PdfRenderPage"
 
-    /** One viewer region (a zoomable tile) rendered to a bitmap. */
+    /** One viewer region decode, covering every Page the region touches. */
     const val PDF_RENDER_REGION = "VGLS.PdfRenderRegion"
 
     /** [com.vgleadsheets.composables.subs.PdfThumbnail]'s composition. */
