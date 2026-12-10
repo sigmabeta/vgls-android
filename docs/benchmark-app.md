@@ -187,8 +187,8 @@ change the others' ids or order.
   one page, so 60% clears half a page plus touch slop without overshooting. Toward the end, then five back.
   After **every** stroke the page the description names must be the expected one; a stroke that snapped back, or moved
   two pages, fails the Scenario. At the end of each cycle the position must equal the start exactly. Three cycles.
-- **Sections**: `VGLS.PdfRenderPage`, `VGLS.PdfRenderRegion` and `VGLS.CrossfadeSheet`. Reset clears the in-memory
-  image cache before every iteration, so rendering occurs inside the measured window.
+- **Sections**: `VGLS.PdfRenderRegion` (the viewer's own: one section per region decode, covering every Page the region
+  touches). Reset clears the in-memory image cache before every iteration, so rendering occurs inside the measured window.
 - **The 10 s play record** (the viewer saves a play after ten seconds): it is a database write, undone by the reset
   before the next iteration (and the viewer's timer is not running at the start of an iteration, since the reset kills
   its activity).

@@ -263,13 +263,11 @@ internal object VglsScenarios {
                 pagingControlsGate.observe(System.nanoTime() / NANOS_PER_MILLI, barsHidden)
             },
         ),
-        // The seed's unmeasured pass pages through every page and back (see seed), then reset clears the
-        // in-memory caches, so each iteration renders again. The 10 s play record is undone by reset.
-        traceSections = listOf(
-            TraceSections.PDF_RENDER_PAGE,
-            TraceSections.PDF_RENDER_REGION,
-            TraceSections.CROSSFADE_SHEET,
-        ),
+        // The viewer draws each tile through SAGE's region decoder, so a region decode is the only PDF
+        // section it emits. The seed's unmeasured pass pages through every page and back (see seed), then
+        // reset clears the in-memory caches, so each iteration renders again. The 10 s play record is
+        // undone by reset.
+        traceSections = listOf(TraceSections.PDF_RENDER_REGION),
         gesture = { cycles -> pageThroughSong(cycles) },
         // The first page slides into place after it appears (the bars hide, the image lands), so its position
         // must hold still before it becomes the start every cycle is checked against.
