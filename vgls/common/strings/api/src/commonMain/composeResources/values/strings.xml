@@ -99,6 +99,7 @@
     <string name="settings_sheet_color_light">Light</string>
     <string name="settings_sheet_color_dark">Dark</string>
     <string name="settings_sheet_color_gentle">Gentle</string>
+    <string name="settings_label_sheets_scroll_freely">Sheets scroll freely in portrait</string>
     <string name="settings_label_licenses">Open-source Licenses</string>
     <string name="settings_label_website">VGLeadSheets.com</string>
     <string name="settings_label_igdb">IGDB</string>

@@ -11,6 +11,7 @@ import com.vgleadsheets.repository.history.SongHistoryRepository
 import com.vgleadsheets.repository.history.UserContentGenerator
 import com.vgleadsheets.repository.history.UserContentMigrator
 import com.vgleadsheets.settings.display.SheetColorManager
+import com.vgleadsheets.settings.display.SheetScrollManager
 import com.vgleadsheets.settings.display.ThemeManager
 import com.vgleadsheets.strings.VglsStringId
 import com.vgleadsheets.viewmodel.list.VglsListViewModel
@@ -55,6 +56,7 @@ class MenuViewModel(
     private val generalSettingsManager: GeneralSettingsManager,
     private val debugSettingsManager: DebugSettingsManager,
     private val sheetColorManager: SheetColorManager,
+    private val sheetScrollManager: SheetScrollManager,
     private val themeManager: ThemeManager,
     private val userContentGenerator: UserContentGenerator,
     private val userContentMigrator: UserContentMigrator,
@@ -82,6 +84,7 @@ class MenuViewModel(
             is Action.ClearUsageClicked -> onClearUsageClicked()
             is Action.ClearSheetsClicked -> onClearSheetsClicked()
             is Action.KeepScreenOnClicked -> onKeepScreenOnClicked()
+            is Action.ScrollFreelyInPortraitClicked -> onScrollFreelyInPortraitClicked()
             is Action.WebsiteLinkClicked -> onWebsiteLinkClicked()
             is Action.IgdbClicked -> onIgdbClicked()
             is Action.PrivacyLinkClicked -> onPrivacyLinkClicked()
@@ -160,6 +163,11 @@ class MenuViewModel(
     private fun onKeepScreenOnClicked() {
         val oldValue = internalUiState.value.keepScreenOn ?: return
         generalSettingsManager.setKeepScreenOn(!oldValue)
+    }
+
+    private fun onScrollFreelyInPortraitClicked() {
+        val oldValue = internalUiState.value.scrollFreelyInPortrait ?: return
+        sheetScrollManager.setScrollFreelyInPortrait(!oldValue)
     }
 
     private fun onDropdownExpandClicked(settingId: String) {
@@ -247,6 +255,7 @@ class MenuViewModel(
         fetchKeepScreenOn()
         fetchThemeMode()
         fetchSheetColorMode()
+        fetchScrollFreelyInPortrait()
         fetchAppInfo()
         fetchShouldShowDebug()
         fetchDebugShouldUseFakeApi()
@@ -293,6 +302,15 @@ class MenuViewModel(
             .sheetColorModeFlow()
             .onEach { mode ->
                 updateState { it.copy(sheetColorMode = mode) }
+            }
+            .runInBackground()
+    }
+
+    private fun fetchScrollFreelyInPortrait() {
+        sheetScrollManager
+            .scrollFreelyInPortraitFlow()
+            .onEach { value ->
+                updateState { it.copy(scrollFreelyInPortrait = value) }
             }
             .runInBackground()
     }

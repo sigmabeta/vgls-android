@@ -25,6 +25,7 @@ data class State(
     val sheetDbClearStatus: LCE<Unit> = LCE.Uninitialized,
     val usageDbClearStatus: LCE<Unit> = LCE.Uninitialized,
     val keepScreenOn: Boolean? = null,
+    val scrollFreelyInPortrait: Boolean? = null,
     val themeMode: ThemeMode = ThemeMode.DEFAULT,
     val sheetColorMode: SheetColorMode = SheetColorMode.LIGHT,
     // settingId of the single currently-expanded dropdown, or null if all are collapsed.
@@ -53,6 +54,7 @@ data class State(
         keepScreenOn(stringProvider),
         themeDropdown(stringProvider),
         sheetColorsDropdown(stringProvider),
+        sheetsScrollFreelyInPortrait(stringProvider),
         sectionHeader(stringProvider.getString(VglsStringId.SECTION_HEADER_SETTINGS_DATA)),
         clearUsageHistory(stringProvider),
         clearSheetDb(stringProvider),
@@ -248,6 +250,13 @@ data class State(
         SheetColorMode.DARK -> VglsStringId.SETTINGS_SHEET_COLOR_DARK
         SheetColorMode.GENTLE -> VglsStringId.SETTINGS_SHEET_COLOR_GENTLE
     }
+
+    private fun sheetsScrollFreelyInPortrait(stringProvider: StringProvider) = CheckableListModel(
+        name = stringProvider.getString(VglsStringId.SETTINGS_LABEL_SHEETS_SCROLL_FREELY),
+        clickAction = Action.ScrollFreelyInPortraitClicked,
+        settingId = VglsStringId.SETTINGS_LABEL_SHEETS_SCROLL_FREELY.name,
+        checked = scrollFreelyInPortrait,
+    )
 
     private fun licenses(stringProvider: StringProvider) = SingleTextListModel(
         name = stringProvider.getString(VglsStringId.SETTINGS_LABEL_LICENSES),
