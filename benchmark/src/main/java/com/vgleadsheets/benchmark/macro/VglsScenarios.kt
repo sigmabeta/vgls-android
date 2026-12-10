@@ -226,10 +226,10 @@ internal object VglsScenarios {
 
     /**
      * One stroke's length as a share of the strip's gesture area (its width minus the gesture margins
-     * on both sides, 80% of the screen). Calibrated on the old pager, where a no-fling drag of 30 to 49%
-     * of a page turned exactly one. Once paging lands, the strip snaps one page per swipe in portrait:
-     * past half a page, or a fling. A UiAutomator swipe flings, so half a page per stroke turns exactly
-     * one, exactly as before. Re-check it on a device.
+     * on both sides, 80% of the screen). In portrait the strip pages: it follows the swipe and settles
+     * on the next Page, the previous one or back, past half a page of travel or a fling, so half a page
+     * per stroke turns exactly one, and a UiAutomator swipe flings. Calibrated on the old pager, where
+     * a no-fling drag of 30 to 49% of a page turned exactly one. Re-check it on a device.
      */
     private const val PAGING_STROKE_PERCENT = 0.5f
 

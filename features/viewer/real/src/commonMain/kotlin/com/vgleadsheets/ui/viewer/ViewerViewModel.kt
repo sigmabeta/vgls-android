@@ -5,6 +5,7 @@ import androidx.lifecycle.viewModelScope
 import com.vgleadsheets.appcomm.VglsAction
 import com.vgleadsheets.repository.SongRepository
 import com.vgleadsheets.repository.history.SongHistoryRepository
+import com.vgleadsheets.settings.display.SheetScrollManager
 import com.vgleadsheets.urlinfo.UrlInfoProvider
 import com.vgleadsheets.viewmodel.VglsViewModel
 import dev.zacsweers.metro.Assisted
@@ -42,7 +43,6 @@ import net.sigmabeta.sage.list.DelayManager
 import net.sigmabeta.sage.logging.Hatchet
 import net.sigmabeta.sage.settings.GeneralSettingsManager
 import net.sigmabeta.sage.ui.StringProvider
-import com.vgleadsheets.settings.display.SheetScrollManager
 import com.vgleadsheets.wakelocks.WakeLockManager
 
 @AssistedInject
