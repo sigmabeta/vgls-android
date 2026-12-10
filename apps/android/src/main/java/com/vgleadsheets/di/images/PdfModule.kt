@@ -1,6 +1,7 @@
 package com.vgleadsheets.di.images
 
 import com.vgleadsheets.downloader.SheetDownloader
+import com.vgleadsheets.pdf.VglsPdfRegionTrace
 import dev.zacsweers.metro.BindingContainer
 import dev.zacsweers.metro.ContributesTo
 import dev.zacsweers.metro.Provides
@@ -22,5 +23,6 @@ object PdfModule {
     ): DocumentRegionDecoderSource = PdfRendererDocumentRegionDecoderFactory(
         fileSource = sheetDownloader,
         dispatcher = sageDispatchers.computation,
+        trace = VglsPdfRegionTrace,
     )
 }
