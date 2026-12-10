@@ -68,6 +68,11 @@ class RemasteredActivity : ComponentActivity() {
         printDisplayDetails()
 
         val windowInsetController = WindowInsetsControllerCompat(window, window.decorView)
+        // API 30 and below otherwise spend the user's first touch re-showing the hidden bars (and consume
+        // it), so a swipe meant to turn the viewer's page would do nothing. Swipe-to-reveal is the
+        // default from API 31 up; asking for it here makes older versions behave the same.
+        windowInsetController.systemBarsBehavior =
+            WindowInsetsControllerCompat.BEHAVIOR_SHOW_TRANSIENT_BARS_BY_SWIPE
 
         setupNavEventListener()
         handleLaunchLink(savedInstanceState)

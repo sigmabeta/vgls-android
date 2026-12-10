@@ -24,6 +24,10 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.painter.Painter
 import androidx.compose.ui.layout.ContentScale
+import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.role
+import androidx.compose.ui.semantics.semantics
 import coil3.compose.LocalPlatformContext
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.LocalInspectionMode
@@ -144,13 +148,14 @@ private fun BoxScope.Content(
         scope
     )
 
-    val bgModifier = modifier.bgModifier()
+    // The label lives on this container so every state below carries it, not only a rendered Page.
+    val sheetModifier = modifier.bgModifier().sheetLabel(contentDescription)
     val contentColorFilter = LocalSheetColorMode.current.contentColorFilter
 
     if (simulateError) {
         Box(
             contentAlignment = Alignment.Center,
-            modifier = bgModifier.fillMaxSize()
+            modifier = sheetModifier.fillMaxSize()
         ) {
             ErrorState(
                 pdfConfigByIdWithSize,
@@ -201,14 +206,14 @@ private fun BoxScope.Content(
 
     Crossfade(
         targetState = painterState,
-        modifier = bgModifier
+        modifier = sheetModifier
             .align(Alignment.Center),
     ) { state ->
         when (state) {
             is AsyncImagePainter.State.Success -> {
                 Image(
                     painter = state.painter,
-                    contentDescription = contentDescription,
+                    contentDescription = null,
                     contentScale = sheetContentScale,
                     modifier = sheetImageModifier,
                     colorFilter = contentColorFilter,
@@ -221,7 +226,7 @@ private fun BoxScope.Content(
                     // Keep the last good render on screen until the new one arrives.
                     Image(
                         painter = previous,
-                        contentDescription = contentDescription,
+                        contentDescription = null,
                         contentScale = sheetContentScale,
                         modifier = sheetImageModifier,
                         colorFilter = contentColorFilter,
@@ -246,7 +251,7 @@ private fun BoxScope.Content(
                     // Keep the last good render on screen until the new one arrives.
                     Image(
                         painter = previous,
-                        contentDescription = contentDescription,
+                        contentDescription = null,
                         contentScale = sheetContentScale,
                         modifier = sheetImageModifier,
                         colorFilter = contentColorFilter,
@@ -279,6 +284,21 @@ private fun rememberDebounced(value: PdfConfigById, delayMs: Long): PdfConfigByI
 
 @Composable
 private fun Modifier.bgModifier(): Modifier = background(LocalSheetColorMode.current.paperColor)
+
+/**
+ * Announces this Sheet with [description], whatever the image behind it is doing: the label sits on the
+ * container, so the placeholder and the error state carry it too, not just a rendered Page. The
+ * viewer's page strip and the benchmark read that label, so it must not come and go with a load.
+ */
+private fun Modifier.sheetLabel(description: String?): Modifier =
+    if (description == null) {
+        this
+    } else {
+        semantics {
+            contentDescription = description
+            role = Role.Image
+        }
+    }
 
 @Composable
 private fun BoxScope.withSize(
