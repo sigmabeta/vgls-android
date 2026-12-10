@@ -37,6 +37,7 @@ kotlin {
                 implementation(libs.metrox.viewmodel)
                 implementation(libs.metrox.viewmodel.compose)
                 implementation(projects.vgls.common.strings.api)
+                implementation(projects.vgls.common.settings.display.real)
                 implementation(libs.sage.common.di)
                 implementation(projects.vgls.android.images.api)
             }

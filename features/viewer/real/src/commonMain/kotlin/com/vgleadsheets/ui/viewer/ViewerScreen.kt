@@ -56,8 +56,9 @@ import net.sigmabeta.sage.ui.vector
  * The sheet viewer, the same on Android and desktop: every Page of the Sheet in SAGE's page strip,
  * with the previous/next Turn buttons over it.
  *
- * - The strip pans, zooms, and Turns on the arrow and page keys; its Focused page is recorded in
- *   [ViewerState.focusedPage], and it opens on that Page.
+ * - The strip pans, zooms, and Turns on the arrow and page keys; in portrait it pages one Page per
+ *   swipe unless [ViewerState.scrollFreelyInPortrait] is on, when it scrolls freely. Its Focused page
+ *   is recorded in [ViewerState.focusedPage], and it opens on that Page.
  * - Tapping the Sheet shows the app bars. Back and Escape leave the viewer.
  * - The Turn buttons respond to taps only, so a drag that starts on one still scrolls the strip. They
  *   fade on the view-model's timer, look disabled when no Turn is possible that way, and are hidden
@@ -174,6 +175,7 @@ private fun BoxScope.SheetStrip(
         onTap = { actionSink.sendAction(Action.ScreenClicked) },
         modifier = Modifier.fillMaxSize(),
         pageDescription = { page -> sheet.pageDescription(page, strings) },
+        snapToPages = !state.scrollFreelyInPortrait,
     )
 
     TurnButtons(strip, state, actionSink)

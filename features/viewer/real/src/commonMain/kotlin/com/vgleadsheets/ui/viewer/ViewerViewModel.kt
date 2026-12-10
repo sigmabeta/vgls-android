@@ -5,6 +5,7 @@ import androidx.lifecycle.viewModelScope
 import com.vgleadsheets.appcomm.VglsAction
 import com.vgleadsheets.repository.SongRepository
 import com.vgleadsheets.repository.history.SongHistoryRepository
+import com.vgleadsheets.settings.display.SheetScrollManager
 import com.vgleadsheets.urlinfo.UrlInfoProvider
 import com.vgleadsheets.viewmodel.VglsViewModel
 import dev.zacsweers.metro.Assisted
@@ -51,6 +52,7 @@ class ViewerViewModel(
     private val songHistoryRepository: SongHistoryRepository,
     private val urlInfoProvider: UrlInfoProvider,
     private val generalSettingsManager: GeneralSettingsManager,
+    private val sheetScrollManager: SheetScrollManager,
     private val wakeLockManager: WakeLockManager,
     override val hatchet: Hatchet,
     override val analytics: Analytics,
@@ -128,6 +130,7 @@ class ViewerViewModel(
         fetchUrlInfo()
         checkAltSelectionStatus(id)
         checkScreenOnSetting()
+        checkScrollFreelySetting()
         startScreenOnManagement()
     }
 
@@ -210,6 +213,16 @@ class ViewerViewModel(
         generalSettingsManager
             .getKeepScreenOn()
             .onEach { keepScreenOn -> updateKeepScreencOn(keepScreenOn) }
+            .flowOn(scheduler.dispatchers.disk)
+            .launchIn(viewModelScope)
+    }
+
+    private fun checkScrollFreelySetting() {
+        sheetScrollManager
+            .scrollFreelyInPortraitFlow()
+            .onEach { scrollFreelyInPortrait ->
+                updateState { it.copy(scrollFreelyInPortrait = scrollFreelyInPortrait) }
+            }
             .flowOn(scheduler.dispatchers.disk)
             .launchIn(viewModelScope)
     }

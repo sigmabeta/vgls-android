@@ -44,6 +44,7 @@ internal fun MenuScreenLoading(
 private fun menuScreenState(stringProvider: StringProvider): State {
     val screenState = State(
         keepScreenOn = true,
+        scrollFreelyInPortrait = true,
         appInfo = appInfo(),
         debugClickCount = 0,
         shouldShowDebug = true,

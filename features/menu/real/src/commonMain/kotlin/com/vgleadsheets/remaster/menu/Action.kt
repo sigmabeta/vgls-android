@@ -12,6 +12,7 @@ sealed class Action : SageAction() {
     data object ClearUsageClicked : Action()
     data object ClearSheetsClicked : Action()
     data object KeepScreenOnClicked : Action()
+    data object ScrollFreelyInPortraitClicked : Action()
     data object LicensesLinkClicked : Action()
     data object WebsiteLinkClicked : Action()
     data object IgdbClicked : Action()

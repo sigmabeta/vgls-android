@@ -182,8 +182,9 @@ change the others' ids or order.
   screen opens and the page buttons 1 s after that; nothing in the accessibility tree says so, so `ViewerControlsGate`
   waits until the system bars have been out of the tree for 1.5 s, or 4 s after the wait began if they never read as
   hidden. Measuring starts after that.
-- **Gesture**: five no-fling strokes of 0.5 (of the 80% of the screen width left by the gesture margins, so 40% of a
-  page: on a phone 30 to 49% turned exactly one page, and past 50% turned two) toward the end, then five back.
+- **Gesture**: five no-fling strokes of 0.75 of the 80% of the screen width left by the gesture margins, so 60% of a
+  portrait page. The strip pages: a drag turns one page once it passes half a page, and one drag never moves more than
+  one page, so 60% clears half a page plus touch slop without overshooting. Toward the end, then five back.
   After **every** stroke the page the description names must be the expected one; a stroke that snapped back, or moved
   two pages, fails the Scenario. At the end of each cycle the position must equal the start exactly. Three cycles.
 - **Sections**: `VGLS.PdfRenderPage`, `VGLS.PdfRenderRegion` and `VGLS.CrossfadeSheet`. Reset clears the in-memory
