@@ -21,6 +21,8 @@ data class ViewerState(
     val focusedPage: Int = 0,
     val buttonsVisible: Boolean = true,
     val keepScreenOn: Boolean? = null,
+    /** When true, the page strip scrolls freely in portrait instead of snapping one page per swipe. */
+    val scrollFreelyInPortrait: Boolean = false,
     val isZoomedIn: Boolean = false,
     val isAltSelected: LCE<Boolean> = LCE.Uninitialized,
     val isSongHistoryEntryRecorded: Boolean = false,

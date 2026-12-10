@@ -42,6 +42,7 @@ import net.sigmabeta.sage.list.DelayManager
 import net.sigmabeta.sage.logging.Hatchet
 import net.sigmabeta.sage.settings.GeneralSettingsManager
 import net.sigmabeta.sage.ui.StringProvider
+import com.vgleadsheets.settings.display.SheetScrollManager
 import com.vgleadsheets.wakelocks.WakeLockManager
 
 @AssistedInject
@@ -51,6 +52,7 @@ class ViewerViewModel(
     private val songHistoryRepository: SongHistoryRepository,
     private val urlInfoProvider: UrlInfoProvider,
     private val generalSettingsManager: GeneralSettingsManager,
+    private val sheetScrollManager: SheetScrollManager,
     private val wakeLockManager: WakeLockManager,
     override val hatchet: Hatchet,
     override val analytics: Analytics,
@@ -128,6 +130,7 @@ class ViewerViewModel(
         fetchUrlInfo()
         checkAltSelectionStatus(id)
         checkScreenOnSetting()
+        checkScrollFreelySetting()
         startScreenOnManagement()
     }
 
@@ -210,6 +213,16 @@ class ViewerViewModel(
         generalSettingsManager
             .getKeepScreenOn()
             .onEach { keepScreenOn -> updateKeepScreencOn(keepScreenOn) }
+            .flowOn(scheduler.dispatchers.disk)
+            .launchIn(viewModelScope)
+    }
+
+    private fun checkScrollFreelySetting() {
+        sheetScrollManager
+            .scrollFreelyInPortraitFlow()
+            .onEach { scrollFreelyInPortrait ->
+                updateState { it.copy(scrollFreelyInPortrait = scrollFreelyInPortrait) }
+            }
             .flowOn(scheduler.dispatchers.disk)
             .launchIn(viewModelScope)
     }
