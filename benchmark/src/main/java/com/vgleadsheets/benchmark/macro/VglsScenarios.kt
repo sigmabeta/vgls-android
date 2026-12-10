@@ -226,12 +226,12 @@ internal object VglsScenarios {
 
     /**
      * One stroke's length as a share of the strip's gesture area (its width minus the gesture margins
-     * on both sides, 80% of the screen). In portrait the strip pages: it follows the swipe and settles
-     * on the next Page, the previous one or back, past half a page of travel or a fling, so half a page
-     * per stroke turns exactly one, and a UiAutomator swipe flings. Calibrated on the old pager, where
-     * a no-fling drag of 30 to 49% of a page turned exactly one. Re-check it on a device.
+     * on both sides, 80% of the screen): 0.75 is 60% of the screen, and in portrait, where a Page is
+     * the screen's width, 60% of a Page minus touch slop. The stroke is a no-fling drag, so the strip
+     * decides on distance alone: it Turns once the drag passes half a Page, and one drag moves at most
+     * one Page, so overshooting half a Page is safe. Re-check it on a device.
      */
-    private const val PAGING_STROKE_PERCENT = 0.5f
+    private const val PAGING_STROKE_PERCENT = 0.75f
 
     private val pagingControlsGate = ViewerControlsGate()
 
