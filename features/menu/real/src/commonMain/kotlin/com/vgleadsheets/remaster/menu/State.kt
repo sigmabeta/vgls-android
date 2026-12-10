@@ -51,9 +51,10 @@ data class State(
     override fun toListItems(stringProvider: StringProvider): List<ListModel> = listOfNotNull(
         checkVglsForUpdates(stringProvider),
         sectionHeader(stringProvider.getString(VglsStringId.SECTION_HEADER_SETTINGS_DISPLAY)),
-        keepScreenOn(stringProvider),
         themeDropdown(stringProvider),
         sheetColorsDropdown(stringProvider),
+        sectionHeader(stringProvider.getString(VglsStringId.SECTION_HEADER_SETTINGS_SHEET_VIEWER)),
+        keepScreenOn(stringProvider),
         sheetsScrollFreelyInPortrait(stringProvider),
         sectionHeader(stringProvider.getString(VglsStringId.SECTION_HEADER_SETTINGS_DATA)),
         clearUsageHistory(stringProvider),
