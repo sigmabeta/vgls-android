@@ -21,9 +21,10 @@ sageDesktopApp {
 }
 
 // --- Packaging: compose.desktop.application (jpackage) --------------------------------------------
-// The desktop release installers (.deb/.rpm/.msi/.dmg), built by .github/workflows/github-release.yml
-// on a tag push. jpackage can only build the format for the OS it runs on, and VGLS has no native
-// code, so every OS packages natively on its own runner — no cross-compile step, no prebuilt natives.
+// The desktop release installers (.deb/.rpm/.msi/.dmg), built by .github/workflows/release.yml on a
+// tag and by .github/workflows/nightly.yml from `main` every night. jpackage can only build the format
+// for the OS it runs on, and VGLS has no native code, so every OS packages natively on its own runner —
+// no cross-compile step, no prebuilt natives.
 // `createDistributable` (the JRE-bundled app image) also runs in CI, so the image assembles on every
 // change, not just at release time.
 compose.desktop {
@@ -46,10 +47,12 @@ compose.desktop {
                 org.jetbrains.compose.desktop.application.dsl.TargetFormat.Msi,
                 org.jetbrains.compose.desktop.application.dsl.TargetFormat.Dmg,
             )
-            // Lowercase, and what the installer file names are built from.
-            packageName = "vgleadsheets"
-            // No packageVersion: sage.desktop.app sets it from the latest git tag's numeric part
-            // (jpackage's version fields reject a prerelease suffix, so 2.3.0-beta01 packages as 2.3.0).
+            // Lowercase, and what the installer file names are built from. A nightly is a separate
+            // app, so it installs beside the release. Reading the switch is safe while configuring: it
+            // never reads git.
+            packageName = if (sageAppVersion.nightly.get()) "vgleadsheets-nightly" else "vgleadsheets"
+            // No packageVersion: sage.desktop.app sets it from the build's version — the release tag's
+            // numeric part, or a nightly's date as YY.M.D in jpackage's version shape.
             // Bundle the full JDK runtime rather than a module-inferred subset, so a reflection or
             // service-loader dependency can't fail only in the packaged app.
             includeAllModules = true
