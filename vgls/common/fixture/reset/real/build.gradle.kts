@@ -11,7 +11,7 @@ dependencies {
     testImplementation(projects.vgls.common.fixture.api)
     testImplementation(projects.vgls.common.fixture.database.real)
     testImplementation(projects.vgls.common.fixture.real)
-    testImplementation(projects.vgls.android.database.real)
+    testImplementation(projects.vgls.common.database.real)
     testImplementation(libs.sqlite.bundled)
     testImplementation(libs.junit4)
 }

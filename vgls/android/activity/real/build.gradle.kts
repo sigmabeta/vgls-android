@@ -10,16 +10,16 @@ dependencies {
     implementation(libs.androidx.core.splash)
 
     implementation(projects.vgls.android.icons.real)
-    implementation(projects.vgls.android.images.real)
-    implementation(projects.vgls.android.nav.real)
+    implementation(projects.vgls.common.images.real)
+    implementation(projects.vgls.common.nav.real)
     implementation(libs.sage.android.first.content)
     implementation(libs.sage.common.ui.composables)
     implementation(libs.sage.common.ui.perfCompose)
     implementation(libs.sage.android.ui.themes)
-    implementation(projects.vgls.android.pdf.api)
-    implementation(projects.vgls.android.scaffold.real)
-    implementation(projects.vgls.android.ui.components.api)
-    implementation(projects.vgls.android.ui.theme.api)
+    implementation(projects.vgls.common.pdf.api)
+    implementation(projects.vgls.common.scaffold.real)
+    implementation(projects.vgls.common.ui.components.api)
+    implementation(projects.vgls.common.ui.theme.api)
 
     // ThemeMode.darkOverride for the system bar icons.
     implementation(libs.sage.common.settings.general)

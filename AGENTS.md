@@ -28,7 +28,7 @@ Android (minSdk 26 / compileSdk 37) and desktop JVM (`:apps:jvm`).
 
 - **Navigation is Voyager** (`cafe.adriel.voyager`), not AndroidX Navigation
   (removed). There is no `NavHost`/`NavBackStackEntry`/`SavedStateHandle`. Screens are
-  Voyager `Screen`s; `vgls/android/scaffold`'s `VglsScreens.kt` maps a route string
+  Voyager `Screen`s; `vgls/common/scaffold`'s `VglsScreens.kt` maps a route string
   (`Destination`) to a `Screen` via `screenForRoute`, and `NavViewModel` drives the
   `Navigator` off the `SageEvent` bus. Screen args are passed to assisted VM factories
   as typed values.
@@ -42,8 +42,8 @@ Android (minSdk 26 / compileSdk 37) and desktop JVM (`:apps:jvm`).
   hoist to `commonMain` incrementally.
 
 - **Module layout** — `<root>:<platform>:<domain>:<layer>`:
-  - roots: `:apps:{android,jvm}` (the two entry points), `:vgls:common:*` +
-    `:vgls:android:*` (shared library modules), `:features:*` (one per screen).
+  - roots: `:apps:{android,jvm}` (the two entry points), `:vgls:common:*` (the shared KMP
+    library modules), `:vgls:android:*` (Android-only libraries), `:features:*` (one per screen).
   - layers: `:api` (interfaces/models/route types, KMP), `:real` (production impl),
     `:fake` (test/alt doubles + desktop stubs), `:di` (Metro `@Provides` wiring —
     `sage.jvm`/`sage.android` + `sage.di`, or `sage.kmp` + `metro` when the wiring must
@@ -56,7 +56,7 @@ Android (minSdk 26 / compileSdk 37) and desktop JVM (`:apps:jvm`).
     device from the same files. See its README.
 
 - **List rows render through SAGE's `:common:ui:composables`**; VGLS's own rows/images are
-  registered in `VglsRenderers` (`vgls/android/ui/components/api`, installed with `ProvideVglsRenderers`).
+  registered in `VglsRenderers` (`vgls/common/ui/components/api`, installed with `ProvideVglsRenderers`).
 
 - **The `sage/` submodule** provides the base infrastructure every module builds on:
   `AppScope`/DI, coroutines (`SageDispatchers`), logging (`Hatchet`), base UI

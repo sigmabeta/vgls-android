@@ -5,7 +5,7 @@ plugins {
 dependencies {
     api(projects.vgls.common.fixture.api)
     api(projects.vgls.common.fixture.real)
-    implementation(projects.vgls.android.database.real)
+    implementation(projects.vgls.common.database.real)
     implementation(libs.room.runtime)
     implementation(libs.sqlite.bundled)
     implementation(libs.kotlinx.coroutines.core)

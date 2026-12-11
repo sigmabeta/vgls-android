@@ -12,6 +12,6 @@
 ## Module facts
 
 - **Plugin:** `sage.jvm`; **Target:** JVM; **Source set:** `src/main/kotlin`.
-- **Dependencies:** `:vgls:common:fixture:api` and `:real` (`api`), `:vgls:android:database:real` (the Room
+- **Dependencies:** `:vgls:common:fixture:api` and `:real` (`api`), `:vgls:common:database:real` (the Room
   entities), Room runtime, bundled SQLite, coroutines. JUnit 4 and PDFBox in tests.
 - **Check:** `./gradlew :vgls:common:fixture:database:real:test`.
