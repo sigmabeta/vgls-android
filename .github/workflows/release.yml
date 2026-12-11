@@ -90,6 +90,24 @@ jobs:
           else
             echo "No GOOGLE_SERVICES_JSON secret; building without Firebase."
           fi
+      # The play block sets artifactDir, so publishReleaseBundle uploads a prebuilt bundle and does
+      # not build one: with no .aab there it reports NO-SOURCE and succeeds having uploaded nothing.
+      # Build the bundle in its own Gradle run (the publish task has no dependency to order it by),
+      # and refuse to go on without exactly one.
+      - name: Build the release bundle
+        env:
+          UPLOAD_KEY: ${{ secrets.UPLOAD_KEY }}
+          UPLOAD_KEYPASS: ${{ secrets.UPLOAD_KEYPASS }}
+        run: ./gradlew :apps:android:bundleRelease --no-daemon --max-workers=4
+      - name: Check that there is one bundle to upload
+        run: |
+          shopt -s nullglob
+          bundles=(apps/android/build/outputs/bundle/release/*.aab)
+          if [ "${#bundles[@]}" -ne 1 ]; then
+            echo "::error::Expected one release bundle, found ${#bundles[@]}"
+            exit 1
+          fi
+          ls -l "${bundles[0]}"
       - name: Publish the bundle to the Play beta track
         env:
           # beta only: promoting to production is promote.yml's separate, deliberate step.
