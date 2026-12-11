@@ -45,7 +45,7 @@ jobs:
     # doesn't reach a called workflow, so the metadata URL is passed again; secrets are listed one by one.
     permissions:
       contents: read
-    uses: sigmabeta/sage/.github/workflows/static-analysis.yml@v13
+    uses: sigmabeta/sage/.github/workflows/static-analysis.yml@v14
     with:
       env: VGM_METADATA_URL=https://metadata.sebacloud.org/
       cache-url: ${{ vars.GRADLE_CACHE_URL }}
@@ -62,7 +62,7 @@ jobs:
     needs: static-analysis
     runs-on: ubuntu-latest
     steps:
-      - uses: sigmabeta/sage/.github/actions/setup@v13
+      - uses: sigmabeta/sage/.github/actions/setup@v14
         with:
           cache-url: ${{ vars.GRADLE_CACHE_URL }}
           cache-user: ${{ secrets.GRADLE_CACHE_USER || 'ci' }}
@@ -80,7 +80,7 @@ jobs:
     needs: static-analysis
     runs-on: ubuntu-latest
     steps:
-      - uses: sigmabeta/sage/.github/actions/setup@v13
+      - uses: sigmabeta/sage/.github/actions/setup@v14
         with:
           cache-url: ${{ vars.GRADLE_CACHE_URL }}
           cache-user: ${{ secrets.GRADLE_CACHE_USER || 'ci' }}
@@ -108,7 +108,7 @@ jobs:
     needs: static-analysis
     runs-on: ubuntu-latest
     steps:
-      - uses: sigmabeta/sage/.github/actions/setup@v13
+      - uses: sigmabeta/sage/.github/actions/setup@v14
         with:
           cache-url: ${{ vars.GRADLE_CACHE_URL }}
           cache-user: ${{ secrets.GRADLE_CACHE_USER || 'ci' }}
@@ -126,7 +126,7 @@ jobs:
     needs: static-analysis
     runs-on: ubuntu-latest
     steps:
-      - uses: sigmabeta/sage/.github/actions/setup@v13
+      - uses: sigmabeta/sage/.github/actions/setup@v14
         with:
           cache-url: ${{ vars.GRADLE_CACHE_URL }}
           cache-user: ${{ secrets.GRADLE_CACHE_USER || 'ci' }}
@@ -148,7 +148,7 @@ jobs:
     needs: static-analysis
     runs-on: ubuntu-latest
     steps:
-      - uses: sigmabeta/sage/.github/actions/setup@v13
+      - uses: sigmabeta/sage/.github/actions/setup@v14
         with:
           cache-url: ${{ vars.GRADLE_CACHE_URL }}
           cache-user: ${{ secrets.GRADLE_CACHE_USER || 'ci' }}

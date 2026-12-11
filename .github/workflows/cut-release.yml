@@ -26,7 +26,7 @@ jobs:
     permissions:
       contents: write
       actions: read
-    uses: sigmabeta/sage/.github/workflows/release-cut.yml@v13
+    uses: sigmabeta/sage/.github/workflows/release-cut.yml@v14
     with:
       version: ${{ inputs.version }}
       ci-workflow: ci.yml

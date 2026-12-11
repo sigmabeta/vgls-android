@@ -55,7 +55,7 @@ jobs:
     permissions:
       contents: write
       actions: read
-    uses: sigmabeta/sage/.github/workflows/release-publish.yml@v13
+    uses: sigmabeta/sage/.github/workflows/release-publish.yml@v14
     with:
       artifact-pattern: 'release-*'
 
@@ -68,7 +68,7 @@ jobs:
       # No cache-url or credentials, as before: the bundle is built from scratch from the tag's
       # commit, so what ships does not depend on the cache's contents. Full history and tags are
       # what the release versioning reads.
-      - uses: sigmabeta/sage/.github/actions/setup@v13
+      - uses: sigmabeta/sage/.github/actions/setup@v14
       - name: Write Google Play release notes
         env:
           VERSION: ${{ github.ref_name }}
