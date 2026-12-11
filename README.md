@@ -35,6 +35,7 @@ Builds without a `google-services.json` leave out Firebase and work without one.
 
 | Document | Covers |
 |----------|--------|
+| [Website](https://sigmabeta.github.io/vgls-android/) | The app's landing page, built from `docs/` with MkDocs (`mkdocs serve` to preview) |
 | [Benchmarks](docs/benchmark-app.md) | Device scroll and startup benchmarks and the offline benchmark build |
 | [Benchmark module](benchmark/README.md) | The on-device benchmark module and its Scenarios |
 | [Decisions](docs/adr/) | Architecture decision records |
