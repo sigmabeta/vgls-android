@@ -57,7 +57,7 @@ class UpdatesViewModel(
 
     private fun generateUpdates(): LCE.Content<List<AppUpdate>> = LCE.Content(
             data = listOf(
-                AppUpdate.VERSION_2_3_1,
+                AppUpdate.VERSION_2_3_2,
                 AppUpdate.VERSION_2_2_1,
                 AppUpdate.VERSION_2_2_0,
                 AppUpdate.VERSION_2_1_0,

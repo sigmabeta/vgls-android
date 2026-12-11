@@ -78,12 +78,17 @@ jobs:
           cache-password: ${{ secrets.cache-password }}
           cache-encryption-key: ${{ secrets.cache-encryption-key }}
       # Optional Firebase: with the secret set the release variant compiles against the real perf
-      # backend; without it, against the Noop one (checkShouldIncludeFirebase()).
-      - name: Write google-services.json (if the secret is set)
+      # backend; without it, against the Noop one (checkShouldIncludeFirebase()). A nightly never
+      # gets it: its applicationId ends in .nightly, which has no client in google-services.json,
+      # and the Google Services plugin fails the build on a package it can't match.
+      - name: Write google-services.json (release only, if the secret is set)
         env:
           GOOGLE_SERVICES_JSON: ${{ secrets.google-services-json }}
+          MODE: ${{ inputs.mode }}
         run: |
-          if [ -n "$GOOGLE_SERVICES_JSON" ]; then
+          if [ "$MODE" != release ]; then
+            echo "Nightly build; building without Firebase."
+          elif [ -n "$GOOGLE_SERVICES_JSON" ]; then
             printf '%s' "$GOOGLE_SERVICES_JSON" > apps/android/google-services.json
             echo "Firebase on."
           else

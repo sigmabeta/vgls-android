@@ -91,9 +91,9 @@ data class AppUpdate(
             )
         )
 
-        val VERSION_2_3_1 = AppUpdate(
-            versionCode = 23001,
-            versionName = "2.3.1",
+        val VERSION_2_3_2 = AppUpdate(
+            versionCode = 23002,
+            versionName = "2.3.2",
             releaseDate = "December 11, 2026",
             changes = listOf(
                 "Reimplemented the fullscreen sheet viewer; should work better on various screen sizes.",
