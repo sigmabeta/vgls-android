@@ -83,6 +83,9 @@ scripts/ci/verify.sh                    # the full CI-mirroring suite (see below
   rest), and collates logs/reports/APK under `build/verification/` with a pass/fail
   summary. Run it before any `git push`, and only push if it reports `OVERALL: PASS`.
   `scripts/ci/verify.sh --list` / `--skip-apps` / `--rerun` / `<task-name>…` scope it.
+- Desktop installers (deb/rpm/msi/dmg) and the signed release APK come from
+  `.github/workflows/github-release.yml` on a version tag push; local `createDistributable` /
+  `packageDmg` with `-Pvgls.jvm.jpackageJdk=<JDK with jpackage>` if the Gradle JDK lacks it.
 - Both **detekt and ktlint** gate commit/push — run both (verify.sh does).
 - Kotlin and Android lint warnings, and Gradle deprecations, fail the build
   (`warningsAsErrors` and `org.gradle.warning.mode=fail` in `gradle.properties`). Fix the cause;
