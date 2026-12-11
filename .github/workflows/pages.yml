@@ -3,6 +3,9 @@ name: Deploy GitHub Pages
 # Builds the MkDocs Material landing site (docs/) and publishes it to GitHub Pages.
 # Deploys from the release branch (what is live on the Play production track), not from beta.
 # Requires repo Settings > Pages > Source = "GitHub Actions" (one-time).
+#
+# docs/download.md is generated here from the published GitHub Releases, so the download links follow
+# each release without a commit; the GitHub Release workflow dispatches this workflow after publishing.
 
 on:
   push:
@@ -43,6 +46,15 @@ jobs:
 
       - name: Install MkDocs Material
         run: pip install -r requirements.txt
+
+      # Regenerate the download page from the published GitHub Releases before the build, so its links
+      # always point at the newest stable and prerelease. Nothing is committed: the page exists only in
+      # the site artifact. scripts/ci/gen-download-page.sh prints the no-releases page (Play plus
+      # build-from-source) and exits 0 when the repo has no Releases yet.
+      - name: Generate the download page
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: bash scripts/ci/gen-download-page.sh > docs/download.md
 
       - name: Build site
         run: mkdocs build --strict

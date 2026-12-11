@@ -14,7 +14,9 @@ name: CI
 # push. Absent (fork PRs, or before the secrets are added) → read-only, build still works. No variable
 # → no remote cache.
 #
-# Scope: no native code (so the setup installs no NDK/CMake), no js() target, no jpackage installers.
+# Scope: no native code (so the setup installs no NDK/CMake), no js() target. The desktop app's
+# jpackage installers are built by .github/workflows/github-release.yml on a tag; the shared-build job
+# below assembles the app image (createDistributable) to prove it still packages.
 
 on:
   pull_request:
@@ -67,10 +69,12 @@ jobs:
           cache-password: ${{ secrets.GRADLE_CACHE_PASSWORD }}
           cache-encryption-key: ${{ secrets.GRADLE_ENCRYPTION_KEY }}
           lfs: 'false'
-      # Compiles the desktop/JVM target. assembleDebug does NOT build it, so an android-only leak in
-      # commonMain would otherwise slip through — this catches it cheaply.
-      - name: Compile shared JVM code
-        run: ./gradlew :apps:jvm:classes --build-cache --no-daemon --max-workers=4
+      # Builds the desktop/JVM target, and the jpackage app image with it. assembleDebug does NOT build
+      # the JVM target, so an android-only leak in commonMain would otherwise slip through; assembling
+      # the distributable also keeps the packaging config (compose.desktop nativeDistributions) honest on
+      # every change rather than only at release time.
+      - name: Compile shared JVM code and assemble the desktop app image
+        run: ./gradlew :apps:jvm:createDistributable --build-cache --no-daemon --max-workers=4
 
   host-test:
     needs: static-analysis

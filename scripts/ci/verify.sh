@@ -14,8 +14,10 @@
 #   - CI's android-lint job (`:apps:android:lintRelease`) isn't a separate task here, but `apk-release`
 #     compiles the same release variant; run `./gradlew :apps:android:lintRelease` for the lint checks.
 #   - The Google Play publish path is not mirrored here (needs the Play + upload-signing secrets); it's
-#     a separate CI workflow (.github/workflows/release.yml). `shared-build` (:apps:jvm:classes) compiles
-#     the desktop/JVM target — cheap insurance against android-only leaks in commonMain.
+#     a separate CI workflow (.github/workflows/release.yml), as are the desktop installers and the
+#     GitHub Release (.github/workflows/github-release.yml). `shared-build` (:apps:jvm:createDistributable)
+#     compiles the desktop/JVM target and assembles its jpackage app image — cheap insurance against
+#     android-only leaks in commonMain, and against a broken nativeDistributions config.
 #
 # The on-device `device-ui` and `device-startup` tasks (scripts/benchmark/device-{ui,startup}.sh) are NOT part
 # of CI and are opt-in via --device-ui / --device-startup: each builds the minified benchmark APK, runs it on
@@ -60,7 +62,7 @@ VERIFY_TASKS=(
   "detekt|gradle|detekt --continue"
   "screenshot|gradle|:vgls:android:ui:previews:real:verifyPaparazziDebug --continue"
   "host-test|gradle|hostTest --continue"
-  "shared-build|gradle|:apps:jvm:classes"
+  "shared-build|gradle|:apps:jvm:createDistributable"
   # The benchmark variant's own sources (Fixture bindings, restore receiver); the minified APK is not built.
   "benchmark-compile|gradle|:apps:android:compileBenchmarkKotlin"
   # The :benchmark test module (Scenarios and the device driver glue). Its ktlint and detekt run in the two

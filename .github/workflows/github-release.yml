@@ -1,0 +1,302 @@
+name: GitHub Release
+
+# Tag-triggered release: builds the desktop installers (Linux .deb/.rpm, Windows .msi, macOS .dmg) plus
+# the signed release APK and its R8 mapping, publishes them to a GitHub Release via the built-in
+# GITHUB_TOKEN (no PAT), and refreshes the download page.
+#
+# Cutting a release:
+#
+#   git switch beta && git pull
+#   git tag -a 2.3.0 -m "Release 2.3.0"      # or 2.3.0-beta01 / 2.4.0-rc1
+#   git push origin 2.3.0
+#
+# The tag push runs this workflow. A tag containing alpha/beta/rc publishes as a prerelease; every other
+# tag is a stable release. Pushing a tag is the whole process — the Release and the download page follow.
+#
+# workflow_dispatch exercises the build jobs only; publish is gated to tag refs, so a manual run never
+# creates a Release. Use it to smoke-test packaging without burning a version number.
+#
+# What it builds:
+#   desktop-linux    .deb + .rpm   (ubuntu-latest, jpackage; needs fakeroot/binutils/rpm)
+#   desktop-windows  .msi          (windows-latest, jpackage + WiX v3, set up below)
+#   desktop-macos    .dmg          (macos-latest, arm64, UNSIGNED — see below)
+#   android-apk      release APK   (upload-key signed) + the R8 mapping that retraces its crashes
+#
+# VGLS has no native code, so unlike an app that bundles emulator cores, each OS packages natively on its
+# own runner — there is no cross-compile job and no prebuilt-natives property.
+#
+# Two version strings, on purpose:
+#   - The installer's embedded package version (deb/rpm Version, msi ProductVersion, and the name jpackage
+#     gives the file) is the tag's NUMERIC prefix only: 2.3.0-beta01 packages as 2.3.0. Those fields
+#     reject a prerelease suffix. apps/jvm takes it from sage.desktop.app, which reads the latest tag;
+#     nothing passes it on the command line.
+#   - The published asset names carry the FULL tag (vgleadsheets-2.3.0-beta01-arm64.dmg), because the
+#     download page links what a human has to pick out of a list of files.
+#
+# The macOS .dmg ships unsigned: Gatekeeper warns on first open (right-click → Open, or
+# `xattr -dr com.apple.quarantine /Applications/vgleadsheets.app`). Developer-ID signing and
+# notarization are a TODO.
+#
+# The APK here is signed with the Play upload key (UPLOAD_KEY/UPLOAD_KEYPASS, the same secrets release.yml
+# uses). Under Play App Signing, Play re-signs its builds with a different key, so this APK and a
+# Play-installed copy can't update each other. Sideloading is an alternative to Play, not an upgrade
+# path onto it. A tag build's version code also carries the tag-run branch digit (7), below Play's
+# beta (8) and release (9) builds of the same version.
+on:
+  push:
+    tags: ['[0-9]+.[0-9]+*'] # e.g. 2.3.0, 2.3.0-beta01
+  workflow_dispatch:
+
+concurrency:
+  group: github-release-${{ github.ref }}
+  cancel-in-progress: false # never cancel an in-flight publish
+
+env:
+  # Android release variants take the git version only when this is exactly 'true'; without it every
+  # build is 0.0.0-dev (SAGE's app versioning), which is what a tag-push release must not ship. It also
+  # gives the release APK collector a real version name to put in its file names.
+  SAGE_RELEASE: 'true'
+  # vgm-metadata server for IGDB cover art (apps/*/build.gradle.kts → vgmMetadataUrl()). Public and
+  # read-only from the app's side, so not a secret. Never pass the server's admin token to a build: it
+  # would ship inside the APK and the desktop launcher's --java-options. ci.yml and release.yml set it too.
+  VGM_METADATA_URL: https://metadata.sebacloud.org/
+  # Remote Gradle build cache at the GRADLE_CACHE_URL repository variable (sage.settings turns it on
+  # when set): anonymous read always; push needs CI + the user/password secrets.
+  GRADLE_CACHE_URL: ${{ vars.GRADLE_CACHE_URL }}
+  GRADLE_CACHE_USER: ${{ secrets.GRADLE_CACHE_USER || 'ci' }}
+  GRADLE_CACHE_PASSWORD: ${{ secrets.GRADLE_CACHE_PASSWORD }}
+
+jobs:
+  desktop-linux:
+    runs-on: ubuntu-latest
+    steps:
+      # lfs: 'false' — no Paparazzi golden is read here. android-native: 'false' — nothing on this job
+      # builds native code. Temurin 21 from the setup action ships jpackage itself.
+      - uses: sigmabeta/sage/.github/actions/setup@v9
+        with:
+          android-native: 'false'
+          lfs: 'false'
+          cache-url: ${{ vars.GRADLE_CACHE_URL }}
+          cache-user: ${{ secrets.GRADLE_CACHE_USER || 'ci' }}
+          cache-password: ${{ secrets.GRADLE_CACHE_PASSWORD }}
+          cache-encryption-key: ${{ secrets.GRADLE_ENCRYPTION_KEY }}
+      # fakeroot + binutils: jpackage's .deb step. rpm: jpackage's .rpm step (rpmbuild).
+      - name: Install jpackage packaging tools (.deb / .rpm)
+        run: sudo apt-get update && sudo apt-get install -y fakeroot binutils rpm
+      - name: Build Linux installers (.deb / .rpm)
+        run: ./gradlew :apps:jvm:packageDeb :apps:jvm:packageRpm --build-cache --no-daemon --max-workers=4
+      # jpackage writes its real error to a log file, not stdout — surface it so a failure is diagnosable.
+      - name: Show jpackage logs on failure
+        if: failure()
+        run: |
+          find apps/jvm/build/compose/logs -name '*.txt' -print -exec cat {} \; 2>/dev/null \
+            || echo "no jpackage logs found"
+      # jpackage names the files by the numeric package version; relabel with the full tag, e.g.
+      # vgleadsheets-2.3.0-beta01-amd64.deb. The embedded Version stays numeric (those fields reject a
+      # prerelease suffix), so the full name only lives in the filename.
+      - name: Label installers with the full version name
+        env:
+          VERSION_NAME: ${{ github.ref_name }}
+        run: |
+          d=apps/jvm/build/compose/binaries/main
+          mv "$d"/deb/*.deb "$d/deb/vgleadsheets-${VERSION_NAME}-amd64.deb"
+          mv "$d"/rpm/*.rpm "$d/rpm/vgleadsheets-${VERSION_NAME}-x86_64.rpm"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: release-linux
+          # Installers are already compressed — skip artifact re-compression (the zip wrapper is
+          # unavoidable, but there's no gain). The published Release assets are the raw files.
+          compression-level: 0
+          path: |
+            apps/jvm/build/compose/binaries/main/deb/*.deb
+            apps/jvm/build/compose/binaries/main/rpm/*.rpm
+
+  desktop-windows:
+    runs-on: windows-latest
+    steps:
+      - uses: sigmabeta/sage/.github/actions/setup@v9
+        with:
+          android-native: 'false'
+          lfs: 'false'
+          cache-url: ${{ vars.GRADLE_CACHE_URL }}
+          cache-user: ${{ secrets.GRADLE_CACHE_USER || 'ci' }}
+          cache-password: ${{ secrets.GRADLE_CACHE_PASSWORD }}
+          cache-encryption-key: ${{ secrets.GRADLE_ENCRYPTION_KEY }}
+      # jpackage's .msi step shells out to WiX v3. windows-latest preinstalls it (the choco `wixtoolset`
+      # package tracks v3.x), so the install is a no-op safety net for future images that might drop it.
+      # No --version pin: pinning a patch older than the preinstalled one makes choco fail as a downgrade.
+      #
+      # Also export WIX_PATH. Compose desktop's own WiX bootstrap (configureWix) reaches into the ROOT
+      # project's layout when WIX_PATH is unset — a hard Gradle Isolated Projects violation that fails
+      # this job (only Windows evaluates that code path, so every other job passes). Pointing it at the
+      # installed WiX v3 bin/ (which has candle.exe/light.exe, and which Compose prepends to jpackage's
+      # PATH) makes it skip that bootstrap.
+      - name: Ensure WiX Toolset (v3) + expose WIX_PATH to Compose
+        shell: pwsh
+        run: |
+          choco install wixtoolset -y --no-progress
+          $candidates = @()
+          if ($env:WIX) {
+            $candidates += (Join-Path $env:WIX 'candle.exe')
+            $candidates += (Join-Path $env:WIX 'bin\candle.exe')
+          }
+          $candidates += "${env:ProgramFiles(x86)}\WiX Toolset v3*\bin\candle.exe"
+          $candidates += "$env:ProgramFiles\WiX Toolset v3*\bin\candle.exe"
+          $candle = $candidates |
+            ForEach-Object { Get-Item $_ -ErrorAction SilentlyContinue } |
+            Select-Object -First 1 -ExpandProperty FullName
+          if (-not $candle) {
+            $cmd = Get-Command candle.exe -ErrorAction SilentlyContinue
+            if ($cmd) { $candle = $cmd.Source }
+          }
+          if (-not $candle) { throw "WiX v3 candle.exe not found; cannot package the .msi" }
+          $wixBin = Split-Path $candle -Parent
+          "WIX_PATH=$wixBin" | Out-File -FilePath $env:GITHUB_ENV -Append
+          Write-Host "WiX bin: $wixBin"
+      - name: Build Windows installer (.msi)
+        shell: bash
+        run: ./gradlew :apps:jvm:packageMsi --build-cache --no-daemon --max-workers=4
+      - name: Show jpackage logs on failure
+        if: failure()
+        shell: bash
+        run: |
+          find apps/jvm/build/compose/logs -name '*.txt' -print -exec cat {} \; 2>/dev/null \
+            || echo "no jpackage logs found"
+      - name: Label installer with the full version name
+        shell: bash
+        env:
+          VERSION_NAME: ${{ github.ref_name }}
+        run: |
+          d=apps/jvm/build/compose/binaries/main/msi
+          mv "$d"/*.msi "$d/vgleadsheets-${VERSION_NAME}-x64.msi"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: release-windows
+          compression-level: 0 # .msi is already compressed
+          path: apps/jvm/build/compose/binaries/main/msi/*.msi
+
+  desktop-macos:
+    runs-on: macos-latest
+    steps:
+      - uses: sigmabeta/sage/.github/actions/setup@v9
+        with:
+          android-native: 'false'
+          lfs: 'false'
+          cache-url: ${{ vars.GRADLE_CACHE_URL }}
+          cache-user: ${{ secrets.GRADLE_CACHE_USER || 'ci' }}
+          cache-password: ${{ secrets.GRADLE_CACHE_PASSWORD }}
+          cache-encryption-key: ${{ secrets.GRADLE_ENCRYPTION_KEY }}
+      # macos-latest is Apple Silicon, so the .dmg (and the bundled JRE) is arm64. Ships unsigned:
+      # Gatekeeper warns on first open. Developer-ID signing + notarization are a TODO.
+      - name: Build macOS installer (.dmg)
+        run: ./gradlew :apps:jvm:packageDmg --build-cache --no-daemon --max-workers=4
+      - name: Show jpackage logs on failure
+        if: failure()
+        run: |
+          find apps/jvm/build/compose/logs -name '*.txt' -print -exec cat {} \; 2>/dev/null \
+            || echo "no jpackage logs found"
+      - name: Label installer with the full version name
+        env:
+          VERSION_NAME: ${{ github.ref_name }}
+        run: |
+          d=apps/jvm/build/compose/binaries/main/dmg
+          mv "$d"/*.dmg "$d/vgleadsheets-${VERSION_NAME}-arm64.dmg"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: release-macos
+          compression-level: 0 # .dmg is already compressed
+          path: apps/jvm/build/compose/binaries/main/dmg/*.dmg
+
+  android-apk:
+    runs-on: ubuntu-latest
+    steps:
+      # Release signing — without these the APK is debug-signed (apps/android/build.gradle.kts falls
+      # back to the committed development keystore), which must never ship as a release asset.
+      - name: Check signing secrets
+        env:
+          UPLOAD_KEY: ${{ secrets.UPLOAD_KEY }}
+          UPLOAD_KEYPASS: ${{ secrets.UPLOAD_KEYPASS }}
+        run: |
+          if [ -z "$UPLOAD_KEY" ] || [ -z "$UPLOAD_KEYPASS" ]; then
+            echo "::error::UPLOAD_KEY/UPLOAD_KEYPASS are not set; refusing to build a development-signed release."
+            exit 1
+          fi
+      - uses: sigmabeta/sage/.github/actions/setup@v9
+        with:
+          lfs: 'false'
+          cache-url: ${{ vars.GRADLE_CACHE_URL }}
+          cache-user: ${{ secrets.GRADLE_CACHE_USER || 'ci' }}
+          cache-password: ${{ secrets.GRADLE_CACHE_PASSWORD }}
+          cache-encryption-key: ${{ secrets.GRADLE_ENCRYPTION_KEY }}
+      # Optional Firebase: with the secret set the release variant compiles against the real perf
+      # backend; without it, against the Noop one (checkShouldIncludeFirebase()).
+      - name: Write google-services.json (if the secret is set)
+        env:
+          GOOGLE_SERVICES_JSON: ${{ secrets.GOOGLE_SERVICES_JSON }}
+        run: |
+          if [ -n "$GOOGLE_SERVICES_JSON" ]; then
+            printf '%s' "$GOOGLE_SERVICES_JSON" > apps/android/google-services.json
+            echo "Firebase on."
+          else
+            echo "No GOOGLE_SERVICES_JSON secret; building without Firebase."
+          fi
+      # SAGE's collector assembles the release variant and copies its APK(s) to
+      # apps/android/build/outputs/release-apks/, named <prefix>-<version>-<abi>.apk. VGLS has no ABI
+      # splits, so there is one universal APK.
+      - name: Assemble and name the release APK
+        env:
+          UPLOAD_KEY: ${{ secrets.UPLOAD_KEY }}
+          UPLOAD_KEYPASS: ${{ secrets.UPLOAD_KEYPASS }}
+        run: ./gradlew :apps:android:collectReleaseApks --build-cache --no-daemon --max-workers=4
+      - uses: actions/upload-artifact@v4
+        with:
+          name: release-apks
+          compression-level: 0 # APKs (zip-based) are already compressed
+          path: apps/android/build/outputs/release-apks/vgleadsheets-*.apk
+      # R8 mapping: needed to retrace obfuscated crash reports from this build.
+      - uses: actions/upload-artifact@v4
+        with:
+          name: release-mapping
+          path: apps/android/build/outputs/release-apks/vgleadsheets-*-mapping.txt.gz
+
+  publish:
+    needs: [desktop-linux, desktop-windows, desktop-macos, android-apk]
+    runs-on: ubuntu-latest
+    if: startsWith(github.ref, 'refs/tags/') # publish only for tag pushes, not manual branch runs
+    permissions:
+      contents: write # create the Release and upload its assets
+      actions: write # dispatch pages.yml to redeploy the download page
+    steps:
+      # Only the release-* artifacts carry assets; `pattern` keeps any future non-asset upload out.
+      - uses: actions/download-artifact@v4
+        with:
+          path: dist
+          pattern: release-*
+      - name: Collect assets
+        run: |
+          mkdir -p upload
+          find dist -type f \( -name '*.deb' -o -name '*.rpm' -o -name '*.msi' -o -name '*.dmg' -o -name '*.apk' \
+            -o -name '*-mapping.txt.gz' \) \
+            -exec cp {} upload/ \;
+          echo "Assets to publish:"; ls -la upload
+          [ -n "$(ls -A upload)" ] || { echo "ERROR: no staged artifacts"; exit 1; }
+      # alpha/beta/rc tags ship as prereleases; notes are auto-generated from commits.
+      - name: Publish GitHub Release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          PRERELEASE=""
+          case "${{ github.ref_name }}" in *alpha*|*beta*|*rc*) PRERELEASE="--prerelease" ;; esac
+          gh release create "${{ github.ref_name }}" upload/* \
+            --repo "${{ github.repository }}" \
+            --title "${{ github.ref_name }}" \
+            --generate-notes $PRERELEASE
+          echo "Published: ${{ github.server_url }}/${{ github.repository }}/releases/tag/${{ github.ref_name }}"
+      # The download page is generated at Pages build time from the published Releases, so no branch is
+      # written here and no deploy key is needed: pages.yml regenerates docs/download.md itself. Pages
+      # deploys from the `release` branch (the one live on the Play production track), so dispatch it
+      # there.
+      - name: Refresh the download page
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: gh workflow run pages.yml --ref release --repo "${{ github.repository }}"
