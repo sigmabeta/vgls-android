@@ -298,4 +298,4 @@ jobs:
       - name: Refresh the download page
         env:
           GH_TOKEN: ${{ github.token }}
-        run: gh workflow run pages.yml --ref release
+        run: gh workflow run pages.yml --ref release --repo "${{ github.repository }}"
