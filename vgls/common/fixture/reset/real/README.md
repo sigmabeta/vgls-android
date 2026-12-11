@@ -9,4 +9,4 @@ iteration starts from the same plays, favourites and searches; it reports which 
 
 - **Plugin:** `sage.jvm`; **Target:** JVM; **Source set:** `src/main/kotlin`.
 - **Dependencies:** Room runtime (`api`), coroutines. Tests also use `:vgls:common:fixture:api`, `:real`,
-  `:database:real` and `:vgls:android:database:real`.
+  `:database:real` and `:vgls:common:database:real`.

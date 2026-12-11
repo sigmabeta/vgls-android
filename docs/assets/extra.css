@@ -1,5 +1,5 @@
 /* VGLeadSheets brand accent: the app's purple (md_theme_light_primary #8C33B3 and
-   md_theme_dark_primary #EBB2FF in vgls/android/ui/theme). */
+   md_theme_dark_primary #EBB2FF in vgls/common/ui/theme). */
 
 [data-md-color-scheme="default"] {
   --md-accent-fg-color: #8C33B3;
