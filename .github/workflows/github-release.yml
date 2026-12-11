@@ -72,7 +72,7 @@ jobs:
     steps:
       # lfs: 'false' — no Paparazzi golden is read here. android-native: 'false' — nothing on this job
       # builds native code. Temurin 21 from the setup action ships jpackage itself.
-      - uses: sigmabeta/sage/.github/actions/setup@v9
+      - uses: sigmabeta/sage/.github/actions/setup@v12
         with:
           android-native: 'false'
           lfs: 'false'
@@ -114,7 +114,7 @@ jobs:
   desktop-windows:
     runs-on: windows-latest
     steps:
-      - uses: sigmabeta/sage/.github/actions/setup@v9
+      - uses: sigmabeta/sage/.github/actions/setup@v12
         with:
           android-native: 'false'
           lfs: 'false'
@@ -178,7 +178,7 @@ jobs:
   desktop-macos:
     runs-on: macos-latest
     steps:
-      - uses: sigmabeta/sage/.github/actions/setup@v9
+      - uses: sigmabeta/sage/.github/actions/setup@v12
         with:
           android-native: 'false'
           lfs: 'false'
@@ -221,7 +221,7 @@ jobs:
             echo "::error::UPLOAD_KEY/UPLOAD_KEYPASS are not set; refusing to build a development-signed release."
             exit 1
           fi
-      - uses: sigmabeta/sage/.github/actions/setup@v9
+      - uses: sigmabeta/sage/.github/actions/setup@v12
         with:
           lfs: 'false'
           cache-url: ${{ vars.GRADLE_CACHE_URL }}
