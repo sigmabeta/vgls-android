@@ -4,6 +4,7 @@ import com.vgleadsheets.remaster.home.Action
 import com.vgleadsheets.remaster.home.HomeModule
 import com.vgleadsheets.remaster.home.HomeModuleState
 import com.vgleadsheets.remaster.home.Priority
+import com.vgleadsheets.remaster.home.RandomProvider
 import com.vgleadsheets.repository.ComposerRepository
 import com.vgleadsheets.strings.VglsStringId
 import kotlinx.coroutines.flow.map
@@ -16,9 +17,11 @@ import net.sigmabeta.sage.ui.Icon
 import net.sigmabeta.sage.ui.StringProvider
 import dev.zacsweers.metro.Inject
 
-class MostSongsComposersModule @Inject constructor(
+@Inject
+class MostSongsComposersModule(
     private val composerRepository: ComposerRepository,
     private val stringProvider: StringProvider,
+    private val randomProvider: RandomProvider,
     delayManager: DelayManager,
 ) : HomeModule(
     priority = Priority.LOW,
@@ -31,7 +34,7 @@ class MostSongsComposersModule @Inject constructor(
     @Suppress("MagicNumber")
     override fun state() = composerRepository
         .getMostSongsComposers()
-        .map { it.shuffled().take(10) }
+        .map { it.shuffled(randomProvider.randomFor("MostSongsComposersModule")).take(10) }
         .map { composers ->
             LCE.Content(
                 HomeModuleState(

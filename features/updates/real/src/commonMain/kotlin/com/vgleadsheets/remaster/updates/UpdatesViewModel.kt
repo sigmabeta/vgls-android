@@ -21,7 +21,8 @@ import net.sigmabeta.sage.ui.StringProvider
 
 @ContributesIntoMap(AppScope::class, binding = binding<ViewModel>())
 @ViewModelKey
-class UpdatesViewModel @Inject constructor(
+@Inject
+class UpdatesViewModel(
     override val stringProvider: StringProvider,
     override val analytics: Analytics,
     override val hatchet: Hatchet,
@@ -56,6 +57,7 @@ class UpdatesViewModel @Inject constructor(
 
     private fun generateUpdates(): LCE.Content<List<AppUpdate>> = LCE.Content(
             data = listOf(
+                AppUpdate.VERSION_2_3_0,
                 AppUpdate.VERSION_2_2_1,
                 AppUpdate.VERSION_2_2_0,
                 AppUpdate.VERSION_2_1_0,

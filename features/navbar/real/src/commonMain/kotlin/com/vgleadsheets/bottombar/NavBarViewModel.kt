@@ -20,7 +20,8 @@ import net.sigmabeta.sage.logging.Hatchet
 
 @ContributesIntoMap(AppScope::class, binding = binding<ViewModel>())
 @ViewModelKey
-class NavBarViewModel @Inject constructor(
+@Inject
+class NavBarViewModel(
     override val dispatchers: SageDispatchers,
     override val analytics: Analytics,
     override val delayManager: DelayManager,

@@ -14,20 +14,17 @@ import dev.zacsweers.metro.AssistedInject
 import dev.zacsweers.metro.ContributesIntoMap
 import dev.zacsweers.metrox.viewmodel.ManualViewModelAssistedFactory
 import dev.zacsweers.metrox.viewmodel.ManualViewModelAssistedFactoryKey
-import kotlinx.coroutines.Job
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.Flow
-import kotlinx.coroutines.flow.FlowCollector
-import kotlinx.coroutines.flow.MutableStateFlow
-import kotlinx.coroutines.flow.catch
-import kotlinx.coroutines.flow.debounce
-import kotlinx.coroutines.flow.distinctUntilChanged
-import kotlinx.coroutines.flow.filter
-import kotlinx.coroutines.flow.flatMapLatest
+import kotlinx.coroutines.flow.combine
+import kotlinx.coroutines.flow.emitAll
+import kotlinx.coroutines.flow.flow
+import kotlinx.coroutines.flow.flowOn
 import kotlinx.coroutines.flow.launchIn
-import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.onEach
+import kotlinx.coroutines.flow.onStart
 import kotlinx.coroutines.launch
+import kotlinx.coroutines.withContext
 import net.sigmabeta.sage.analytics.Analytics
 import net.sigmabeta.sage.analytics.AnalyticsScreen
 import net.sigmabeta.sage.appcomm.ActionSink
@@ -36,14 +33,21 @@ import net.sigmabeta.sage.appcomm.EventSink
 import net.sigmabeta.sage.appcomm.LCE
 import net.sigmabeta.sage.appcomm.SageAction
 import net.sigmabeta.sage.appcomm.SageEvent
+import net.sigmabeta.sage.appcomm.asLce
+import net.sigmabeta.sage.appcomm.hasContent
 import net.sigmabeta.sage.coroutines.SageDispatchers
 import net.sigmabeta.sage.debug.ShowDebugProvider
 import net.sigmabeta.sage.di.AppScope
 import net.sigmabeta.sage.list.DelayManager
 import net.sigmabeta.sage.logging.Hatchet
+import net.sigmabeta.sage.search.SearchPipeline
+import net.sigmabeta.sage.search.SearchTimings
+import net.sigmabeta.sage.search.allSettled
+import net.sigmabeta.sage.search.anyHasContent
 import net.sigmabeta.sage.ui.StringProvider
 
-class SearchViewModel @AssistedInject constructor(
+@AssistedInject
+class SearchViewModel(
     override val dispatchers: SageDispatchers,
     override val delayManager: DelayManager,
     override val hatchet: Hatchet,
@@ -56,9 +60,24 @@ class SearchViewModel @AssistedInject constructor(
 ) : VglsViewModel<SearchState>(),
     ActionSink,
     EventSink {
-    private var historyTimer: Job? = null
+    // Debounce, minimum length, cancelling a superseded search, and recording a query once its own
+    // results have settled, however long the search takes.
+    private val pipeline = SearchPipeline(
+        scope = viewModelScope,
+        search = ::searchAll,
+        failure = { _, cause -> SearchResults.failed(cause) },
+        isSettled = { allSettled(it.songs, it.games, it.composers) },
+        hasContent = { anyHasContent(it.songs, it.games, it.composers) },
+        record = ::recordInHistory,
+        timings = SearchTimings(
+            minQueryLength = MINIMUM_LENGTH_QUERY,
+            debounceMillis = DEBOUNCE_THRESHOLD,
+            historyRecordDelayMillis = DURATION_HISTORY_RECORD,
+        ),
+    )
 
-    private val internalResultItemsFlow = MutableStateFlow(initialState().toListItems(stringProvider))
+    /** The trimmed query last typed, to tell a new query from an edit that only changes whitespace. */
+    private var lastTrimmedQuery = ""
 
     override val screenIdentifier = AnalyticsScreen.SEARCH
 
@@ -68,7 +87,7 @@ class SearchViewModel @AssistedInject constructor(
         }
         eventDispatcher.addEventSink(this)
         getSearchHistory()
-        setupSearchInputObservation()
+        observeSubmission()
     }
 
     override fun initialState() = SearchState()
@@ -99,21 +118,6 @@ class SearchViewModel @AssistedInject constructor(
         }
     }
 
-    override fun updateState(updater: (SearchState) -> SearchState) {
-        viewModelScope.launch(scheduler.dispatchers.main) {
-            val oldState = internalUiState.value
-            val newState = updater(oldState)
-
-            internalUiState.value = newState
-            internalResultItemsFlow.value = newState.toListItems(stringProvider)
-        }
-    }
-
-    override fun onCleared() {
-        super.onCleared()
-        stopHistoryTimer()
-    }
-
     private fun onResume() {
         emitEvent(SageEvent.ShowUiChrome)
         emitEvent(SageEvent.HideTopBar)
@@ -125,6 +129,20 @@ class SearchViewModel @AssistedInject constructor(
                 searchQuery = query
             )
         }
+        pipeline.setQuery(query)
+
+        val trimmed = query.trim()
+        if (trimmed == lastTrimmedQuery) return
+        lastTrimmedQuery = trimmed
+
+        // Answer a new query at once rather than after the debounce. Back at the query on screen, its
+        // results are already known; otherwise sections that found something keep it until the new
+        // search answers, and the rest show loading.
+        val submission = pipeline.submission.value
+        when {
+            submission != null && submission.query == trimmed -> showResults(submission.results)
+            trimmed.length >= MINIMUM_LENGTH_QUERY -> showResults(null)
+        }
     }
 
     private fun onSearchHistoryEntryClicked(query: String) {
@@ -134,8 +152,7 @@ class SearchViewModel @AssistedInject constructor(
 
     private fun onSearchClearClicked() {
         updateTextField("")
-        clearQuery()
-        clearResults()
+        startSearch("")
     }
 
     private fun onSongClicked(id: Long) {
@@ -168,8 +185,8 @@ class SearchViewModel @AssistedInject constructor(
     private fun getSearchHistory() {
         updateSearchHistory(LCE.Loading(LOAD_OPERATION_HISTORY))
         searchRepository.getRecentSearches()
-            .onEach { history -> updateSearchHistory(LCE.Content(history)) }
-            .catch { updateSearchHistory(LCE.Error(LOAD_OPERATION_HISTORY, it)) }
+            .asLce(LOAD_OPERATION_HISTORY)
+            .onEach { updateSearchHistory(it) }
             .runInBackground()
     }
 
@@ -177,72 +194,52 @@ class SearchViewModel @AssistedInject constructor(
         textUpdater(newText)
     }
 
-    private fun setupSearchInputObservation() {
-        internalUiState
-            .map { it.searchQuery.trim() }
-            .distinctUntilChanged()
-            .onEach { showLoadingResultsMaybe() }
-            .launchIn(viewModelScope)
-
-        latestQuery()
-            .onEach { query ->
-                if (query.length >= MINIMUM_LENGTH_QUERY) {
-                    startHistoryTimer(query)
-                } else {
+    private fun observeSubmission() {
+        pipeline.submission
+            .onEach { submission ->
+                if (submission == null) {
                     clearResults()
+                } else {
+                    showResults(submission.results)
                 }
             }
             .launchIn(viewModelScope)
-
-        observeSearchInput(
-            searchOperation = {
-                searchRepository.searchGamesCombined(it)
-            },
-            onSearchError = { updateGames(LCE.Error(LOAD_OPERATION_GAMES, it)) },
-            onSearchSuccess = { results -> updateGames(LCE.Content(results)) },
-        )
-
-        observeSearchInput(
-            searchOperation = {
-                searchRepository.searchSongsCombined(it)
-            },
-            onSearchError = { updateSongs(LCE.Error(LOAD_OPERATION_SONGS, it)) },
-            onSearchSuccess = { results -> updateSongs(LCE.Content(results)) },
-        )
-
-        observeSearchInput(
-            searchOperation = {
-                searchRepository.searchComposersCombined(it)
-            },
-            onSearchError = { updateComposers(LCE.Error(LOAD_OPERATION_COMPOSER, it)) },
-            onSearchSuccess = { results -> updateComposers(LCE.Content(results)) },
-        )
     }
 
-    private fun showLoadingResultsMaybe() {
-        val state = internalUiState.value
-
-        if (!state.songResults.containsAnyResults()) {
-            updateSongs(LCE.Loading(LOAD_OPERATION_SONGS))
+    private fun searchAll(query: String): Flow<SearchResults> {
+        val results = combine(
+            section(LOAD_OPERATION_SONGS) { searchRepository.searchSongsCombined(query) },
+            section(LOAD_OPERATION_GAMES) { searchRepository.searchGamesCombined(query) },
+            section(LOAD_OPERATION_COMPOSER) { searchRepository.searchComposersCombined(query) },
+            ::SearchResults,
+        )
+        val possiblyDelayed = if (delayManager.shouldDelay()) {
+            results.onStart { delay(DURATION_DEBUG_DELAY) }
+        } else {
+            results
         }
-
-        if (!state.gameResults.containsAnyResults()) {
-            updateGames(LCE.Loading(LOAD_OPERATION_GAMES))
-        }
-
-        if (!state.composerResults.containsAnyResults()) {
-            updateComposers(LCE.Loading(LOAD_OPERATION_COMPOSER))
-        }
+        return possiblyDelayed.flowOn(dispatchers.disk)
     }
 
-    private fun clearQuery() {
-        hatchet.v("Clearing query")
+    /** One section's results; a failure fails only that section, and only for this query. */
+    private fun <T> section(operation: String, search: () -> Flow<List<T>>): Flow<LCE<List<T>>> =
+        flow { emitAll(search()) }.asLce(operation)
+
+    /** Shows [results]; a section not answered yet keeps rows it already shows, or else shows loading. */
+    private fun showResults(results: SearchResults?) {
         updateState {
             it.copy(
-                searchQuery = "",
+                songResults = it.songResults.until(results?.songs ?: LCE.Loading(LOAD_OPERATION_SONGS)),
+                gameResults = it.gameResults.until(results?.games ?: LCE.Loading(LOAD_OPERATION_GAMES)),
+                composerResults = it.composerResults.until(
+                    results?.composers ?: LCE.Loading(LOAD_OPERATION_COMPOSER)
+                ),
             )
         }
     }
+
+    private fun <T> LCE<List<T>>.until(next: LCE<List<T>>): LCE<List<T>> =
+        if (next is LCE.Loading && hasContent()) this else next
 
     private fun clearResults() {
         hatchet.v("Clearing results")
@@ -255,92 +252,25 @@ class SearchViewModel @AssistedInject constructor(
         }
     }
 
-    private fun startHistoryTimer(query: String) {
-        historyTimer?.cancel()
-        historyTimer = viewModelScope.launch(scheduler.dispatchers.disk) {
-            delay(DURATION_HISTORY_RECORD)
-
-            val state = internalUiState.value
-            val history = state.searchHistory
-            if (history !is LCE.Content) {
-                return@launch
-            }
-
-            val existingQueriesInHistory = history.data.map { it.query }
-
-            if (existingQueriesInHistory.contains(query)) {
-                hatchet.i("Not adding query $query to history because it's already there.")
-                return@launch
-            }
-
-            val anySearchResultsFound = state.composerResults.containsAnyResults() ||
-                state.gameResults.containsAnyResults() ||
-                state.songResults.containsAnyResults()
-
-            if (!anySearchResultsFound) {
-                hatchet.i("Not adding query $query to history because it found no results.")
-                return@launch
-            }
-
-            hatchet.d("Adding query $query to history.")
-            searchRepository.addToSearchHistory(query)
-            historyTimer = null
+    private suspend fun recordInHistory(query: String) = withContext(dispatchers.disk) {
+        val history = internalUiState.value.searchHistory
+        if (history !is LCE.Content) {
+            return@withContext
         }
-    }
 
-    private fun stopHistoryTimer() {
-        if (historyTimer != null) {
-            historyTimer?.cancel()
-            historyTimer = null
+        if (history.data.any { it.query == query }) {
+            hatchet.i("Not adding query $query to history because it's already there.")
+            return@withContext
         }
-    }
 
-    private fun <ModelType> observeSearchInput(
-        searchOperation: suspend (String) -> Flow<List<ModelType>>,
-        onSearchError: suspend FlowCollector<List<ModelType>>.(cause: Throwable) -> Unit,
-        onSearchSuccess: suspend (List<ModelType>) -> Unit,
-    ) {
-        latestQuery()
-            .filter { it.length >= MINIMUM_LENGTH_QUERY }
-            .flatMapLatest(searchOperation)
-            .onEach(onSearchSuccess)
-            .catch(onSearchError)
-            .runInBackground()
+        hatchet.d("Adding query $query to history.")
+        searchRepository.addToSearchHistory(query)
     }
-
-    private fun latestQuery() = internalUiState
-        .map { it.searchQuery.trim() }
-        .distinctUntilChanged()
-        .debounce(DEBOUNCE_THRESHOLD)
 
     private fun updateSearchHistory(searchHistory: LCE<List<SearchHistoryEntry>>) {
         updateState {
             it.copy(
                 searchHistory = searchHistory
-            )
-        }
-    }
-
-    private fun updateSongs(songs: LCE<List<Song>>) {
-        updateState {
-            it.copy(
-                songResults = songs
-            )
-        }
-    }
-
-    private fun updateComposers(composers: LCE<List<Composer>>) {
-        updateState {
-            it.copy(
-                composerResults = composers
-            )
-        }
-    }
-
-    private fun updateGames(games: LCE<List<Game>>) {
-        updateState {
-            it.copy(
-                gameResults = games
             )
         }
     }
@@ -353,17 +283,23 @@ class SearchViewModel @AssistedInject constructor(
         )
     }
 
-    private fun <ItemType> LCE<List<ItemType>>.containsAnyResults(): Boolean {
-        if (this !is LCE.Content) {
-            return false
+    /** What one search found, section by section; each section answers on its own. */
+    private class SearchResults(
+        val songs: LCE<List<Song>>,
+        val games: LCE<List<Game>>,
+        val composers: LCE<List<Composer>>,
+    ) {
+        companion object {
+            fun failed(cause: Throwable) = SearchResults(
+                LCE.Error(LOAD_OPERATION_SONGS, cause),
+                LCE.Error(LOAD_OPERATION_GAMES, cause),
+                LCE.Error(LOAD_OPERATION_COMPOSER, cause),
+            )
         }
-
-        val data = this.data
-        return data.isNotEmpty()
     }
 
     @AssistedFactory
-    @ManualViewModelAssistedFactoryKey(Factory::class)
+    @ManualViewModelAssistedFactoryKey
     @ContributesIntoMap(AppScope::class)
     fun interface Factory : ManualViewModelAssistedFactory {
         fun create(
@@ -373,6 +309,7 @@ class SearchViewModel @AssistedInject constructor(
 
     companion object {
         private const val DURATION_HISTORY_RECORD = 3_000L
+        private const val DURATION_DEBUG_DELAY = 5_000L
 
         internal const val DEBOUNCE_THRESHOLD = 300L
         internal const val MINIMUM_LENGTH_QUERY = 3

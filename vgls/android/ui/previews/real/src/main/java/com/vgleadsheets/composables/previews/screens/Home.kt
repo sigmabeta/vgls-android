@@ -2,11 +2,11 @@ package com.vgleadsheets.composables.previews.screens
 
 import androidx.compose.foundation.isSystemInDarkTheme
 import androidx.compose.runtime.Composable
-import com.vgleadsheets.composables.previews.DevicePreviews
+import net.sigmabeta.sage.testing.screenshot.DevicePreviews
 import com.vgleadsheets.composables.previews.ListScreenPreview
 import com.vgleadsheets.model.IgdbImages
 import com.vgleadsheets.model.generator.FakeModelGenerator
-import com.vgleadsheets.model.generator.StringGenerator
+import net.sigmabeta.sage.ui.StringGenerator
 import com.vgleadsheets.remaster.home.HomeModule
 import com.vgleadsheets.remaster.home.HomeModuleState
 import com.vgleadsheets.remaster.home.ModuleDetails
@@ -131,7 +131,7 @@ private fun sheetModule(modelGenerator: FakeModelGenerator): Pair<ModuleDetails,
                     dataId = song.id,
                     title = song.name,
                     pdfConfigById = PdfConfigById(
-                        songId = song.id,
+                        documentId = song.id,
                         isAltSelected = false,
                         pageNumber = 0,
                         pdfSize = PdfSize.MEDIUM,

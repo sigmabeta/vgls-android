@@ -1,5 +1,6 @@
 package com.vgleadsheets.di.network
 
+import android.content.Context
 import com.vgleadsheets.BuildConfig
 import com.vgleadsheets.network.offlineFailFastPlugin
 import com.vgleadsheets.urlinfo.UrlInfoProvider
@@ -32,7 +33,6 @@ import java.util.Random
 @ContributesTo(AppScope::class)
 object NetworkModule {
     @Provides
-    @SingleIn(AppScope::class)
     @Named("RngSeed")
     fun provideSeed(): Long = SEED_RANDOM_NUMBER_GENERATOR
 
@@ -75,10 +75,15 @@ object NetworkModule {
     @Provides
     @SingleIn(AppScope::class)
     fun provideHttpClient(
+        context: Context,
+        @Named("VglsPdfUrl") pdfBaseUrl: String?,
         appInfo: AppInfo,
         networkStatusProvider: NetworkStatusProvider,
         hatchet: Hatchet,
     ): HttpClient = HttpClient(OkHttp) {
+        engine {
+            config { applyVariantNetworkPolicy(context, pdfBaseUrl) }
+        }
         install(ContentNegotiation) {
             json(Json { ignoreUnknownKeys = true })
         }
@@ -103,12 +108,14 @@ object NetworkModule {
     @SingleIn(AppScope::class)
     @Named("ProbeOkHttp")
     fun provideProbeOkClient(
+        context: Context,
+        @Named("VglsPdfUrl") pdfBaseUrl: String?,
         appInfo: AppInfo,
         @Named("HttpLoggingInterceptor") logger: Interceptor,
     ): OkHttpClient = if (appInfo.isDebug) {
-        OkHttpClient.Builder().addNetworkInterceptor(logger).build()
+        OkHttpClient.Builder().applyVariantNetworkPolicy(context, pdfBaseUrl).addNetworkInterceptor(logger).build()
     } else {
-        OkHttpClient()
+        OkHttpClient.Builder().applyVariantNetworkPolicy(context, pdfBaseUrl).build()
     }
 
     @Provides
@@ -118,9 +125,6 @@ object NetworkModule {
         @Named("ProbeOkHttp") base: OkHttpClient,
         failFast: OkHttpOfflineFailFastInterceptor,
     ): OkHttpClient = base.newBuilder().addInterceptor(failFast).build()
-
-    @Provides
-    fun provideHatchetLogger(hatchet: Hatchet): HatchetOkHttpLogger = HatchetOkHttpLogger(hatchet)
 
     @Provides
     @Named("HttpLoggingInterceptor")

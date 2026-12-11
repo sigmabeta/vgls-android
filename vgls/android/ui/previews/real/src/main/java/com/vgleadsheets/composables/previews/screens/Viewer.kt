@@ -5,12 +5,12 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import net.sigmabeta.sage.appcomm.LCE
 import com.vgleadsheets.bottombar.NavBarVisibility
-import com.vgleadsheets.composables.previews.DevicePreviews
+import net.sigmabeta.sage.testing.screenshot.DevicePreviews
 import com.vgleadsheets.composables.previews.ScreenPreview
 import net.sigmabeta.sage.list.WidthClass
 import com.vgleadsheets.model.Part
 import com.vgleadsheets.model.generator.FakeModelGenerator
-import com.vgleadsheets.model.generator.StringGenerator
+import net.sigmabeta.sage.ui.StringGenerator
 import com.vgleadsheets.scaffold.currentWindowWidthClassSynthetic
 import com.vgleadsheets.topbar.TopBarVisibility
 import com.vgleadsheets.ui.viewer.ViewerScreen
@@ -112,7 +112,7 @@ private fun viewerScreenState(): ViewerState {
     val screenState = ViewerState(
         song = LCE.Content(song),
         partApiId = Part.E.apiId,
-        initialPage = 0,
+        focusedPage = 0,
         buttonsVisible = true,
         isAltSelected = LCE.Content(false),
     )
@@ -122,7 +122,7 @@ private fun viewerScreenState(): ViewerState {
 private fun loadingScreenState() = ViewerState(
     song = LCE.Loading("loadingSong"),
     partApiId = Part.E.apiId,
-    initialPage = 0,
+    focusedPage = 0,
     buttonsVisible = true,
     isAltSelected = LCE.Content(false),
 )

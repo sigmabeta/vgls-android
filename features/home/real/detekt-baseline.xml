@@ -1,0 +1,7 @@
+<?xml version="1.0" ?>
+<SmellBaseline>
+  <ManuallySuppressedIssues/>
+  <CurrentIssues>
+    <ID>LongMethod:HomeModulesTest.kt:HomeModulesTest$private fun combinedOutput: Map&lt;String, HomeModuleState&gt;</ID>
+  </CurrentIssues>
+</SmellBaseline>

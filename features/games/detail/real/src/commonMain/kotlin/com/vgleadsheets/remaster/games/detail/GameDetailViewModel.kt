@@ -27,6 +27,8 @@ import net.sigmabeta.sage.appcomm.EventDispatcher
 import net.sigmabeta.sage.appcomm.LCE
 import net.sigmabeta.sage.appcomm.SageAction
 import net.sigmabeta.sage.appcomm.SageEvent
+import net.sigmabeta.sage.appcomm.asLce
+import net.sigmabeta.sage.appcomm.rethrowIfCancelled
 import net.sigmabeta.sage.coroutines.SageDispatchers
 import net.sigmabeta.sage.debug.ShowDebugProvider
 import net.sigmabeta.sage.di.AppScope
@@ -81,8 +83,8 @@ class GameDetailViewModel(
     private fun fetchGame(gameId: Long) {
         updateGame(LCE.Loading(LOAD_OPERATION_GAME))
         gameRepository.getGame(gameId)
-            .onEach { game -> updateGame(LCE.Content(game)) }
-            .catch { updateGame(LCE.Error(LOAD_OPERATION_GAME, it)) }
+            .asLce(LOAD_OPERATION_GAME)
+            .onEach { updateGame(it) }
             .runInBackground()
     }
 
@@ -90,8 +92,8 @@ class GameDetailViewModel(
         updateSongs(LCE.Loading(LOAD_OPERATION_SONGS))
         songRepository
             .getSongsForGame(gameId)
-            .onEach { songs -> updateSongs(LCE.Content(songs)) }
-            .catch { updateSongs(LCE.Error(LOAD_OPERATION_SONGS, it)) }
+            .asLce(LOAD_OPERATION_SONGS)
+            .onEach { updateSongs(it) }
             .runInBackground()
     }
 
@@ -100,7 +102,10 @@ class GameDetailViewModel(
         internalUiState
             .map { state -> state.songs }
             .map { songs -> songLCEtoComposerLCE(songs) }
-            .catch { updateComposers(LCE.Error(LOAD_OPERATION_COMPOSERS, it)) }
+            .catch {
+                rethrowIfCancelled(it)
+                updateComposers(LCE.Error(LOAD_OPERATION_COMPOSERS, it))
+            }
             .onEach { composersLCE -> updateComposers(composersLCE) }
             .runInBackground()
     }
@@ -126,8 +131,8 @@ class GameDetailViewModel(
         updateIsAvailableOffline(LCE.Loading(LOAD_OPERATION_IS_OFFLINE))
         offlineRepository
             .isOfflineGame(id)
-            .onEach { isOffline -> updateIsAvailableOffline(LCE.Content(isOffline)) }
-            .catch { updateIsAvailableOffline(LCE.Error(LOAD_OPERATION_IS_OFFLINE, it)) }
+            .asLce(LOAD_OPERATION_IS_OFFLINE)
+            .onEach { updateIsAvailableOffline(it) }
             .runInBackground()
     }
 
@@ -135,8 +140,8 @@ class GameDetailViewModel(
         updateIsFavorite(LCE.Loading(LOAD_OPERATION_IS_FAVORITE))
         favoriteRepository
             .isFavoriteGame(id)
-            .onEach { isFavorite -> updateIsFavorite(LCE.Content(isFavorite)) }
-            .catch { updateIsFavorite(LCE.Error(LOAD_OPERATION_IS_FAVORITE, it)) }
+            .asLce(LOAD_OPERATION_IS_FAVORITE)
+            .onEach { updateIsFavorite(it) }
             .runInBackground()
     }
 
@@ -251,7 +256,7 @@ class GameDetailViewModel(
     }
 
     @AssistedFactory
-    @ManualViewModelAssistedFactoryKey(Factory::class)
+    @ManualViewModelAssistedFactoryKey
     @ContributesIntoMap(AppScope::class)
     fun interface Factory : ManualViewModelAssistedFactory {
         fun create(@Assisted idArg: Long): GameDetailViewModel

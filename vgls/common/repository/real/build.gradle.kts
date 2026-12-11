@@ -26,11 +26,18 @@ kotlin {
                 implementation(libs.sage.common.storage.common)
             }
         }
-        // notif is a pure-JVM module with no commonMain variant, so the files using it stay here
-        // (DbUpdater, UpdateManager, OfflineRepository, RandomRepository also use java.* APIs).
+        // DbUpdater, UpdateManager, OfflineRepository and RandomRepository use java.* APIs, so they stay here.
         named("jvmSharedMain") {
             dependencies {
-                implementation(projects.vgls.common.notif.real)
+                implementation(projects.vgls.common.notif.api)
+            }
+        }
+        named("jvmTest") {
+            dependencies {
+                implementation(projects.vgls.common.testing)
+                implementation(kotlin("test"))
+                implementation(libs.kotlinx.coroutines.test)
+                implementation(libs.sage.testing.testSupport)
             }
         }
     }

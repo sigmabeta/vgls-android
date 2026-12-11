@@ -3,7 +3,6 @@ package com.vgleadsheets.di
 import android.app.Application
 import android.content.Context
 import com.vgleadsheets.offline.OfflineDownloader
-import com.vgleadsheets.pdf.subsample.PdfSubsampleSource
 import com.vgleadsheets.remaster.ActivityDependencyInitializer
 import com.vgleadsheets.wakelocks.WakeLockManagerImpl
 import dev.zacsweers.metro.DependencyGraph
@@ -12,7 +11,9 @@ import dev.zacsweers.metro.SingleIn
 import dev.zacsweers.metrox.viewmodel.ViewModelGraph
 import net.sigmabeta.sage.di.AppScope
 import net.sigmabeta.sage.logging.Hatchet
+import net.sigmabeta.sage.pdf.DocumentRegionDecoderSource
 import net.sigmabeta.sage.ui.StringProvider
+import net.sigmabeta.sage.viewmodel.factory.ViewModelFactoryBindings
 
 /**
  * Application-wide Metro dependency graph. Owns every `AppScope`-scoped binding — both for
@@ -24,14 +25,14 @@ import net.sigmabeta.sage.ui.StringProvider
  * constructor injection / the VM multibinding maps and never needs to be named here.
  */
 @SingleIn(AppScope::class)
-@DependencyGraph(AppScope::class)
+@DependencyGraph(AppScope::class, bindingContainers = [ViewModelFactoryBindings::class])
 interface VglsAppGraph : ViewModelGraph {
     // Read by RemasteredActivity (via the ActivityGraph interface VglsApplication implements).
     val hatchet: Hatchet
     val activityDependencyInitializer: ActivityDependencyInitializer
-    val pdfSubsampleSourceFactory: PdfSubsampleSource.Factory
+    val sheetDecoderSource: DocumentRegionDecoderSource
 
-    // Provided as LocalVglsStringProvider at the Compose root (Android + Desktop mirror).
+    // Handed to ProvideVglsRenderers at the Compose root (Android + Desktop mirror).
     val stringProvider: StringProvider
 
     // Concrete impl so VglsApplication can bind/unbind the current Activity for window flags.

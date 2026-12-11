@@ -131,7 +131,7 @@ data class State(
                 )
             ) + data.map { song ->
                 val sourceInfo = PdfConfigById(
-                    songId = song.id,
+                    documentId = song.id,
                     isAltSelected = false,
                     pageNumber = 0,
                     pdfSize = PdfSize.THUMBNAIL,

@@ -1,0 +1,9 @@
+<?xml version="1.0" ?>
+<SmellBaseline>
+  <ManuallySuppressedIssues/>
+  <CurrentIssues>
+    <ID>ComplexCondition:DeepLink.kt:DeepLink$path.isEmpty() || path.any { it == '?' || it == '#' || it.isWhitespace() }</ID>
+    <ID>ReturnCount:DeepLink.kt:DeepLink$fun parse: String?</ID>
+    <ID>ReturnCount:DeepLink.kt:DeepLink$private fun routeIfMatches: String?</ID>
+  </CurrentIssues>
+</SmellBaseline>

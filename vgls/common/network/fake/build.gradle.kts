@@ -15,6 +15,7 @@ kotlin {
                 api(projects.vgls.common.network.api)
                 implementation(projects.vgls.common.model.api)
                 implementation(libs.sage.common.logging)
+                implementation(libs.sage.common.ui.strings)
                 implementation(libs.sage.common.di)
                 implementation(libs.okio)
                 implementation(libs.ktor.client.core)

@@ -2,7 +2,7 @@ package com.vgleadsheets.composables.previews.screens
 
 import androidx.compose.foundation.isSystemInDarkTheme
 import androidx.compose.runtime.Composable
-import com.vgleadsheets.composables.previews.DevicePreviews
+import net.sigmabeta.sage.testing.screenshot.DevicePreviews
 import com.vgleadsheets.composables.previews.ListScreenPreview
 import com.vgleadsheets.remaster.menu.State
 import com.vgleadsheets.scaffold.currentWindowWidthClassSynthetic
@@ -44,6 +44,7 @@ internal fun MenuScreenLoading(
 private fun menuScreenState(stringProvider: StringProvider): State {
     val screenState = State(
         keepScreenOn = true,
+        scrollFreelyInPortrait = true,
         appInfo = appInfo(),
         debugClickCount = 0,
         shouldShowDebug = true,

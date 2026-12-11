@@ -13,13 +13,13 @@ import dev.zacsweers.metro.AssistedInject
 import dev.zacsweers.metro.ContributesIntoMap
 import dev.zacsweers.metrox.viewmodel.ManualViewModelAssistedFactory
 import dev.zacsweers.metrox.viewmodel.ManualViewModelAssistedFactoryKey
-import kotlinx.coroutines.flow.catch
 import kotlinx.coroutines.flow.onEach
 import net.sigmabeta.sage.analytics.Analytics
 import net.sigmabeta.sage.appcomm.EventDispatcher
 import net.sigmabeta.sage.appcomm.LCE
 import net.sigmabeta.sage.appcomm.SageAction
 import net.sigmabeta.sage.appcomm.SageEvent
+import net.sigmabeta.sage.appcomm.asLce
 import net.sigmabeta.sage.coroutines.SageDispatchers
 import net.sigmabeta.sage.debug.ShowDebugProvider
 import net.sigmabeta.sage.di.AppScope
@@ -63,37 +63,21 @@ class TagValueSongsViewModel(
 
     private fun loadTagValue(id: Long) {
         tagRepository.getTagValue(id)
-            .onEach(::onTagValueLoaded)
-            .catch { error -> showTagValueError(error) }
+            .asLce(LOAD_OPERATION_VALUE)
+            .onEach(::updateTagValue)
             .runInBackground()
     }
 
     private fun loadSongs(id: Long) {
         songRepository.getSongsForTagValue(id)
-            .onEach(::onSongsLoaded)
-            .catch { error -> showSongsError(error) }
+            .asLce(LOAD_OPERATION_SONGS)
+            .onEach(::updateSongs)
             .runInBackground()
-    }
-
-    private fun onTagValueLoaded(tagValue: TagValue) {
-        updateTagValue(LCE.Content(tagValue))
     }
 
     private fun showLoading() {
         updateTagValue(LCE.Loading(LOAD_OPERATION_VALUE))
         updateSongs(LCE.Loading(LOAD_OPERATION_SONGS))
-    }
-
-    private fun showTagValueError(error: Throwable) {
-        updateTagValue(LCE.Error(LOAD_OPERATION_VALUE, error))
-    }
-
-    private fun showSongsError(error: Throwable) {
-        updateSongs(LCE.Error(LOAD_OPERATION_SONGS, error))
-    }
-
-    private fun onSongsLoaded(songs: List<Song>) {
-        updateSongs(LCE.Content(songs))
     }
 
     private fun onSongClicked(id: Long) {
@@ -122,7 +106,7 @@ class TagValueSongsViewModel(
     }
 
     @AssistedFactory
-    @ManualViewModelAssistedFactoryKey(Factory::class)
+    @ManualViewModelAssistedFactoryKey
     @ContributesIntoMap(AppScope::class)
     fun interface Factory : ManualViewModelAssistedFactory {
         fun create(@Assisted idArg: Long): TagValueSongsViewModel

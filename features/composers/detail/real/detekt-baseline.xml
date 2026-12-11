@@ -1,0 +1,7 @@
+<?xml version="1.0" ?>
+<SmellBaseline>
+  <ManuallySuppressedIssues/>
+  <CurrentIssues>
+    <ID>ReturnCount:State.kt:State$private fun Composer.aboutItems: List&lt;ListModel&gt;</ID>
+  </CurrentIssues>
+</SmellBaseline>

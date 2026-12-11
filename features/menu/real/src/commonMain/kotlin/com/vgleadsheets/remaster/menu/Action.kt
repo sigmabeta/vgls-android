@@ -1,7 +1,7 @@
 package com.vgleadsheets.remaster.menu
 
 import com.vgleadsheets.model.SheetColorMode
-import com.vgleadsheets.model.ThemeMode
+import net.sigmabeta.sage.settings.ThemeMode
 import net.sigmabeta.sage.appcomm.SageAction
 
 sealed class Action : SageAction() {
@@ -12,6 +12,7 @@ sealed class Action : SageAction() {
     data object ClearUsageClicked : Action()
     data object ClearSheetsClicked : Action()
     data object KeepScreenOnClicked : Action()
+    data object ScrollFreelyInPortraitClicked : Action()
     data object LicensesLinkClicked : Action()
     data object WebsiteLinkClicked : Action()
     data object IgdbClicked : Action()

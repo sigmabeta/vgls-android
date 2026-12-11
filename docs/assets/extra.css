@@ -1,0 +1,89 @@
+/* VGLeadSheets brand accent: the app's purple (md_theme_light_primary #8C33B3 and
+   md_theme_dark_primary #EBB2FF in vgls/common/ui/theme). */
+
+[data-md-color-scheme="default"] {
+  --md-accent-fg-color: #8C33B3;
+  --md-typeset-a-color: #8C33B3;
+}
+
+[data-md-color-scheme="slate"] {
+  --md-accent-fg-color: #EBB2FF;
+  --md-typeset-a-color: #EBB2FF;
+  --md-primary-fg-color--dark: #1E1B1E;
+}
+
+/* Make the primary button use the purple accent instead of the header color. */
+.md-button--primary {
+  background-color: var(--md-accent-fg-color);
+  border-color: var(--md-accent-fg-color);
+  color: #FFFFFF;
+}
+[data-md-color-scheme="slate"] .md-button--primary {
+  color: #320047;
+}
+.md-button--primary:hover {
+  background-color: var(--md-accent-fg-color);
+  border-color: var(--md-accent-fg-color);
+  filter: brightness(1.1);
+}
+
+/* Grid card icons in the brand purple. */
+.md-typeset .grid.cards .twemoji svg {
+  fill: var(--md-accent-fg-color);
+}
+
+/* Keep the home page's H1 for screen readers and SEO without a visible heading above
+   the hero (Material otherwise injects the nav title as an H1). */
+.md-typeset .vgls-sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  margin: -1px;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+  white-space: nowrap;
+  border: 0;
+}
+
+/* Landing-page hero: intro copy beside a tablet screenshot (768x1024, 3:4). */
+/* .md-typeset raises Material's `.md-typeset figure` (max-width: 100%; width:
+   fit-content) over a bare class, so scope these the same way. */
+.md-typeset .vgls-hero {
+  /* Query the hero's own width so the screenshot centers exactly when it wraps. */
+  container-type: inline-size;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 2rem;
+}
+.md-typeset .vgls-hero__text {
+  flex: 1 1 20rem;
+  max-width: 40rem;
+  font-size: 1.25rem;
+  color: var(--md-default-fg-color--light);
+}
+.md-typeset .vgls-shot {
+  flex: 0 0 auto;
+  /* Pin the width and ratio so the image doesn't claim its full 768px before it loads;
+     auto left margin right-aligns it. */
+  width: 300px;
+  max-width: 100%;
+  aspect-ratio: 768 / 1024;
+  margin: 0 0 0 auto;
+}
+
+/* 320px text basis + 2rem gap + 300px screenshot = 652px. Below that the hero wraps,
+   so center the screenshot under the text rather than pinning it right. */
+@container (max-width: 652px) {
+  .md-typeset .vgls-shot {
+    margin-inline: auto;
+  }
+}
+.vgls-shot img {
+  display: block;
+  width: 100%;
+  height: auto;
+  border-radius: 0.6rem;
+  box-shadow: 0 0.4rem 1.2rem rgba(0, 0, 0, 0.35);
+}

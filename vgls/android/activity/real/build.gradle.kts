@@ -6,17 +6,25 @@ plugins {
 
 dependencies {
     implementation(libs.androidx.activity.compose)
+    implementation(libs.androidx.core.ktx)
     implementation(libs.androidx.core.splash)
 
     implementation(projects.vgls.android.icons.real)
-    implementation(projects.vgls.android.images.real)
-    implementation(projects.vgls.android.nav.real)
+    implementation(projects.vgls.common.images.real)
+    implementation(projects.vgls.common.nav.real)
+    implementation(libs.sage.android.first.content)
+    implementation(libs.sage.common.ui.composables)
     implementation(libs.sage.common.ui.perfCompose)
-    implementation(projects.vgls.android.pdf.real)
-    implementation(projects.vgls.android.scaffold.real)
-    implementation(projects.vgls.android.ui.theme.api)
+    implementation(libs.sage.android.ui.themes)
+    implementation(projects.vgls.common.pdf.api)
+    implementation(projects.vgls.common.scaffold.real)
+    implementation(projects.vgls.common.ui.components.api)
+    implementation(projects.vgls.common.ui.theme.api)
 
-    // LocalVglsStringProvider (provided at the Compose root) + StringProvider type.
+    // ThemeMode.darkOverride for the system bar icons.
+    implementation(libs.sage.common.settings.general)
+
+    // StringProvider type, handed to ProvideVglsRenderers at the Compose root.
     implementation(projects.vgls.common.strings.api)
 
     implementation(projects.vgls.common.versions.real)

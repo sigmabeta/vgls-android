@@ -1,9 +1,6 @@
 plugins {
     alias(libs.plugins.ksp)
-    alias(libs.plugins.paparazzi)
-
-    alias(libs.plugins.sage.android)
-    alias(libs.plugins.sage.compose.android)
+    alias(libs.plugins.sage.screenshot)
 }
 
 dependencies {
@@ -16,30 +13,23 @@ dependencies {
     implementation(libs.sage.common.ui.components)
     implementation(libs.coil.kt.compose)
 
-    implementation(projects.vgls.android.bitmaps.real)
-    implementation(projects.vgls.android.images.real)
-    implementation(projects.vgls.android.pdf.real)
+    implementation(projects.vgls.common.bitmaps.real)
+    implementation(projects.vgls.common.images.real)
+    implementation(projects.vgls.common.pdf.real)
     implementation(libs.sage.common.ui.perfCompose)
-    implementation(projects.vgls.android.scaffold.real)
-    implementation(projects.vgls.android.ui.components.api)
+    implementation(projects.vgls.common.scaffold.real)
+    implementation(projects.vgls.common.ui.components.api)
+    implementation(libs.sage.common.ui.composables)
     implementation(libs.sage.common.ui.iconsReal)
     implementation(libs.sage.common.ui.listScreens)
     implementation(projects.vgls.common.strings.api)
     implementation(libs.sage.android.ui.strings)
-    implementation(projects.vgls.android.ui.theme.api)
-
-    // CMP packages androidMain composeResources as Android assets only — off the JVM unit-test
-    // classpath — so under Paparazzi the ClasspathResourceReader can't find the string/font `.cvr`
-    // and text renders resource keys in the default face. Each resource module exposes its
-    // composeResources as a classpath-shaped jar (composeResourcesElements); pull them as test deps so
-    // the strings + MuseJazz font land on the Paparazzi classpath.
-    listOf(":vgls:common:strings:api", ":vgls:android:ui:fonts:real").forEach { modulePath ->
-        testImplementation(
-            project(mapOf("path" to modulePath, "configuration" to "composeResourcesElements")),
-        )
-    }
+    implementation(projects.vgls.common.ui.theme.api)
+    implementation(libs.sage.testing.screenshotHarness)
 }
 
-android {
-    namespace = "com.vgleadsheets.ui.previews"
+// The strings and the MuseJazz font go onto the Paparazzi classpath through each module's
+// composeResourcesElements, which the plugin wires.
+sageScreenshot {
+    resources(":vgls:common:strings:api", ":vgls:common:ui:fonts:real")
 }

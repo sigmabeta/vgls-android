@@ -8,7 +8,8 @@ import dev.zacsweers.metro.SingleIn
 import net.sigmabeta.sage.di.AppScope
 
 @SingleIn(AppScope::class)
-class ActionDeserializer @Inject constructor(
+@Inject
+class ActionDeserializer(
     private val hatchet: Hatchet,
 ) {
     fun recreateAction(genericAction: GenericAction?): SageAction? = when (genericAction?.type) {

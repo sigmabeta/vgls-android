@@ -1,0 +1,7 @@
+<?xml version="1.0" ?>
+<SmellBaseline>
+  <ManuallySuppressedIssues/>
+  <CurrentIssues>
+    <ID>StringShouldBeRawString:NotifManagerTest.kt:NotifManagerTest$"{\"notifs\":{" + "\"7\":{\"id\":7,\"title\":\"ERROR_DB_UPDATE\",\"description\":\"Broke\"," + "\"actionLabel\":\"Try again\",\"category\":\"ERROR\",\"isOneTime\":false," + "\"action\":{\"type\":\"RefreshDbClicked\"}}," + "\"8\":{\"id\":8,\"title\":\"NOTIF_TITLE_APP_UPDATE_DEFAULT\"," + "\"description\":\"Gone next launch\",\"actionLabel\":\"See what's new\"," + "\"category\":\"APP_UPDATE\",\"isOneTime\":true}," + "\"9\":{\"id\":9,\"title\":\"ERROR_API_UPDATE\",\"description\":\"Kept, no action\"," + "\"actionLabel\":\"Try again\",\"category\":\"ERROR\",\"isOneTime\":false}}}"</ID>
+  </CurrentIssues>
+</SmellBaseline>

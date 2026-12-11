@@ -2,7 +2,6 @@ package com.vgleadsheets.di.images
 
 import coil3.network.okhttp.OkHttpNetworkFetcherFactory
 import com.vgleadsheets.bitmaps.FakePdfImageGenerator
-import com.vgleadsheets.bitmaps.LoadingIndicatorGenerator
 import com.vgleadsheets.downloader.FakeSheetDownloader
 import com.vgleadsheets.downloader.RealSheetDownloader
 import com.vgleadsheets.downloader.SheetDownloader
@@ -10,9 +9,9 @@ import com.vgleadsheets.images.FakeOtherImageDecoder
 import com.vgleadsheets.images.FakeOtherImageFetcher
 import com.vgleadsheets.images.LoadingIndicatorFetcher
 import com.vgleadsheets.images.LoadingIndicatorKeyer
-import com.vgleadsheets.pdf.PdfImageDecoder
-import com.vgleadsheets.pdf.PdfImageFetcher
-import com.vgleadsheets.pdf.PdfImageKeyer
+import com.vgleadsheets.pdf.DeletingRenderFailureHandler
+import com.vgleadsheets.pdf.PartCacheKeyHook
+import com.vgleadsheets.pdf.VglsPdfRenderTrace
 import com.vgleadsheets.pdf.fake.FakePdfImageDecoder
 import com.vgleadsheets.pdf.fake.FakePdfImageKeyer
 import com.vgleadsheets.urlinfo.UrlInfoProvider
@@ -22,7 +21,11 @@ import dev.zacsweers.metro.Named
 import dev.zacsweers.metro.Provides
 import net.sigmabeta.sage.di.AppScope
 import net.sigmabeta.sage.logging.Hatchet
+import net.sigmabeta.sage.pdf.PdfImageDecoder
+import net.sigmabeta.sage.pdf.PdfImageFetcher
+import net.sigmabeta.sage.pdf.PdfImageKeyer
 import okhttp3.OkHttpClient
+import okio.FileSystem
 
 @BindingContainer
 @ContributesTo(AppScope::class)
@@ -31,27 +34,23 @@ object ImagesComponentsModule {
     fun provideLoadingIndicatorKeyer(): LoadingIndicatorKeyer = LoadingIndicatorKeyer()
 
     @Provides
-    fun provideLoadingIndicatorFetcherFactory(
-        generator: LoadingIndicatorGenerator
-    ): LoadingIndicatorFetcher.Factory = LoadingIndicatorFetcher.Factory(
-        generator = generator,
-    )
-
-    @Provides
     fun providePdfImageKeyer(urlInfoProvider: UrlInfoProvider): PdfImageKeyer = PdfImageKeyer(
-        urlInfoProvider = urlInfoProvider
+        hook = PartCacheKeyHook(urlInfoProvider),
     )
 
     @Provides
     fun providePdfImageDecoderFactory(hatchet: Hatchet): PdfImageDecoder.Factory = PdfImageDecoder.Factory(
         hatchet = hatchet,
+        trace = VglsPdfRenderTrace,
+        failureHandler = DeletingRenderFailureHandler(FileSystem.SYSTEM),
     )
 
     @Provides
     fun providePdfImageFetcherFactory(
         sheetDownloader: SheetDownloader,
     ): PdfImageFetcher.Factory = PdfImageFetcher.Factory(
-        sheetDownloader = sheetDownloader
+        fileSource = sheetDownloader,
+        fileSystem = FileSystem.SYSTEM,
     )
 
     @Provides

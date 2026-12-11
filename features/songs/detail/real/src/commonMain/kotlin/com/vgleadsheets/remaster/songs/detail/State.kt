@@ -160,7 +160,7 @@ data class State(
             clickAction = Action.SongThumbnailClicked(song.id, pageNumber),
             showLyricsWarning = showLyricsMissingWarning,
             pdfConfigById = PdfConfigById(
-                songId = song.id,
+                documentId = song.id,
                 pageNumber = pageNumber,
                 isAltSelected = altSelectionValue,
                 pdfSize = pdfSize,

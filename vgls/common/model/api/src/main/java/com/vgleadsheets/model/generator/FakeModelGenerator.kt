@@ -7,6 +7,7 @@ import com.vgleadsheets.model.tag.TagKey
 import com.vgleadsheets.model.tag.TagValue
 import okio.IOException
 import java.util.EmptyStackException
+import net.sigmabeta.sage.ui.StringGenerator
 import java.util.Random
 import java.util.Stack
 import kotlin.random.asKotlinRandom
@@ -210,7 +211,7 @@ class FakeModelGenerator constructor(
 
     @Suppress("MagicNumber")
     private fun getComposersForSong(): List<Composer> {
-        val availableComposers = possibleComposers!!
+        val availableComposers = possibleComposers
         val randomNumber = random.nextInt(10)
         val composerCount = if (randomNumber < 1) {
             3
@@ -269,13 +270,13 @@ class FakeModelGenerator constructor(
     }
 
     private fun getTags(): Map<String, List<String>> {
-        if (possibleTags == null) {
+        if (!::possibleTags.isInitialized) {
             generateTags()
         }
 
         val songTags = mutableMapOf<String, List<String>>()
 
-        possibleTags!!.forEach { possibleTag ->
+        possibleTags.forEach { possibleTag ->
             val valuesSize = possibleTag.value.size
             val selectedValue = possibleTag.value[random.nextInt(valuesSize)]
 
@@ -321,8 +322,6 @@ class FakeModelGenerator constructor(
         const val DEFAULT_MAX_TAGS_VALUES = 10
         const val DEFAULT_MAX_SONGS_PER_GAME = 10
 
-        const val MAX_WORDS_PER_LOREM = 50
-        const val MAX_WORDS_PER_TITLE = 5
         const val MAX_PAGE_COUNT = 2
         private const val MAX_COMPOSER_GAME_IMAGES = 4
 

@@ -1,0 +1,95 @@
+site_name: VGLeadSheets
+site_url: https://sigmabeta.github.io/vgls-app/
+site_description: "Sheet music for video game songs, laid out for reading at a jam session. Kotlin Multiplatform, Compose UI, Android and desktop."
+site_author: sigmabeta
+repo_name: vgls-app
+repo_url: https://github.com/sigmabeta/vgls-app
+edit_uri: edit/main/docs/
+
+copyright: 'Copyright &copy; 2026 sigmabeta'
+
+# docs/ is the MkDocs site source (the default docs_dir). The project docs that also live there
+# (ADRs, agent docs, benchmarks) are read on GitHub, not published, so they are excluded below.
+# edit_uri targets main, the branch everything is authored on; the site is built from main too,
+# dispatched by release.yml and nightly.yml after they publish. See .github/workflows/pages.yml.
+exclude_docs: |
+  adr/
+  agents/
+  benchmark-app.md
+
+theme:
+  name: 'material'
+  favicon: assets/app-logo.svg
+  logo: assets/app-logo.svg
+  palette:
+    - media: '(prefers-color-scheme)'
+      toggle:
+        icon: material/brightness-auto
+        name: Switch to light mode
+    - media: '(prefers-color-scheme: light)'
+      scheme: default
+      primary: 'white'
+      accent: 'purple'
+      toggle:
+        icon: material/brightness-7
+        name: Switch to dark mode
+    - media: '(prefers-color-scheme: dark)'
+      scheme: slate
+      primary: 'black'
+      accent: 'purple'
+      toggle:
+        icon: material/brightness-4
+        name: Switch to system preference
+  font:
+    text: 'Inter'
+    code: 'Fira Code'
+  features:
+    - content.code.copy
+    - content.code.select
+    - navigation.tabs
+    - navigation.footer
+    - navigation.top
+    - search.highlight
+    - search.suggest
+
+extra_css:
+  - assets/extra.css
+
+plugins:
+  - search
+
+extra:
+  social:
+    - icon: fontawesome/brands/github
+      link: https://github.com/sigmabeta/vgls-app
+
+markdown_extensions:
+  - footnotes
+  - toc:
+      permalink: true
+  - pymdownx.betterem:
+      smart_enable: all
+  - pymdownx.caret
+  - pymdownx.inlinehilite
+  - pymdownx.magiclink
+  - pymdownx.superfences
+  - pymdownx.emoji:
+      emoji_index: !!python/name:material.extensions.emoji.twemoji
+      emoji_generator: !!python/name:material.extensions.emoji.to_svg
+  - pymdownx.details
+  - pymdownx.snippets:
+      # privacy.md pulls in the repo-root PRIVACY.md so the policy has one source.
+      base_path: ['.']
+      check_paths: true
+  - pymdownx.tabbed:
+      alternate_style: true
+  - tables
+  - admonition
+  - attr_list
+  - md_in_html
+
+nav:
+  - 'Home': index.md
+  - 'Download': download.md
+  - 'Build': build.md
+  - 'Privacy': privacy.md

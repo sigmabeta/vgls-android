@@ -3,14 +3,16 @@ package com.vgleadsheets.di
 import android.content.Context
 import com.vgleadsheets.BuildConfig
 import com.vgleadsheets.appcomm.ActionDeserializer
+import com.vgleadsheets.buildinfo.BuildInfoAsset
 import com.vgleadsheets.dispatchers.DelayManagerImpl
 import com.vgleadsheets.environment.Environment
 import com.vgleadsheets.notif.NotifManager
+import com.vgleadsheets.notif.createNotifManager
 import com.vgleadsheets.repository.UpdateManager
 import com.vgleadsheets.settings.display.SheetColorManager
+import com.vgleadsheets.settings.display.SheetScrollManager
 import com.vgleadsheets.settings.display.ThemeManager
 import com.vgleadsheets.settings.part.SelectedPartManager
-import com.vgleadsheets.strings.VglsStringProvider
 import com.vgleadsheets.strings.loadVglsStrings
 import com.vgleadsheets.urlinfo.UrlInfoProvider
 import com.vgleadsheets.versions.AppVersionManager
@@ -34,18 +36,18 @@ import net.sigmabeta.sage.settings.DebugSettingsManager
 import net.sigmabeta.sage.settings.GeneralSettingsManager
 import net.sigmabeta.sage.settings.environment.EnvironmentManager
 import net.sigmabeta.sage.storage.common.Storage
-import net.sigmabeta.sage.time.TimeProvider
 import net.sigmabeta.sage.di.AppScope
+import net.sigmabeta.sage.ui.MapStringProvider
 import net.sigmabeta.sage.ui.StringProvider
 
 @BindingContainer
 @ContributesTo(AppScope::class)
 object AppModule {
     // Preload the single multiplatform string source (composeResources) once at startup; the map-backed
-    // VglsStringProvider then serves the synchronous StringProvider calls used off the composition.
+    // MapStringProvider then serves the synchronous StringProvider calls used off the composition.
     @Provides
     @SingleIn(AppScope::class)
-fun provideStringProvider(): StringProvider = runBlocking { VglsStringProvider(loadVglsStrings()) }
+fun provideStringProvider(): StringProvider = runBlocking { MapStringProvider(loadVglsStrings()) }
 
     @Provides
     @SingleIn(AppScope::class)
@@ -54,13 +56,7 @@ fun provideStringProvider(): StringProvider = runBlocking { VglsStringProvider(l
 
     @Provides
     @SingleIn(AppScope::class)
-    fun provideAppInfo(): AppInfo = AppInfo(
-        isDebug = BuildConfig.DEBUG,
-        versionName = BuildConfig.VERSION_NAME,
-        versionCode = BuildConfig.VERSION_CODE,
-        buildTimeMs = BuildConfig.BUILD_TIME,
-        buildBranch = BuildConfig.BUILD_BRANCH,
-    )
+    fun provideAppInfo(context: Context): AppInfo = BuildInfoAsset.appInfo(context, isDebug = BuildConfig.DEBUG)
 
     @Provides
     @SingleIn(AppScope::class)
@@ -88,19 +84,13 @@ fun provideStringProvider(): StringProvider = runBlocking { VglsStringProvider(l
 
     @Provides
     @SingleIn(AppScope::class)
-    fun provideTime(): TimeProvider = TimeProviderImpl()
-
-    @Provides
-    @SingleIn(AppScope::class)
     fun provideNotifManager(
         storage: Storage,
         coroutineScope: CoroutineScope,
-        dispatchers: SageDispatchers,
         hatchet: Hatchet,
-    ): NotifManager = NotifManager(
+    ): NotifManager = createNotifManager(
         storage = storage,
-        coroutineScope = coroutineScope,
-        dispatchers = dispatchers,
+        scope = coroutineScope,
         hatchet = hatchet,
     )
 
@@ -169,6 +159,14 @@ fun provideStringProvider(): StringProvider = runBlocking { VglsStringProvider(l
 
     @Provides
     @SingleIn(AppScope::class)
+    fun provideSheetScrollManager(
+        storage: Storage
+    ): SheetScrollManager = SheetScrollManager(
+            storage = storage
+        )
+
+    @Provides
+    @SingleIn(AppScope::class)
     fun provideThemeManager(
         storage: Storage
     ): ThemeManager = ThemeManager(
@@ -212,7 +210,6 @@ fun provideStringProvider(): StringProvider = runBlocking { VglsStringProvider(l
     )
 
     @Provides
-    @SingleIn(AppScope::class)
     @Named("RunningTest")
     @Suppress("FunctionOnlyReturningConstant")
     fun provideRunningTest(): Boolean = false

@@ -13,5 +13,11 @@ kotlin {
                 api(libs.sage.common.nav)
             }
         }
+
+        named("jvmTest") {
+            dependencies {
+                implementation(libs.junit4)
+            }
+        }
     }
 }

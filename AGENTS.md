@@ -3,7 +3,7 @@
 Orientation for coding agents. Keep this file lean; update it when a load-bearing
 fact below stops being true.
 
-**Before doing any work, pull the latest `sage`:** `git -C sage pull --ff-only origin beta`. If it
+**Before doing any work, pull the latest `sage`:** `git -C sage fetch origin main && git -C sage merge --ff-only origin/main`. If it
 won't fast-forward (local sage changes or divergence), stop and ask rather than merging or resetting.
 
 ## What VGLeadSheets is
@@ -12,7 +12,7 @@ The mobile + desktop companion to www.vgleadsheets.com: browse and view sheet
 music (PDF lead sheets) for video-game music, tailored for jam sessions. It fetches
 the catalog from the live VGLS API, persists it to a Room database, and renders
 sheet PDFs on device. Kotlin Multiplatform with Compose Multiplatform UI, targeting
-Android (minSdk 26 / compileSdk 36) and desktop JVM (`:apps:jvm`).
+Android (minSdk 26 / compileSdk 37) and desktop JVM (`:apps:jvm`).
 
 ## Architecture at a glance (verified 2026-07-03)
 
@@ -28,7 +28,7 @@ Android (minSdk 26 / compileSdk 36) and desktop JVM (`:apps:jvm`).
 
 - **Navigation is Voyager** (`cafe.adriel.voyager`), not AndroidX Navigation
   (removed). There is no `NavHost`/`NavBackStackEntry`/`SavedStateHandle`. Screens are
-  Voyager `Screen`s; `vgls/android/scaffold`'s `VglsScreens.kt` maps a route string
+  Voyager `Screen`s; `vgls/common/scaffold`'s `VglsScreens.kt` maps a route string
   (`Destination`) to a `Screen` via `screenForRoute`, and `NavViewModel` drives the
   `Navigator` off the `SageEvent` bus. Screen args are passed to assisted VM factories
   as typed values.
@@ -42,8 +42,8 @@ Android (minSdk 26 / compileSdk 36) and desktop JVM (`:apps:jvm`).
   hoist to `commonMain` incrementally.
 
 - **Module layout** — `<root>:<platform>:<domain>:<layer>`:
-  - roots: `:apps:{android,jvm}` (the two entry points), `:vgls:common:*` +
-    `:vgls:android:*` (shared library modules), `:features:*` (one per screen).
+  - roots: `:apps:{android,jvm}` (the two entry points), `:vgls:common:*` (the shared KMP
+    library modules), `:vgls:android:*` (Android-only libraries), `:features:*` (one per screen).
   - layers: `:api` (interfaces/models/route types, KMP), `:real` (production impl),
     `:fake` (test/alt doubles + desktop stubs), `:di` (Metro `@Provides` wiring —
     `sage.jvm`/`sage.android` + `sage.di`, or `sage.kmp` + `metro` when the wiring must
@@ -51,6 +51,12 @@ Android (minSdk 26 / compileSdk 36) and desktop JVM (`:apps:jvm`).
     the `:di` module `@Provides` them.
   - Paparazzi screenshot tests live in `:vgls:android:ui:previews:real`, not per
     feature.
+  - UI specs (the real shell over a Metro test graph with a fake API) live in
+    `:vgls:common:uitest`; they run on desktop (`jvmTest`, part of `hostTest`) and on a
+    device from the same files. See its README.
+
+- **List rows render through SAGE's `:common:ui:composables`**; VGLS's own rows/images are
+  registered in `VglsRenderers` (`vgls/common/ui/components/api`, installed with `ProvideVglsRenderers`).
 
 - **The `sage/` submodule** provides the base infrastructure every module builds on:
   `AppScope`/DI, coroutines (`SageDispatchers`), logging (`Hatchet`), base UI
@@ -69,24 +75,40 @@ Android (minSdk 26 / compileSdk 36) and desktop JVM (`:apps:jvm`).
 ./gradlew ktlintCheck                   # lint (ktlint via the Gradle plugin; reports per module)
 ./gradlew ktlintFormat                  # auto-fix ktlint findings
 ./gradlew :vgls:android:ui:previews:real:verifyPaparazziDebug   # screenshot tests
-./verify.sh                             # the full CI-mirroring suite (see below)
+scripts/ci/verify.sh                    # the full CI-mirroring suite (see below)
 ```
 
-- **`./verify.sh`** runs the same tasks CI does (ktlint, detekt, Paparazzi, a JVM
-  shared build, android-lint, debug APK), independently (one failure doesn't stop the
-  rest), and collates logs/reports/APK under `build/verification/` with a pass/fail
+- **`scripts/ci/verify.sh`** runs the same tasks CI does (ktlint, detekt, Paparazzi, a JVM
+  shared build, android-lint, debug APK, the download-page script test), independently (one failure
+  doesn't stop the rest), and collates logs/reports/APK under `build/verification/` with a pass/fail
   summary. Run it before any `git push`, and only push if it reports `OVERALL: PASS`.
-  `./verify.sh --list` / `--skip-apps` / `--rerun` / `<task-name>…` scope it.
+  `scripts/ci/verify.sh --list` / `--skip-apps` / `--rerun` / `<task-name>…` scope it.
+- **Releasing** follows SAGE's one process ([`sage/docs/releasing.md`](sage/docs/releasing.md)):
+  `main` is the only development branch, and **Cut a release** (`.github/workflows/cut-release.yml`)
+  makes the squash-only `release` commit and tags it `X.Y.Z`, which starts **Release**. Release
+  builds the desktop installers (deb/rpm/msi/dmg) and the upload-signed APK
+  (`.github/workflows/build-dist.yml`), publishes them as the GitHub release, uploads the bundle to
+  the Play **beta** track and stops; **Promote to production** (`promote.yml`) moves that same
+  bundle to production. **Nightly** (`nightly.yml`) builds `main` every night as the rolling
+  `nightly` prerelease, with a `.nightly` application id and the `vgleadsheets-nightly` desktop
+  package. Local `createDistributable` / `packageDmg` with
+  `-Pvgls.jvm.jpackageJdk=<JDK with jpackage>` if the Gradle JDK lacks it; a release or nightly
+  build without `UPLOAD_KEY`/`UPLOAD_KEYPASS` fails its signing check.
 - Both **detekt and ktlint** gate commit/push — run both (verify.sh does).
+- Kotlin and Android lint warnings, and Gradle deprecations, fail the build
+  (`warningsAsErrors` and `org.gradle.warning.mode=fail` in `gradle.properties`). Fix the cause;
+  don't suppress it.
 - When touching shared code, also compile the JVM target, not just Android:
   `assembleDebug` does **not** build the JVM/desktop target, so an android-only leak in
   `commonMain` slips through. Use `:apps:jvm:classes` (or the module's
   `compileKotlinJvm` / `compileCommonMainKotlinMetadata`).
 - Paparazzi: `verifyPaparazziDebug` *checks* the goldens; `recordPaparazziDebug` overwrites
-  them (git-LFS). To review a visual change, use **`./paparazzi-diff.sh`** — it re-renders,
-  ranks the most-divergent snapshots by AE%, writes `golden | new | diff` montages under
-  `build/paparazzi-review/`, and reverts the goldens afterward (non-destructive; pass `--keep`
-  once you've decided to re-record). Only re-record when the change is intentional and reviewed.
+  them (git-LFS). **Presenting screenshots to the user for review:** run `scripts/dev/paparazzi-diff.sh` and
+  follow "Presenting screenshots for review" in
+  [`sage/CODING_STANDARDS.md`](sage/CODING_STANDARDS.md#presenting-screenshots-for-review). Only
+  re-record when the change is intentional and reviewed.
+- Device performance benchmarks (`scripts/benchmark/device-ui.sh`, `device-startup.sh`) and the
+  offline benchmark build are described in [`docs/benchmark-app.md`](docs/benchmark-app.md).
 - Don't boot an AVD to verify — stop after build + lint and hand device testing to the
   user. Don't `git commit` / `git push` unless explicitly asked.
 
@@ -94,9 +116,9 @@ Android (minSdk 26 / compileSdk 36) and desktop JVM (`:apps:jvm`).
 
 `git push` is forbidden unless **all three** hold — no exceptions, no "it's a tiny change":
 
-1. **`./verify.sh` passes** (`OVERALL: PASS`) — the full CI-mirroring suite (ktlint, detekt,
+1. **`scripts/ci/verify.sh` passes** (`OVERALL: PASS`) — the full CI-mirroring suite (ktlint, detekt,
    Paparazzi, JVM shared build, android-lint, debug APK).
-2. **`./paparazzi-diff.sh` has been run and its summary presented to the user for approval** —
+2. **`scripts/dev/paparazzi-diff.sh` has been run and its summary presented to the user for approval** —
    report the most-divergent snapshots (AE%) and whether each change is intended; **the human must
    approve the screenshot changes** (and, if goldens need updating, explicitly OK the re-record —
    never re-record goldens on your own).
@@ -109,5 +131,20 @@ Committing is fine when asked; pushing is gated on the above.
 main-repo commit whose gitlink points at a `sage` commit that isn't on the `sage` remote, CI's
 submodule-init step fails (`upload-pack: not our ref …`) and the whole pipeline goes red. So
 whenever the main repo is pushed, ensure the pinned `sage` commit is already pushed to
-`git@github.com:sigmabeta/sage.git` first — `cd sage && git push origin beta`, then verify with
+`git@github.com:sigmabeta/sage.git` first — `cd sage && git push origin HEAD:main`, then verify with
 `git branch -r --contains <pinned-hash>`.
+
+## Agent skills
+
+### Issue tracker
+
+Configured in the agent's machine-level instructions, not in this repo. `.scratch/` is read-only
+legacy history; never write new tickets there.
+
+### Triage labels
+
+Five canonical roles, label strings equal to role names. See `docs/agents/triage-labels.md`.
+
+### Domain docs
+
+Single-context: root `GLOSSARY.md` + `docs/adr/`. See `docs/agents/domain.md`.

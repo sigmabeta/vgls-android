@@ -1,9 +1,8 @@
 package com.vgleadsheets.remaster.menu
 
 import com.vgleadsheets.model.SheetColorMode
-import com.vgleadsheets.model.ThemeMode
+import net.sigmabeta.sage.settings.ThemeMode
 import com.vgleadsheets.strings.VglsStringId
-import kotlinx.collections.immutable.toImmutableList
 import net.sigmabeta.sage.appcomm.LCE
 import net.sigmabeta.sage.appcomm.SageAction
 import net.sigmabeta.sage.appinfo.AppInfo
@@ -26,6 +25,7 @@ data class State(
     val sheetDbClearStatus: LCE<Unit> = LCE.Uninitialized,
     val usageDbClearStatus: LCE<Unit> = LCE.Uninitialized,
     val keepScreenOn: Boolean? = null,
+    val scrollFreelyInPortrait: Boolean? = null,
     val themeMode: ThemeMode = ThemeMode.DEFAULT,
     val sheetColorMode: SheetColorMode = SheetColorMode.LIGHT,
     // settingId of the single currently-expanded dropdown, or null if all are collapsed.
@@ -51,9 +51,11 @@ data class State(
     override fun toListItems(stringProvider: StringProvider): List<ListModel> = listOfNotNull(
         checkVglsForUpdates(stringProvider),
         sectionHeader(stringProvider.getString(VglsStringId.SECTION_HEADER_SETTINGS_DISPLAY)),
-        keepScreenOn(stringProvider),
         themeDropdown(stringProvider),
         sheetColorsDropdown(stringProvider),
+        sectionHeader(stringProvider.getString(VglsStringId.SECTION_HEADER_SETTINGS_SHEET_VIEWER)),
+        keepScreenOn(stringProvider),
+        sheetsScrollFreelyInPortrait(stringProvider),
         sectionHeader(stringProvider.getString(VglsStringId.SECTION_HEADER_SETTINGS_DATA)),
         clearUsageHistory(stringProvider),
         clearSheetDb(stringProvider),
@@ -208,20 +210,18 @@ data class State(
         checked = keepScreenOn,
     )
 
-    // Light / Dark / System. Option order mirrors `ThemeMode.entries`, so the picked index maps
-    // straight back to a mode. Selection is routed through the action sink and persisted.
+    // Light / Dark / System, in `ThemeMode` declaration order. Selection is routed through the
+    // action sink and persisted.
     private fun themeDropdown(stringProvider: StringProvider): ListModel {
         val settingId = VglsStringId.SETTINGS_LABEL_THEME.name
-        return DropdownSettingListModel.ofLabels(
+        return DropdownSettingListModel.ofEnum(
             settingId = settingId,
             name = stringProvider.getString(VglsStringId.SETTINGS_LABEL_THEME),
-            selectedPosition = themeMode.ordinal,
-            labels = ThemeMode.entries
-                .map { stringProvider.getString(it.labelId()) }
-                .toImmutableList(),
+            selected = themeMode,
+            label = { stringProvider.getString(it.labelId()) },
+            onSelected = { Action.ThemeModeSelected(it) },
             expanded = expandedDropdownId == settingId,
             onExpandClicked = Action.DropdownExpandClicked(settingId),
-            onNewOptionSelected = { index -> Action.ThemeModeSelected(ThemeMode.entries[index]) },
         )
     }
 
@@ -231,20 +231,18 @@ data class State(
         ThemeMode.SYSTEM -> VglsStringId.SETTINGS_THEME_SYSTEM
     }
 
-    // Light / Dark / Gentle. Option order mirrors `SheetColorMode.entries`, so the picked index
-    // maps straight back to a mode. Selection is routed through the action sink and persisted.
+    // Light / Dark / Gentle, in `SheetColorMode` declaration order. Selection is routed through the
+    // action sink and persisted.
     private fun sheetColorsDropdown(stringProvider: StringProvider): ListModel {
         val settingId = VglsStringId.SETTINGS_LABEL_SHEET_COLORS.name
-        return DropdownSettingListModel.ofLabels(
+        return DropdownSettingListModel.ofEnum(
             settingId = settingId,
             name = stringProvider.getString(VglsStringId.SETTINGS_LABEL_SHEET_COLORS),
-            selectedPosition = sheetColorMode.ordinal,
-            labels = SheetColorMode.entries
-                .map { stringProvider.getString(it.labelId()) }
-                .toImmutableList(),
+            selected = sheetColorMode,
+            label = { stringProvider.getString(it.labelId()) },
+            onSelected = { Action.SheetColorModeSelected(it) },
             expanded = expandedDropdownId == settingId,
             onExpandClicked = Action.DropdownExpandClicked(settingId),
-            onNewOptionSelected = { index -> Action.SheetColorModeSelected(SheetColorMode.entries[index]) },
         )
     }
 
@@ -253,6 +251,13 @@ data class State(
         SheetColorMode.DARK -> VglsStringId.SETTINGS_SHEET_COLOR_DARK
         SheetColorMode.GENTLE -> VglsStringId.SETTINGS_SHEET_COLOR_GENTLE
     }
+
+    private fun sheetsScrollFreelyInPortrait(stringProvider: StringProvider) = CheckableListModel(
+        name = stringProvider.getString(VglsStringId.SETTINGS_LABEL_SHEETS_SCROLL_FREELY),
+        clickAction = Action.ScrollFreelyInPortraitClicked,
+        settingId = VglsStringId.SETTINGS_LABEL_SHEETS_SCROLL_FREELY.name,
+        checked = scrollFreelyInPortrait,
+    )
 
     private fun licenses(stringProvider: StringProvider) = SingleTextListModel(
         name = stringProvider.getString(VglsStringId.SETTINGS_LABEL_LICENSES),
@@ -283,7 +288,7 @@ data class State(
     @Suppress("ReturnCount")
     private fun appVersionCode(stringProvider: StringProvider) = ifShowDebugEnabled {
         val versionCode = appInfo?.versionCode
-        val value = versionCode?.let { appInfo?.versionCode.toString() }
+        val value = versionCode?.let { appInfo.versionCode.toString() }
 
         LabelValueListModel(
             label = stringProvider.getString(VglsStringId.SETTINGS_LABEL_APP_VERSION_CODE),

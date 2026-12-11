@@ -35,6 +35,8 @@ abstract class HomeModule(
     @Suppress("MagicNumber")
     fun setup() = state()
         .onEach { newState ->
+            // Debug-only jitter: it postpones when a state lands, never what the state contains, so it
+            // stays on the system RNG rather than going through RandomProvider.
             if (delayManager.shouldDelay() && hasEmittedLoader) {
                 delay(Random.nextLong(4000) + 1000)
             }

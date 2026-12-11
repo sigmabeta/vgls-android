@@ -5,6 +5,7 @@ import androidx.lifecycle.viewModelScope
 import com.vgleadsheets.appcomm.VglsAction
 import com.vgleadsheets.repository.SongRepository
 import com.vgleadsheets.repository.history.SongHistoryRepository
+import com.vgleadsheets.settings.display.SheetScrollManager
 import com.vgleadsheets.urlinfo.UrlInfoProvider
 import com.vgleadsheets.viewmodel.VglsViewModel
 import dev.zacsweers.metro.Assisted
@@ -33,6 +34,8 @@ import net.sigmabeta.sage.appcomm.EventSink
 import net.sigmabeta.sage.appcomm.LCE
 import net.sigmabeta.sage.appcomm.SageAction
 import net.sigmabeta.sage.appcomm.SageEvent
+import net.sigmabeta.sage.appcomm.asLce
+import net.sigmabeta.sage.appcomm.rethrowIfCancelled
 import net.sigmabeta.sage.coroutines.SageDispatchers
 import net.sigmabeta.sage.debug.ShowDebugProvider
 import net.sigmabeta.sage.di.AppScope
@@ -42,12 +45,14 @@ import net.sigmabeta.sage.settings.GeneralSettingsManager
 import net.sigmabeta.sage.ui.StringProvider
 import com.vgleadsheets.wakelocks.WakeLockManager
 
-class ViewerViewModel @AssistedInject constructor(
+@AssistedInject
+class ViewerViewModel(
     private val stringProvider: StringProvider,
     private val songRepository: SongRepository,
     private val songHistoryRepository: SongHistoryRepository,
     private val urlInfoProvider: UrlInfoProvider,
     private val generalSettingsManager: GeneralSettingsManager,
+    private val sheetScrollManager: SheetScrollManager,
     private val wakeLockManager: WakeLockManager,
     override val hatchet: Hatchet,
     override val analytics: Analytics,
@@ -98,6 +103,7 @@ class ViewerViewModel @AssistedInject constructor(
             is Action.ScreenClicked -> maybeShowUi()
             is Action.PrevButtonClicked, Action.NextButtonClicked -> onButtonClicked()
             is Action.LeftArrowPressed, Action.RightArrowPressed -> onButtonClicked()
+            is Action.FocusedPageChanged -> updateState { it.copy(focusedPage = action.page) }
         }
     }
 
@@ -119,10 +125,12 @@ class ViewerViewModel @AssistedInject constructor(
 
     private fun startLoading(id: Long, pageNumber: Long) {
         hatchet.v("Loading song with id $id starting from pagenumber $pageNumber")
-        fetchSong(id, pageNumber)
+        updateState { it.copy(focusedPage = pageNumber.toInt()) }
+        fetchSong(id)
         fetchUrlInfo()
         checkAltSelectionStatus(id)
         checkScreenOnSetting()
+        checkScrollFreelySetting()
         startScreenOnManagement()
     }
 
@@ -157,7 +165,7 @@ class ViewerViewModel @AssistedInject constructor(
         }
     }
 
-    private fun fetchSong(id: Long, pageNumber: Long) {
+    private fun fetchSong(id: Long) {
         val operationName = "fetchSong"
         songRepository
             .getSong(id)
@@ -165,12 +173,12 @@ class ViewerViewModel @AssistedInject constructor(
                 updateState {
                     it.copy(
                         song = LCE.Content(song),
-                        initialPage = pageNumber.toInt(),
                         isSongHistoryEntryRecorded = false,
                     )
                 }
             }
             .catch { error ->
+                rethrowIfCancelled(error)
                 updateState {
                     it.copy(
                         song = LCE.Error(operationName, error)
@@ -196,8 +204,8 @@ class ViewerViewModel @AssistedInject constructor(
         updateIsAltSelected(LCE.Loading(LOAD_OPERATION_IS_ALT_SELECTED))
         songRepository
             .isAlternateSelected(id)
-            .onEach { isAltSelected -> updateIsAltSelected(LCE.Content(isAltSelected)) }
-            .catch { updateIsAltSelected(LCE.Error(LOAD_OPERATION_IS_ALT_SELECTED, it)) }
+            .asLce(LOAD_OPERATION_IS_ALT_SELECTED)
+            .onEach { updateIsAltSelected(it) }
             .runInBackground()
     }
 
@@ -205,6 +213,16 @@ class ViewerViewModel @AssistedInject constructor(
         generalSettingsManager
             .getKeepScreenOn()
             .onEach { keepScreenOn -> updateKeepScreencOn(keepScreenOn) }
+            .flowOn(scheduler.dispatchers.disk)
+            .launchIn(viewModelScope)
+    }
+
+    private fun checkScrollFreelySetting() {
+        sheetScrollManager
+            .scrollFreelyInPortraitFlow()
+            .onEach { scrollFreelyInPortrait ->
+                updateState { it.copy(scrollFreelyInPortrait = scrollFreelyInPortrait) }
+            }
             .flowOn(scheduler.dispatchers.disk)
             .launchIn(viewModelScope)
     }
@@ -375,7 +393,7 @@ class ViewerViewModel @AssistedInject constructor(
     }
 
     @AssistedFactory
-    @ManualViewModelAssistedFactoryKey(Factory::class)
+    @ManualViewModelAssistedFactoryKey
     @ContributesIntoMap(AppScope::class)
     fun interface Factory : ManualViewModelAssistedFactory {
         fun create(

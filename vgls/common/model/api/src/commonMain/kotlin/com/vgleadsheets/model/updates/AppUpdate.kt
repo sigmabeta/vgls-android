@@ -90,5 +90,16 @@ data class AppUpdate(
                 "Fixed sheets still showing an old PDF after they were updated.",
             )
         )
+
+        val VERSION_2_3_0 = AppUpdate(
+            versionCode = 23000,
+            versionName = "2.3.0",
+            releaseDate = "December 11, 2026",
+            changes = listOf(
+                "Reimplemented the fullscreen sheet viewer; should work better on various screen sizes.",
+                "Added a \"Sheets scroll freely in portrait\" setting, under a new Sheet viewer section in settings.",
+                "A desktop version of the app is available for Windows, macOS and Linux, from the app's GitHub releases page.",
+            )
+        )
     }
 }

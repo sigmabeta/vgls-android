@@ -10,13 +10,13 @@ import dev.zacsweers.metro.ContributesIntoMap
 import dev.zacsweers.metro.Inject
 import dev.zacsweers.metro.binding
 import dev.zacsweers.metrox.viewmodel.ViewModelKey
-import kotlinx.coroutines.flow.catch
 import kotlinx.coroutines.flow.onEach
 import net.sigmabeta.sage.analytics.Analytics
 import net.sigmabeta.sage.appcomm.EventDispatcher
 import net.sigmabeta.sage.appcomm.LCE
 import net.sigmabeta.sage.appcomm.SageAction
 import net.sigmabeta.sage.appcomm.SageEvent
+import net.sigmabeta.sage.appcomm.asLce
 import net.sigmabeta.sage.coroutines.SageDispatchers
 import net.sigmabeta.sage.debug.ShowDebugProvider
 import net.sigmabeta.sage.di.AppScope
@@ -26,7 +26,8 @@ import net.sigmabeta.sage.ui.StringProvider
 
 @ContributesIntoMap(AppScope::class, binding = binding<ViewModel>())
 @ViewModelKey
-class TagListViewModel @Inject constructor(
+@Inject
+class TagListViewModel(
     override val stringProvider: StringProvider,
     override val analytics: Analytics,
     override val hatchet: Hatchet,
@@ -58,21 +59,13 @@ class TagListViewModel @Inject constructor(
 
     private fun collectTagKeys() {
         tagRepository.getDetailTagKeys()
-            .onEach(::onTagKeysLoaded)
-            .catch { error -> showError(LOAD_OPERATION_NAME, error) }
+            .asLce(LOAD_OPERATION_NAME)
+            .onEach(::updateTagKeys)
             .runInBackground()
-    }
-
-    private fun onTagKeysLoaded(tagKeys: List<TagKey>) {
-        updateTagKeys(LCE.Content(tagKeys))
     }
 
     private fun showLoading() {
         updateTagKeys(LCE.Loading(LOAD_OPERATION_NAME))
-    }
-
-    private fun showError(loadOperationName: String, error: Throwable) {
-        updateTagKeys(LCE.Error(loadOperationName, error))
     }
 
     private fun updateTagKeys(tagKeys: LCE<List<TagKey>>) {

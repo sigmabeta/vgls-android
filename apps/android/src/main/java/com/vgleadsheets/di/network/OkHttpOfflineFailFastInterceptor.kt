@@ -11,7 +11,8 @@ import okhttp3.Response
  * okhttp fail-fast interceptor for the clients that still use okhttp — Coil image loading and the
  * connectivity probe. (The VGLS data API uses ktor + com.vgleadsheets.network.offlineFailFastPlugin.)
  */
-class OkHttpOfflineFailFastInterceptor @Inject constructor(
+@Inject
+class OkHttpOfflineFailFastInterceptor(
     private val networkStatusProvider: NetworkStatusProvider,
 ) : Interceptor {
     override fun intercept(chain: Interceptor.Chain): Response {

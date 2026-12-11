@@ -74,3 +74,8 @@ ktlint.html
 
 # Kotlin 2.0
 .kotlin/
+
+# Legacy local issue notes
+.scratch/
+# MkDocs build output (docs/ landing site)
+/site/

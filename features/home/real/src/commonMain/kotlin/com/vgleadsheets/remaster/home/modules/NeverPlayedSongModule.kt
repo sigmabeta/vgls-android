@@ -5,6 +5,7 @@ import com.vgleadsheets.remaster.home.Action
 import com.vgleadsheets.remaster.home.HomeModule
 import com.vgleadsheets.remaster.home.HomeModuleState
 import com.vgleadsheets.remaster.home.Priority
+import com.vgleadsheets.remaster.home.RandomProvider
 import com.vgleadsheets.repository.RandomRepository
 import com.vgleadsheets.repository.history.SongHistoryRepository
 import com.vgleadsheets.strings.VglsStringId
@@ -25,17 +26,19 @@ import net.sigmabeta.sage.time.TimeProvider
 import net.sigmabeta.sage.ui.StringProvider
 import dev.zacsweers.metro.Inject
 
-class NeverPlayedSongModule @Inject constructor(
+@Inject
+class NeverPlayedSongModule(
     private val randomRepository: RandomRepository,
     private val songHistoryRepository: SongHistoryRepository,
     private val stringProvider: StringProvider,
     private val threeTenTime: TimeProvider,
+    private val randomProvider: RandomProvider,
     delayManager: DelayManager,
 ) : HomeModule(
     priority = Priority.LOW,
     delayManager,
 ) {
-    private val appLaunchTime = System.currentTimeMillis()
+    private val appLaunchTime = threeTenTime.now().toEpochMilliseconds()
 
     override fun loadingType() = LoadingType.PAGE
 
@@ -62,7 +65,7 @@ class NeverPlayedSongModule @Inject constructor(
                                         dataId = song.id,
                                         title = song.name,
                                         pdfConfigById = PdfConfigById(
-                                            songId = song.id,
+                                            documentId = song.id,
                                             pageNumber = 0,
                                             isAltSelected = false,
                                             pdfSize = PdfSize.MEDIUM,
@@ -94,5 +97,5 @@ class NeverPlayedSongModule @Inject constructor(
     @Suppress("MagicNumber")
     private suspend fun List<Song>.onlySongsNeverPlayed() = filter { it.wasNeverPlayed() }
         .take(10)
-        .shuffled()
+        .shuffled(randomProvider.randomFor("NeverPlayedSongModule"))
 }

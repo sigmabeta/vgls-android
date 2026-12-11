@@ -1,44 +1,20 @@
 package com.vgleadsheets.composables.previews.screens.lists
 
-import app.cash.paparazzi.DeviceConfig
-import app.cash.paparazzi.Paparazzi
-import com.vgleadsheets.composables.previews.PreviewTestUtils.INTERESTING_DEVICES
-import com.vgleadsheets.composables.previews.PreviewTestUtils.SUFFIX_TESTNAME
-import com.vgleadsheets.composables.previews.toWidthClass
-import org.junit.Rule
+import net.sigmabeta.sage.testing.screenshot.ScreenshotTest
 import org.junit.Test
-import org.junit.runner.RunWith
-import org.junit.runners.Parameterized
 
-@RunWith(Parameterized::class)
-class OfflineContentScreenshots(
-    private val deviceConfig: DeviceConfig,
-    private val category: String,
-    private val width: String,
-    private val height: String,
-) {
-    @get:Rule
-    val paparazzi = Paparazzi()
-
+class OfflineContentScreenshots : ScreenshotTest() {
     @Test
     fun offlineContentListScreen() {
-        paparazzi.unsafeUpdateConfig(deviceConfig = deviceConfig)
-        paparazzi.snapshot {
-            OfflineContentList(syntheticWidthClass = deviceConfig.toWidthClass())
+        snapshot {
+            OfflineContentList(syntheticWidthClass = widthClass)
         }
     }
 
     @Test
     fun offlineContentListScreenLoading() {
-        paparazzi.unsafeUpdateConfig(deviceConfig = deviceConfig)
-        paparazzi.snapshot {
-            OfflineContentListLoading(syntheticWidthClass = deviceConfig.toWidthClass())
+        snapshot {
+            OfflineContentListLoading(syntheticWidthClass = widthClass)
         }
-    }
-
-    companion object {
-        @JvmStatic
-        @Parameterized.Parameters(name = SUFFIX_TESTNAME)
-        fun getDeviceConfig(): Iterable<Array<Any>> = INTERESTING_DEVICES
     }
 }

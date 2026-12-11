@@ -12,13 +12,13 @@ import dev.zacsweers.metro.ContributesIntoMap
 import dev.zacsweers.metro.Inject
 import dev.zacsweers.metro.binding
 import dev.zacsweers.metrox.viewmodel.ViewModelKey
-import kotlinx.coroutines.flow.catch
 import kotlinx.coroutines.flow.onEach
 import net.sigmabeta.sage.analytics.Analytics
 import net.sigmabeta.sage.appcomm.EventDispatcher
 import net.sigmabeta.sage.appcomm.LCE
 import net.sigmabeta.sage.appcomm.SageAction
 import net.sigmabeta.sage.appcomm.SageEvent
+import net.sigmabeta.sage.appcomm.asLce
 import net.sigmabeta.sage.coroutines.SageDispatchers
 import net.sigmabeta.sage.debug.ShowDebugProvider
 import net.sigmabeta.sage.di.AppScope
@@ -28,7 +28,8 @@ import net.sigmabeta.sage.ui.StringProvider
 
 @ContributesIntoMap(AppScope::class, binding = binding<ViewModel>())
 @ViewModelKey
-class FavoritesViewModel @Inject constructor(
+@Inject
+class FavoritesViewModel(
     override val stringProvider: StringProvider,
     override val analytics: Analytics,
     override val hatchet: Hatchet,
@@ -64,37 +65,25 @@ class FavoritesViewModel @Inject constructor(
     private fun collectSongs() {
         updateSongs(LCE.Loading(LOAD_OPERATION_SONGS))
         favoriteRepository.getAllSongs()
-            .onEach(::onSongsLoaded)
-            .catch { error -> updateSongs(LCE.Error(LOAD_OPERATION_SONGS, error)) }
+            .asLce(LOAD_OPERATION_SONGS)
+            .onEach(::updateSongs)
             .runInBackground()
     }
 
     private fun collectGames() {
         updateGames(LCE.Loading(LOAD_OPERATION_GAMES))
         favoriteRepository.getAllGames()
-            .onEach(::onGamesLoaded)
-            .catch { error -> updateGames(LCE.Error(LOAD_OPERATION_GAMES, error)) }
+            .asLce(LOAD_OPERATION_GAMES)
+            .onEach(::updateGames)
             .runInBackground()
     }
 
     private fun collectComposers() {
         updateComposers(LCE.Loading(LOAD_OPERATION_COMPOSERS))
         favoriteRepository.getAllComposers()
-            .onEach(::onComposersLoaded)
-            .catch { error -> updateComposers(LCE.Error(LOAD_OPERATION_COMPOSERS, error)) }
+            .asLce(LOAD_OPERATION_COMPOSERS)
+            .onEach(::updateComposers)
             .runInBackground()
-    }
-
-    private fun onSongsLoaded(songs: List<Song>) {
-        updateSongs(LCE.Content(songs))
-    }
-
-    private fun onGamesLoaded(games: List<Game>) {
-        updateGames(LCE.Content(games))
-    }
-
-    private fun onComposersLoaded(games: List<Composer>) {
-        updateComposers(LCE.Content(games))
     }
 
     private fun onSongClicked(id: Long) {

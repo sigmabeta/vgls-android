@@ -1,44 +1,20 @@
 package com.vgleadsheets.composables.previews.screens.lists
 
-import app.cash.paparazzi.DeviceConfig
-import app.cash.paparazzi.Paparazzi
-import com.vgleadsheets.composables.previews.PreviewTestUtils.INTERESTING_DEVICES
-import com.vgleadsheets.composables.previews.PreviewTestUtils.SUFFIX_TESTNAME
-import com.vgleadsheets.composables.previews.toWidthClass
-import org.junit.Rule
+import net.sigmabeta.sage.testing.screenshot.ScreenshotTest
 import org.junit.Test
-import org.junit.runner.RunWith
-import org.junit.runners.Parameterized
 
-@RunWith(Parameterized::class)
-class GameListScreenshots(
-    private val deviceConfig: DeviceConfig,
-    private val category: String,
-    private val width: String,
-    private val height: String,
-) {
-    @get:Rule
-    val paparazzi = Paparazzi()
-
+class GameListScreenshots : ScreenshotTest() {
     @Test
     fun gameListScreen() {
-        paparazzi.unsafeUpdateConfig(deviceConfig = deviceConfig)
-        paparazzi.snapshot {
-            GameList(syntheticWidthClass = deviceConfig.toWidthClass())
+        snapshot {
+            GameList(syntheticWidthClass = widthClass)
         }
     }
 
     @Test
     fun gameListScreenLoading() {
-        paparazzi.unsafeUpdateConfig(deviceConfig = deviceConfig)
-        paparazzi.snapshot {
-            GameListLoading(syntheticWidthClass = deviceConfig.toWidthClass())
+        snapshot {
+            GameListLoading(syntheticWidthClass = widthClass)
         }
-    }
-
-    companion object {
-        @JvmStatic
-        @Parameterized.Parameters(name = SUFFIX_TESTNAME)
-        fun getDeviceConfig(): Iterable<Array<Any>> = INTERESTING_DEVICES
     }
 }

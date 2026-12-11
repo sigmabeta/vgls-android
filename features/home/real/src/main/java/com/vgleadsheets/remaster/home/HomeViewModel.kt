@@ -7,11 +7,13 @@ import com.vgleadsheets.appcomm.VglsEvent
 import com.vgleadsheets.nav.Destination
 import com.vgleadsheets.repository.RandomRepository
 import com.vgleadsheets.repository.TagRepository
+import com.vgleadsheets.strings.VglsStringId
 import com.vgleadsheets.viewmodel.list.VglsListViewModel
 import dev.zacsweers.metro.ContributesIntoMap
 import dev.zacsweers.metro.Inject
 import dev.zacsweers.metro.binding
 import dev.zacsweers.metrox.viewmodel.ViewModelKey
+import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.flow.asFlow
 import kotlinx.coroutines.flow.catch
 import kotlinx.coroutines.flow.filterNotNull
@@ -23,6 +25,7 @@ import kotlinx.coroutines.flow.take
 import net.sigmabeta.sage.analytics.Analytics
 import net.sigmabeta.sage.appcomm.EventDispatcher
 import net.sigmabeta.sage.appcomm.SageAction
+import net.sigmabeta.sage.appcomm.rethrowIfCancelled
 import net.sigmabeta.sage.appcomm.SageEvent
 import net.sigmabeta.sage.coroutines.SageDispatchers
 import net.sigmabeta.sage.debug.ShowDebugProvider
@@ -35,7 +38,8 @@ import kotlinx.datetime.LocalDate
 
 @ContributesIntoMap(AppScope::class, binding = binding<ViewModel>())
 @ViewModelKey
-class HomeViewModel @Inject constructor(
+@Inject
+class HomeViewModel(
     override val stringProvider: StringProvider,
     override val analytics: Analytics,
     override val hatchet: Hatchet,
@@ -47,10 +51,11 @@ class HomeViewModel @Inject constructor(
     private val tagRepository: TagRepository,
     private val randomRepository: RandomRepository,
     private val threeTenTime: TimeProvider,
+    private val sectionOrder: HomeSectionOrder,
 ) : VglsListViewModel<State>() {
     override val screenIdentifier = VglsAnalyticsScreen.HOME
 
-    override fun initialState() = State()
+    override fun initialState() = State(sectionOrder = sectionOrder)
 
     init {
         sendAction(SageAction.InitNoArgs)
@@ -79,6 +84,7 @@ class HomeViewModel @Inject constructor(
         }
     }
 
+    @OptIn(ExperimentalCoroutinesApi::class)
     private fun onDbSeeWhatsNewClicked() {
         tagRepository.getIdOfPublishDateTagKey()
             .take(1)
@@ -91,7 +97,10 @@ class HomeViewModel @Inject constructor(
                 }
             }
             .onEach { tagValue -> navigateTo(Destination.TAGS_VALUES_SONG_LIST.forId(tagValue.id)) }
-            .catch { showError(it.message ?: "Unknown error.") }
+            .catch {
+                rethrowIfCancelled(it)
+                showError(it.message ?: "Unknown error.")
+            }
             .runInBackground()
     }
 
@@ -131,7 +140,10 @@ class HomeViewModel @Inject constructor(
         randomRepository
             .getRandomSong()
             .onEach { song -> navigateTo(Destination.SONG_DETAIL.forId(song.id)) }
-            .catch { showError(it.message ?: "Unknown error.") }
+            .catch {
+                rethrowIfCancelled(it)
+                showError(it.message ?: "Unknown error.")
+            }
             .runInBackground()
     }
 
@@ -139,7 +151,10 @@ class HomeViewModel @Inject constructor(
         randomRepository
             .getRandomGame()
             .onEach { game -> navigateTo(Destination.GAME_DETAIL.forId(game.id)) }
-            .catch { showError(it.message ?: "Unknown error.") }
+            .catch {
+                rethrowIfCancelled(it)
+                showError(it.message ?: "Unknown error.")
+            }
             .runInBackground()
     }
 
@@ -147,7 +162,10 @@ class HomeViewModel @Inject constructor(
         randomRepository
             .getRandomComposer()
             .onEach { composer -> navigateTo(Destination.COMPOSER_DETAIL.forId(composer.id)) }
-            .catch { showError(it.message ?: "Unknown error.") }
+            .catch {
+                rethrowIfCancelled(it)
+                showError(it.message ?: "Unknown error.")
+            }
             .runInBackground()
     }
 
@@ -164,7 +182,7 @@ class HomeViewModel @Inject constructor(
         hatchet.e("Error occurred: $message")
         emitEvent(
             SageEvent.ShowSnackbar(
-                message = "An error occurred. Try again after an app update.",
+                message = stringProvider.getString(VglsStringId.SNACKBAR_ERROR_GENERIC),
                 withDismissAction = false,
                 actionDetails = null,
                 source = Destination.HOME.destName
@@ -175,7 +193,10 @@ class HomeViewModel @Inject constructor(
     private fun onUnimplementedAction(action: SageAction) {
         emitEvent(
             SageEvent.ShowSnackbar(
-                message = "Unimplemented action: $action.",
+                message = stringProvider.getStringOneArg(
+                    VglsStringId.SNACKBAR_UNIMPLEMENTED_ACTION,
+                    action.toString()
+                ),
                 withDismissAction = false,
                 actionDetails = null,
                 source = Destination.HOME.destName
@@ -191,6 +212,7 @@ class HomeViewModel @Inject constructor(
         emitEvent(VglsEvent.RefreshDb)
     }
 
+    @OptIn(ExperimentalCoroutinesApi::class)
     private fun setup() {
         val modulesByPriority = homeModuleProvider
             .modules

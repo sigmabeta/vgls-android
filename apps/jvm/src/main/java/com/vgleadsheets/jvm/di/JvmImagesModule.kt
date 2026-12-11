@@ -2,12 +2,11 @@ package com.vgleadsheets.jvm.di
 
 import coil3.ImageLoader
 import coil3.PlatformContext
+import coil3.annotation.ExperimentalCoilApi
 import coil3.disk.DiskCache
 import coil3.network.ktor3.KtorNetworkFetcherFactory
 import com.vgleadsheets.downloader.SheetDownloader
-import com.vgleadsheets.pdf.PdfBoxImageDecoder
-import com.vgleadsheets.pdf.PdfImageFetcher
-import com.vgleadsheets.pdf.PdfImageKeyer
+import com.vgleadsheets.pdf.PartCacheKeyHook
 import com.vgleadsheets.urlinfo.UrlInfoProvider
 import dev.zacsweers.metro.BindingContainer
 import dev.zacsweers.metro.ContributesTo
@@ -16,15 +15,22 @@ import dev.zacsweers.metro.Provides
 import dev.zacsweers.metro.SingleIn
 import net.sigmabeta.sage.di.AppScope
 import io.ktor.client.HttpClient
+import net.sigmabeta.sage.coroutines.SageDispatchers
 import net.sigmabeta.sage.logging.Hatchet
+import net.sigmabeta.sage.pdf.DocumentRegionDecoderSource
+import net.sigmabeta.sage.pdf.PdfBoxDocumentRegionDecoderFactory
+import net.sigmabeta.sage.pdf.PdfBoxImageDecoder
+import net.sigmabeta.sage.pdf.PdfImageFetcher
+import net.sigmabeta.sage.pdf.PdfImageKeyer
+import okio.FileSystem
 import okio.Path.Companion.toOkioPath
 import java.io.File
 
 /**
  * Desktop mirror of apps/android's ImagesComponentsModule + ImagesModule: the PDF (sheet) pipeline
- * (the shared commonMain [PdfImageKeyer]/[PdfImageFetcher] plus the JVM-only [PdfBoxImageDecoder]),
+ * (SAGE's [PdfImageKeyer]/[PdfImageFetcher] plus the JVM-only [PdfBoxImageDecoder]),
  * and a network fetcher on the shared ktor [HttpClient] for game cover art, cached on disk under the
- * work dir. Unlike android there's no telephoto viewer path. It's registered as the singleton loader
+ * work dir, plus the viewer's whole-Sheet decoder over PDFBox. The loader is registered as the singleton loader
  * in DesktopMain (via `graph.imageLoader`), so `AsyncImage`/`rememberAsyncImagePainter` in the shared
  * UI resolve it.
  */
@@ -33,14 +39,15 @@ import java.io.File
 object JvmImagesModule {
     @Provides
     fun providePdfImageKeyer(urlInfoProvider: UrlInfoProvider): PdfImageKeyer = PdfImageKeyer(
-        urlInfoProvider = urlInfoProvider,
+        hook = PartCacheKeyHook(urlInfoProvider),
     )
 
     @Provides
     fun providePdfImageFetcherFactory(
         sheetDownloader: SheetDownloader,
     ): PdfImageFetcher.Factory = PdfImageFetcher.Factory(
-        sheetDownloader = sheetDownloader,
+        fileSource = sheetDownloader,
+        fileSystem = FileSystem.SYSTEM,
     )
 
     @Provides
@@ -50,6 +57,17 @@ object JvmImagesModule {
 
     @Provides
     @SingleIn(AppScope::class)
+    fun provideSheetDecoderSource(
+        sheetDownloader: SheetDownloader,
+        sageDispatchers: SageDispatchers,
+    ): DocumentRegionDecoderSource = PdfBoxDocumentRegionDecoderFactory(
+        fileSource = sheetDownloader,
+        dispatcher = sageDispatchers.computation,
+    )
+
+    @Provides
+    @SingleIn(AppScope::class)
+    @OptIn(ExperimentalCoilApi::class)
     fun provideImageLoader(
         pdfImageKeyer: PdfImageKeyer,
         pdfImageFetcherFactory: PdfImageFetcher.Factory,

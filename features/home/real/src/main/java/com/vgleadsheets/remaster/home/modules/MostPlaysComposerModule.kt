@@ -6,6 +6,8 @@ import com.vgleadsheets.remaster.home.Action
 import com.vgleadsheets.remaster.home.HomeModule
 import com.vgleadsheets.remaster.home.HomeModuleState
 import com.vgleadsheets.remaster.home.Priority
+import com.vgleadsheets.remaster.home.ageOfMillis
+import com.vgleadsheets.remaster.home.RandomProvider
 import com.vgleadsheets.repository.history.SongHistoryRepository
 import com.vgleadsheets.strings.VglsStringId
 import kotlinx.coroutines.flow.map
@@ -14,17 +16,19 @@ import net.sigmabeta.sage.components.LoadingType
 import net.sigmabeta.sage.components.GridImageListModel
 import net.sigmabeta.sage.images.SourceInfo
 import net.sigmabeta.sage.list.DelayManager
-import net.sigmabeta.sage.time.TimeUtils
+import net.sigmabeta.sage.time.TimeProvider
 import net.sigmabeta.sage.ui.Icon
 import net.sigmabeta.sage.ui.StringProvider
 import kotlin.time.Duration
 import kotlin.time.Duration.Companion.days
-import kotlin.time.Instant
 import dev.zacsweers.metro.Inject
 
-class MostPlaysComposerModule @Inject constructor(
+@Inject
+class MostPlaysComposerModule(
     private val songHistoryRepository: SongHistoryRepository,
     private val stringProvider: StringProvider,
+    private val randomProvider: RandomProvider,
+    private val timeProvider: TimeProvider,
     delayManager: DelayManager,
 ) : HomeModule(
     priority = Priority.MID,
@@ -38,7 +42,7 @@ class MostPlaysComposerModule @Inject constructor(
         .getMostPlaysComposers()
         .map { list ->
             list.filter { it.first.playCount > 1 }
-                .shuffled()
+                .shuffled(randomProvider.randomFor("MostPlaysComposerModule"))
                 .distinctBy { it.second.id }
         }
         .map { pairs ->
@@ -78,7 +82,7 @@ class MostPlaysComposerModule @Inject constructor(
     }
 
     private fun List<Pair<ComposerPlayCount, Composer>>.areOldEnough() = none {
-        val recordAge = TimeUtils.calculateAgeOf(Instant.fromEpochMilliseconds(it.first.mostRecentPlay))
+        val recordAge = timeProvider.ageOfMillis(it.first.mostRecentPlay)
         val minimumAge = MINIMUM_AGE_DAYS.days
         recordAge < minimumAge
     }

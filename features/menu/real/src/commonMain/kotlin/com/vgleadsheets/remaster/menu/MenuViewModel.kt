@@ -3,7 +3,7 @@ package com.vgleadsheets.remaster.menu
 import androidx.lifecycle.ViewModel
 import com.vgleadsheets.appcomm.VglsEvent
 import com.vgleadsheets.model.SheetColorMode
-import com.vgleadsheets.model.ThemeMode
+import net.sigmabeta.sage.settings.ThemeMode
 import com.vgleadsheets.nav.Destination
 import com.vgleadsheets.offline.OfflineWorkScheduler
 import com.vgleadsheets.repository.DbUpdater
@@ -11,7 +11,9 @@ import com.vgleadsheets.repository.history.SongHistoryRepository
 import com.vgleadsheets.repository.history.UserContentGenerator
 import com.vgleadsheets.repository.history.UserContentMigrator
 import com.vgleadsheets.settings.display.SheetColorManager
+import com.vgleadsheets.settings.display.SheetScrollManager
 import com.vgleadsheets.settings.display.ThemeManager
+import com.vgleadsheets.strings.VglsStringId
 import com.vgleadsheets.viewmodel.list.VglsListViewModel
 import dev.zacsweers.metro.ContributesIntoMap
 import dev.zacsweers.metro.Inject
@@ -27,6 +29,7 @@ import net.sigmabeta.sage.appcomm.LCE
 import net.sigmabeta.sage.appcomm.SageAction
 import net.sigmabeta.sage.appcomm.SageEvent
 import net.sigmabeta.sage.appinfo.AppInfo
+import net.sigmabeta.sage.components.toggleExpandedDropdown
 import net.sigmabeta.sage.coroutines.SageDispatchers
 import net.sigmabeta.sage.debug.ShowDebugProvider
 import net.sigmabeta.sage.di.AppScope
@@ -39,7 +42,8 @@ import net.sigmabeta.sage.ui.StringProvider
 
 @ContributesIntoMap(AppScope::class, binding = binding<ViewModel>())
 @ViewModelKey
-class MenuViewModel @Inject constructor(
+@Inject
+class MenuViewModel(
     override val stringProvider: StringProvider,
     override val analytics: Analytics,
     override val hatchet: Hatchet,
@@ -52,6 +56,7 @@ class MenuViewModel @Inject constructor(
     private val generalSettingsManager: GeneralSettingsManager,
     private val debugSettingsManager: DebugSettingsManager,
     private val sheetColorManager: SheetColorManager,
+    private val sheetScrollManager: SheetScrollManager,
     private val themeManager: ThemeManager,
     private val userContentGenerator: UserContentGenerator,
     private val userContentMigrator: UserContentMigrator,
@@ -79,6 +84,7 @@ class MenuViewModel @Inject constructor(
             is Action.ClearUsageClicked -> onClearUsageClicked()
             is Action.ClearSheetsClicked -> onClearSheetsClicked()
             is Action.KeepScreenOnClicked -> onKeepScreenOnClicked()
+            is Action.ScrollFreelyInPortraitClicked -> onScrollFreelyInPortraitClicked()
             is Action.WebsiteLinkClicked -> onWebsiteLinkClicked()
             is Action.IgdbClicked -> onIgdbClicked()
             is Action.PrivacyLinkClicked -> onPrivacyLinkClicked()
@@ -103,7 +109,7 @@ class MenuViewModel @Inject constructor(
         updateState { it.copy(refreshCheckStatus = LCE.Content(Unit)) }
         emitEvent(
             SageEvent.ShowSnackbar(
-                "Update job enqueued!",
+                stringProvider.getString(VglsStringId.SNACKBAR_UPDATE_ENQUEUED),
                 false,
                 source = "DebugMenu"
             )
@@ -121,7 +127,7 @@ class MenuViewModel @Inject constructor(
                 updateState { it.copy(usageDbClearStatus = LCE.Content(Unit)) }
                 emitEvent(
                     SageEvent.ShowSnackbar(
-                        "Usage history clear successful!",
+                        stringProvider.getString(VglsStringId.SNACKBAR_USAGE_CLEARED),
                         false,
                         source = "DebugMenu"
                     )
@@ -143,7 +149,7 @@ class MenuViewModel @Inject constructor(
                 updateState { it.copy(sheetDbClearStatus = LCE.Content(Unit)) }
                 emitEvent(
                     SageEvent.ShowSnackbar(
-                        "Sheet database clear successful!",
+                        stringProvider.getString(VglsStringId.SNACKBAR_SHEETS_CLEARED),
                         false,
                         source = "DebugMenu"
                     )
@@ -159,12 +165,14 @@ class MenuViewModel @Inject constructor(
         generalSettingsManager.setKeepScreenOn(!oldValue)
     }
 
+    private fun onScrollFreelyInPortraitClicked() {
+        val oldValue = internalUiState.value.scrollFreelyInPortrait ?: return
+        sheetScrollManager.setScrollFreelyInPortrait(!oldValue)
+    }
+
     private fun onDropdownExpandClicked(settingId: String) {
-        // At most one dropdown open at a time: re-tapping the open one closes it; tapping any other
-        // replaces it as the single expanded dropdown.
         val current = internalUiState.value.expandedDropdownId
-        val next = if (current == settingId) null else settingId
-        updateState { it.copy(expandedDropdownId = next) }
+        updateState { it.copy(expandedDropdownId = toggleExpandedDropdown(current, settingId)) }
     }
 
     private fun onThemeModeSelected(mode: ThemeMode) {
@@ -247,6 +255,7 @@ class MenuViewModel @Inject constructor(
         fetchKeepScreenOn()
         fetchThemeMode()
         fetchSheetColorMode()
+        fetchScrollFreelyInPortrait()
         fetchAppInfo()
         fetchShouldShowDebug()
         fetchDebugShouldUseFakeApi()
@@ -293,6 +302,15 @@ class MenuViewModel @Inject constructor(
             .sheetColorModeFlow()
             .onEach { mode ->
                 updateState { it.copy(sheetColorMode = mode) }
+            }
+            .runInBackground()
+    }
+
+    private fun fetchScrollFreelyInPortrait() {
+        sheetScrollManager
+            .scrollFreelyInPortraitFlow()
+            .onEach { value ->
+                updateState { it.copy(scrollFreelyInPortrait = value) }
             }
             .runInBackground()
     }
@@ -354,7 +372,7 @@ class MenuViewModel @Inject constructor(
             .onEach { songsAdded ->
                 emitEvent(
                     SageEvent.ShowSnackbar(
-                        "Added $songsAdded songs.",
+                        stringProvider.getStringOneInt(VglsStringId.SNACKBAR_SONGS_ADDED, songsAdded),
                         false,
                         source = "DebugMenu"
                     )
@@ -371,7 +389,10 @@ class MenuViewModel @Inject constructor(
             .onEach { songsAdded ->
                 emitEvent(
                     SageEvent.ShowSnackbar(
-                        "Added $songsAdded songs to legacy data.",
+                        stringProvider.getStringOneInt(
+                            VglsStringId.SNACKBAR_SONGS_ADDED_LEGACY,
+                            songsAdded
+                        ),
                         false,
                         source = "DebugMenu"
                     )
@@ -388,7 +409,10 @@ class MenuViewModel @Inject constructor(
             .onEach { songsAdded ->
                 emitEvent(
                     SageEvent.ShowSnackbar(
-                        "Migrated $songsAdded songs from legacy data.",
+                        stringProvider.getStringOneInt(
+                            VglsStringId.SNACKBAR_SONGS_MIGRATED,
+                            songsAdded
+                        ),
                         false,
                         source = "DebugMenu"
                     )
@@ -402,7 +426,7 @@ class MenuViewModel @Inject constructor(
         hatchet.e("Error occurred: $message")
         emitEvent(
             SageEvent.ShowSnackbar(
-                message = "An error occurred. Try again after an app update.",
+                message = stringProvider.getString(VglsStringId.SNACKBAR_ERROR_GENERIC),
                 withDismissAction = false,
                 actionDetails = null,
                 source = Destination.HOME.destName
@@ -416,7 +440,7 @@ class MenuViewModel @Inject constructor(
         updateState { it.copy(offlineDownloadStatus = LCE.Content(Unit)) }
         emitEvent(
             SageEvent.ShowSnackbar(
-                "Offline download job enqueued!",
+                stringProvider.getString(VglsStringId.SNACKBAR_OFFLINE_DOWNLOAD_ENQUEUED),
                 false,
                 source = "DebugMenu"
             )
