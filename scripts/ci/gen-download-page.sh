@@ -114,8 +114,8 @@ tabs() {
       {
         printf '!!! warning\n'
         printf '    Prereleases are less tested than stable releases. Installing one over stable keeps your\n'
-        printf '    library, but going back to an older stable build means uninstalling first, which clears\n'
-        printf '    favorites, playlists and history.\n\n'
+        printf '    data, but going back to an older stable APK means uninstalling first, which clears your\n'
+        printf '    favorites and offline sheets.\n\n'
         "$render" "$tag"
       } | indent
     else
@@ -157,8 +157,8 @@ if [ "${#channels[@]}" -gt 0 ]; then
 ### Sideload the APK
 
 The same app, delivered by GitHub instead of Play: for a device without Play services, or to pin a
-version. Installing it over a Play-installed copy fails with a signature mismatch (and vice versa), so
-uninstall one before switching.
+version. If installing it over a Play-installed copy (or the reverse) fails with a signature error,
+uninstall the other copy first.
 EOF
   printf '\n'
   tabs render_android
@@ -171,7 +171,7 @@ EOF
   tabs render_desktop
   cat <<'EOF'
 The macOS build is Apple Silicon (arm64) and unsigned, so Gatekeeper warns on first open: right-click
-then **Open**, or run `xattr -dr com.apple.quarantine /Applications/VGLeadSheets.app`.
+then **Open**, or run `xattr -dr com.apple.quarantine /Applications/vgleadsheets.app`.
 
 Prefer to build from source? See **[Build from source](build.md)**.
 EOF

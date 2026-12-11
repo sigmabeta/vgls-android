@@ -34,16 +34,17 @@ name: GitHub Release
 #     download page links what a human has to pick out of a list of files.
 #
 # The macOS .dmg ships unsigned: Gatekeeper warns on first open (right-click → Open, or
-# `xattr -dr com.apple.quarantine /Applications/VGLeadSheets.app`). Developer-ID signing and
+# `xattr -dr com.apple.quarantine /Applications/vgleadsheets.app`). Developer-ID signing and
 # notarization are a TODO.
 #
 # The APK here is signed with the Play upload key (UPLOAD_KEY/UPLOAD_KEYPASS, the same secrets release.yml
-# uses), so it is the same app as the Play build but not delivered by Play: installing it over a
-# Play-installed copy fails with a signature mismatch, and vice versa. Sideloading is a deliberate
-# alternative to Play, not an upgrade path onto it.
+# uses). Under Play App Signing, Play re-signs its builds with a different key, so this APK and a
+# Play-installed copy can't update each other. Sideloading is an alternative to Play, not an upgrade
+# path onto it. A tag build's version code also carries the tag-run branch digit (7), below Play's
+# beta (8) and release (9) builds of the same version.
 on:
   push:
-    tags: ['[0-9]+.[0-9]+*'] # e.g. 2.3.0, 2.3.0-beta01 — same shape as release.yml's chipbox counterpart
+    tags: ['[0-9]+.[0-9]+*'] # e.g. 2.3.0, 2.3.0-beta01
   workflow_dispatch:
 
 concurrency:
