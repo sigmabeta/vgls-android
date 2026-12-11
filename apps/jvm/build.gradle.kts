@@ -20,11 +20,60 @@ sageDesktopApp {
     fallbackBranch.set("desktop")
 }
 
+// --- Packaging: compose.desktop.application (jpackage) --------------------------------------------
+// The desktop release installers (.deb/.rpm/.msi/.dmg), built by .github/workflows/github-release.yml
+// on a tag push. jpackage can only build the format for the OS it runs on, and VGLS has no native
+// code, so every OS packages natively on its own runner — no cross-compile step, no prebuilt natives.
+// `createDistributable` (the JRE-bundled app image) also runs in CI, so the image assembles on every
+// change, not just at release time.
 compose.desktop {
     application {
         mainClass = "com.vgleadsheets.jvm.MainKt"
+        // jpackage ships with a full JDK; a dev machine's Gradle JDK may be a stripped JBR without it.
+        // Override locally with -Pvgls.jvm.jpackageJdk=/path/to/jdk21. CI's Temurin 21 has jpackage, so
+        // it leaves this unset and Compose uses the build JDK.
+        providers.gradleProperty("vgls.jvm.jpackageJdk").orNull?.let { javaHome = it }
         // The vgm-metadata server for IGDB cover art, read by JvmNetworkModule; unset turns it off.
+        // Baked into the packaged launcher's --java-options, so tag-build installers get it from the
+        // workflow's VGM_METADATA_URL.
         vgmMetadataUrl()?.let { jvmArgs += "-Dvgm.metadata.url=$it" }
+        nativeDistributions {
+            // Each format only builds on its compatible OS (Compose disables the rest), so declaring
+            // all four is safe: ubuntu builds Deb/Rpm, windows-latest builds Msi, macos-latest Dmg.
+            targetFormats(
+                org.jetbrains.compose.desktop.application.dsl.TargetFormat.Deb,
+                org.jetbrains.compose.desktop.application.dsl.TargetFormat.Rpm,
+                org.jetbrains.compose.desktop.application.dsl.TargetFormat.Msi,
+                org.jetbrains.compose.desktop.application.dsl.TargetFormat.Dmg,
+            )
+            // Lowercase, and what the installer file names are built from.
+            packageName = "vgleadsheets"
+            // No packageVersion: sage.desktop.app sets it from the latest git tag's numeric part
+            // (jpackage's version fields reject a prerelease suffix, so 2.3.0-beta01 packages as 2.3.0).
+            // Bundle the full JDK runtime rather than a module-inferred subset, so a reflection or
+            // service-loader dependency can't fail only in the packaged app.
+            includeAllModules = true
+            windows {
+                // Stable UUID: a newer installer upgrades the existing install in place instead of
+                // stacking a second copy beside it. Generated once for VGLS; never change it.
+                upgradeUuid = "58160129-039B-4744-B49F-C2F58BE98167"
+                menuGroup = "VGLeadSheets"
+                menu = true
+                shortcut = true
+                // Without an explicit icon jpackage stamps the launcher with the Compose default.
+                iconFile.set(project.file("icons/vgleadsheets.ico"))
+            }
+            linux {
+                iconFile.set(project.file("icons/vgleadsheets.png"))
+            }
+            macOS {
+                // Reverse-DNS bundle identifier for the .app. The .dmg ships UNSIGNED (Gatekeeper
+                // warns: right-click → Open, or `xattr -dr com.apple.quarantine`); Developer-ID
+                // signing and notarization are a TODO.
+                bundleID = "com.vgleadsheets"
+                iconFile.set(project.file("icons/vgleadsheets.icns"))
+            }
+        }
     }
 }
 
