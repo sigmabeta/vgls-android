@@ -4,14 +4,14 @@ site_description: "Sheet music for video game songs, laid out for reading at a j
 site_author: sigmabeta
 repo_name: vgls-app
 repo_url: https://github.com/sigmabeta/vgls-app
-edit_uri: edit/beta/docs/
+edit_uri: edit/main/docs/
 
 copyright: 'Copyright &copy; 2026 sigmabeta'
 
 # docs/ is the MkDocs site source (the default docs_dir). The project docs that also live there
 # (ADRs, agent docs, benchmarks) are read on GitHub, not published, so they are excluded below.
-# edit_uri targets beta, the authoring branch. The published site is built from the release
-# branch; see .github/workflows/pages.yml.
+# edit_uri targets main, the branch everything is authored on; the site is built from main too,
+# dispatched by release.yml and nightly.yml after they publish. See .github/workflows/pages.yml.
 exclude_docs: |
   adr/
   agents/

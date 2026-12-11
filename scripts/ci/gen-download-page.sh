@@ -110,8 +110,8 @@ install and update the app:
 [Build it yourself](build.md){ .md-button }
 
 !!! tip "Want new features first?"
-    Join the [beta testing program]($PLAY_BETA) on Google Play. Beta builds come out of \`main\` ahead
-    of a release and may have rough edges; you can leave the program at any time and go back to the
+    Join the [beta testing program]($PLAY_BETA) on Google Play. Beta builds are each release before it
+    reaches everyone and may have rough edges; you can leave the program at any time and go back to the
     stable release.
 
 The direct downloads below are the same app delivered by GitHub instead of Play: for a device without

@@ -79,13 +79,21 @@ scripts/ci/verify.sh                    # the full CI-mirroring suite (see below
 ```
 
 - **`scripts/ci/verify.sh`** runs the same tasks CI does (ktlint, detekt, Paparazzi, a JVM
-  shared build, android-lint, debug APK), independently (one failure doesn't stop the
-  rest), and collates logs/reports/APK under `build/verification/` with a pass/fail
+  shared build, android-lint, debug APK, the download-page script test), independently (one failure
+  doesn't stop the rest), and collates logs/reports/APK under `build/verification/` with a pass/fail
   summary. Run it before any `git push`, and only push if it reports `OVERALL: PASS`.
   `scripts/ci/verify.sh --list` / `--skip-apps` / `--rerun` / `<task-name>…` scope it.
-- Desktop installers (deb/rpm/msi/dmg) and the signed release APK come from
-  `.github/workflows/github-release.yml` on a version tag push; local `createDistributable` /
-  `packageDmg` with `-Pvgls.jvm.jpackageJdk=<JDK with jpackage>` if the Gradle JDK lacks it.
+- **Releasing** follows SAGE's one process ([`sage/docs/releasing.md`](sage/docs/releasing.md)):
+  `main` is the only development branch, and **Cut a release** (`.github/workflows/cut-release.yml`)
+  makes the squash-only `release` commit and tags it `X.Y.Z`, which starts **Release**. Release
+  builds the desktop installers (deb/rpm/msi/dmg) and the upload-signed APK
+  (`.github/workflows/build-dist.yml`), publishes them as the GitHub release, uploads the bundle to
+  the Play **beta** track and stops; **Promote to production** (`promote.yml`) moves that same
+  bundle to production. **Nightly** (`nightly.yml`) builds `main` every night as the rolling
+  `nightly` prerelease, with a `.nightly` application id and the `vgleadsheets-nightly` desktop
+  package. Local `createDistributable` / `packageDmg` with
+  `-Pvgls.jvm.jpackageJdk=<JDK with jpackage>` if the Gradle JDK lacks it; a release or nightly
+  build without `UPLOAD_KEY`/`UPLOAD_KEYPASS` fails its signing check.
 - Both **detekt and ktlint** gate commit/push — run both (verify.sh does).
 - Kotlin and Android lint warnings, and Gradle deprecations, fail the build
   (`warningsAsErrors` and `org.gradle.warning.mode=fail` in `gradle.properties`). Fix the cause;

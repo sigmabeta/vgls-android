@@ -15,9 +15,10 @@
 #     compiles the same release variant; run `./gradlew :apps:android:lintRelease` for the lint checks.
 #   - The Google Play publish path is not mirrored here (needs the Play + upload-signing secrets); it's
 #     a separate CI workflow (.github/workflows/release.yml), as are the desktop installers and the
-#     GitHub Release (.github/workflows/github-release.yml). `shared-build` (:apps:jvm:createDistributable)
-#     compiles the desktop/JVM target and assembles its jpackage app image — cheap insurance against
-#     android-only leaks in commonMain, and against a broken nativeDistributions config.
+#     GitHub Release (.github/workflows/build-dist.yml, called by release.yml and nightly.yml).
+#     `shared-build` (:apps:jvm:createDistributable) compiles the desktop/JVM target and assembles its
+#     jpackage app image — cheap insurance against android-only leaks in commonMain, and against a
+#     broken nativeDistributions config.
 #
 # The on-device `device-ui` and `device-startup` tasks (scripts/benchmark/device-{ui,startup}.sh) are NOT part
 # of CI and are opt-in via --device-ui / --device-startup: each builds the minified benchmark APK, runs it on
