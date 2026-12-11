@@ -1,93 +1,85 @@
 name: Release
 
-# Signed release build + Google Play publish — the GitHub Actions port of the former CircleCI
-# build_release_apk + publish_app_bundle jobs. Runs only after the CI workflow (ci.yml) passes on
-# `beta` or `release`, like CircleCI's `requires:` gating, and can be started by hand.
+# A strict X.Y.Z tag was pushed: build the four distributions, publish them as the GitHub release,
+# upload the bundle to the Play beta track, then refresh the site's download page. The tag comes from
+# cut-release.yml, which cuts it on a `release` commit that CI passed — never from a hand-pushed tag,
+# which release-publish.yml refuses. The process is sage/docs/releasing.md.
 #
 # Repository secrets it needs:
-#   UPLOAD_KEY, UPLOAD_KEYPASS      unlock the committed apps/android/vgls-upload.jks (required: the
-#                                   job fails rather than publish a development-signed build)
+#   UPLOAD_KEY, UPLOAD_KEYPASS      unlock the committed apps/android/vgls-upload.jks (required: a
+#                                   release build fails its signing check without them)
 #   ANDROID_PUBLISHER_CREDENTIALS   Play service-account JSON, read by the Triplet play plugin
 #   GOOGLE_SERVICES_JSON            optional; turns Firebase on (checkShouldIncludeFirebase())
 
 on:
-  workflow_run:
-    workflows: [CI]
-    types: [completed]
-    branches: [beta, release]
-  workflow_dispatch:
+  push:
+    tags: ['[0-9]+.[0-9]+.[0-9]+']
 
-# Never cancel a publish halfway; queue the next one instead.
+# One release at a time, and never cancel a half-published one.
 concurrency:
-  group: release-${{ github.event.workflow_run.head_branch || github.ref_name }}
+  group: release-${{ github.ref }}
   cancel-in-progress: false
 
 env:
+  # The versioning switch: a release takes the tag on HEAD as its name and code. A called workflow
+  # does not inherit `env`, so build-dist.yml sets the same switch for the build jobs from its
+  # `mode` input.
+  SAGE_RELEASE: 'true'
   # vgm-metadata server for IGDB cover art — public, read-only from the app. Never pass the server's
   # admin token to a build: it would ship inside the APK.
   VGM_METADATA_URL: https://metadata.sebacloud.org/
-  # The branch being released. Under workflow_run, GITHUB_REF_NAME is the default branch, not the
-  # one CI ran on, so SAGE's versioning reads this first for the version code's branch digit, and
-  # apps/android/build.gradle.kts (CiEnv.branch()) for BuildConfig.BUILD_BRANCH.
-  SAGE_BRANCH: ${{ github.event.workflow_run.head_branch || github.ref_name }}
-  # Turns on the git-derived version: without it every Android build, release included, is 0.0.0-dev.
-  # A `workflow_run` publish is not a tag run, so SAGE's tag guard can't catch a missing switch here.
-  SAGE_RELEASE: 'true'
+
+permissions:
+  contents: read
 
 jobs:
+  build:
+    permissions:
+      contents: read
+    uses: ./.github/workflows/build-dist.yml
+    with:
+      mode: release
+      version: ${{ github.ref_name }}
+    secrets:
+      upload-key: ${{ secrets.UPLOAD_KEY }}
+      upload-keypass: ${{ secrets.UPLOAD_KEYPASS }}
+      google-services-json: ${{ secrets.GOOGLE_SERVICES_JSON }}
+      cache-user: ${{ secrets.GRADLE_CACHE_USER || 'ci' }}
+      cache-password: ${{ secrets.GRADLE_CACHE_PASSWORD }}
+      cache-encryption-key: ${{ secrets.GRADLE_ENCRYPTION_KEY }}
+
+  # Refuses a tag that is not a release: not strict X.Y.Z, not on origin/release, or on a commit
+  # without the `Source-Commit` trailer. Only then is the release created, from the artifacts above.
   publish:
-    # On a workflow_run trigger, only proceed when CI succeeded.
-    if: github.event_name == 'workflow_dispatch' || github.event.workflow_run.conclusion == 'success'
+    needs: build
+    permissions:
+      contents: write
+      actions: read
+    uses: sigmabeta/sage/.github/workflows/release-publish.yml@v13
+    with:
+      artifact-pattern: 'release-*'
+
+  # Beta is the pre-release: this uploads the bundle and stops. Production is promote.yml, which
+  # moves the same bundle to the production track — nothing is rebuilt for it.
+  play:
+    needs: publish
     runs-on: ubuntu-latest
     steps:
-      - name: Choose the Google Play track
-        run: |
-          case "$SAGE_BRANCH" in
-            release) track=production ;;
-            beta)    track=beta ;;
-            *) echo "::error::Releases publish from beta or release, not '$SAGE_BRANCH'"; exit 1 ;;
-          esac
-          echo "Publishing $SAGE_BRANCH to the Google Play '$track' track."
-          echo "TRACK=$track" >> "$GITHUB_ENV"
-
-      - name: Check signing secrets
-        env:
-          UPLOAD_KEY: ${{ secrets.UPLOAD_KEY }}
-          UPLOAD_KEYPASS: ${{ secrets.UPLOAD_KEYPASS }}
-        run: |
-          if [ -z "$UPLOAD_KEY" ] || [ -z "$UPLOAD_KEYPASS" ]; then
-            echo "::error::UPLOAD_KEY/UPLOAD_KEYPASS are not set; refusing to build a development-signed release."
-            exit 1
-          fi
-
-      # Checkout, Java and Gradle setup from SAGE's shared setup action, pinned at v7; its defaults
-      # check out full history and tags, which the release version code (SAGE_RELEASE) needs. No
-      # cache-url or credentials: the release builds below don't use the remote build cache.
+      # No cache-url or credentials, as before: the bundle is built from scratch from the tag's
+      # commit, so what ships does not depend on the cache's contents. Full history and tags are
+      # what the release versioning reads.
       - uses: sigmabeta/sage/.github/actions/setup@v13
-        with:
-          # The commit CI verified, not the branch tip at the time this run starts.
-          ref: ${{ github.event.workflow_run.head_sha || github.sha }}
-
-      # The play plugin uploads src/main/play/release-notes/<language>/<track>.txt as "What's new"; with
-      # no file it silently reuses the previous release's notes. Generated from AppUpdate.kt for the
-      # version being published (nearest tag, minus any pre-release suffix). Production must have an
-      # entry; a beta without one yet publishes the newest entry there is.
       - name: Write Google Play release notes
+        env:
+          VERSION: ${{ github.ref_name }}
         run: |
-          tag=$(git describe --tags --abbrev=0)
-          version=${tag%%-*}
-          notes="apps/android/src/main/play/release-notes/en-US/$TRACK.txt"
+          notes="apps/android/src/main/play/release-notes/en-US/beta.txt"
           mkdir -p "$(dirname "$notes")"
-          if ! python3 play-release-notes.py "$version" --strict > "$notes"; then
-            if [ "$TRACK" = production ]; then
-              echo "::error::No usable Play release notes for $version; add or fix its AppUpdate.kt entry."
-              exit 1
-            fi
-            echo "::warning::No usable Play release notes for $version; using the newest entry."
+          if ! python3 play-release-notes.py "$VERSION" --strict > "$notes"; then
+            echo "::warning::No usable Play release notes for $VERSION; using the newest entry."
             python3 play-release-notes.py --strict > "$notes"
           fi
           cat "$notes"
-
       - name: Write google-services.json (if the secret is set)
         env:
           GOOGLE_SERVICES_JSON: ${{ secrets.GOOGLE_SERVICES_JSON }}
@@ -98,29 +90,24 @@ jobs:
           else
             echo "No GOOGLE_SERVICES_JSON secret; building without Firebase."
           fi
-
-      # No --build-cache and no remote cache (no cache-url above); gradle.properties still turns on the
-      # local cache, which starts empty on a fresh runner. SAGE's versioning declares SAGE_BRANCH and
-      # GITHUB_REF_NAME as inputs of the version task, so a cached version-info output from another
-      # branch can no longer mis-number the upload; but release builds are rare, and building them from
-      # scratch keeps what ships independent of the cache's contents.
-      - name: Build release APK and bundle
+      - name: Publish the bundle to the Play beta track
         env:
-          UPLOAD_KEY: ${{ secrets.UPLOAD_KEY }}
-          UPLOAD_KEYPASS: ${{ secrets.UPLOAD_KEYPASS }}
-        run: ./gradlew :apps:android:assembleRelease :apps:android:bundleRelease --no-daemon --max-workers=4
-
-      - uses: actions/upload-artifact@v4
-        with:
-          name: release-${{ env.SAGE_BRANCH }}
-          path: |
-            apps/android/build/outputs/apk/release/*.apk
-            apps/android/build/outputs/bundle/release/*.aab
-            apps/android/build/outputs/mapping/release/mapping.txt
-
-      - name: Publish bundle to Google Play
-        env:
+          # beta only: promoting to production is promote.yml's separate, deliberate step.
+          TRACK: beta
           UPLOAD_KEY: ${{ secrets.UPLOAD_KEY }}
           UPLOAD_KEYPASS: ${{ secrets.UPLOAD_KEYPASS }}
           ANDROID_PUBLISHER_CREDENTIALS: ${{ secrets.ANDROID_PUBLISHER_CREDENTIALS }}
         run: ./gradlew :apps:android:publishReleaseBundle --no-daemon --max-workers=4
+
+  pages:
+    needs: publish
+    permissions:
+      actions: write
+    runs-on: ubuntu-latest
+    steps:
+      - name: Dispatch the Pages build
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+        # No `--ref`: the dispatch runs on the default branch, which is where the site is built.
+        run: gh workflow run pages.yml
