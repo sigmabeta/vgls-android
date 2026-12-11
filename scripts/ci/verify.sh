@@ -58,6 +58,8 @@ VERIFY_GRADLE_FLAGS=(--build-cache --console=plain)
 # Order = cheapest feedback first, then the heavy android builds. Mirrors the CI jobs.
 VERIFY_TASKS=(
   "strings|shell|sage/scripts/check-user-facing-strings.sh --string-id-type VglsStringId"
+  # The download page generator against stub `gh` fixtures: no network, no build, no token.
+  "download-page|shell|scripts/tests/gen-download-page-test.sh"
   "ktlint|gradle|ktlintCheck --continue"
   "detekt|gradle|detekt --continue"
   "screenshot|gradle|:vgls:android:ui:previews:real:verifyPaparazziDebug --continue"
