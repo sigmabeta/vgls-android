@@ -1,20 +1,22 @@
 name: Deploy GitHub Pages
 
-# Builds the MkDocs Material landing site (docs/) and publishes it to GitHub Pages.
-# Deploys from the release branch (what is live on the Play production track), not from beta.
+# Builds the MkDocs Material landing site (docs/) and publishes it to GitHub Pages. The site deploys
+# from `main`, like the app: release.yml and nightly.yml dispatch this workflow after they publish,
+# so the download page renders the new assets.
 # Requires repo Settings > Pages > Source = "GitHub Actions" (one-time).
 #
 # docs/download.md is generated here from the published GitHub Releases, so the download links follow
-# each release without a commit; the GitHub Release workflow dispatches this workflow after publishing.
+# each release without a commit.
 
 on:
   push:
-    branches: [release]
+    branches: [main]
     paths:
       - 'docs/**'
       - 'mkdocs.yml'
       - 'requirements.txt'
       - 'PRIVACY.md'
+      - 'scripts/ci/gen-download-page.sh'
       - '.github/workflows/pages.yml'
   workflow_dispatch:
 
@@ -44,17 +46,18 @@ jobs:
           python-version: '3.12'
           cache: pip
 
-      - name: Install MkDocs Material
-        run: pip install -r requirements.txt
-
       # Regenerate the download page from the published GitHub Releases before the build, so its links
-      # always point at the newest stable and prerelease. Nothing is committed: the page exists only in
-      # the site artifact. scripts/ci/gen-download-page.sh prints the no-releases page (Play plus
-      # build-from-source) and exits 0 when the repo has no Releases yet.
+      # always name the current stable release and the current nightly. Nothing is committed: the page
+      # exists only in the site artifact. With no Releases (or no nightly) yet, scripts/ci/gen-download-page.sh
+      # prints the page with that section saying so, and exits 0.
       - name: Generate the download page
         env:
           GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
         run: bash scripts/ci/gen-download-page.sh > docs/download.md
+
+      - name: Install MkDocs Material
+        run: pip install -r requirements.txt
 
       - name: Build site
         run: mkdocs build --strict

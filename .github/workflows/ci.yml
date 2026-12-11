@@ -1,12 +1,12 @@
 name: CI
 
-# Push / PR checks for every branch — the GitHub Actions replacement for the former CircleCI
-# build_analyze_deploy workflow. These are the same tasks scripts/ci/verify.sh runs locally. The signed-release
-# + Google Play publish path is a separate workflow (release.yml); this file only runs the no-secrets
-# verification checks.
+# Push / PR checks for `main`, the one development branch — the GitHub Actions replacement for the
+# former CircleCI build_analyze_deploy workflow. These are the same tasks scripts/ci/verify.sh runs
+# locally. Nothing here publishes: a release is cut by cut-release.yml, built and published by
+# release.yml, and the nightly by nightly.yml (the process is sage/docs/releasing.md).
 #
 # Checkout, Java and Gradle setup come from SAGE's shared setup action, and the static-analysis job is
-# SAGE's reusable workflow, both pinned at the tag v9; recursive submodules is what this app needs, and
+# SAGE's reusable workflow, both pinned at the tag v13; recursive submodules is what this app needs, and
 # only the screenshot job keeps the LFS default, for the Paparazzi goldens. These check builds take
 # SAGE's synthetic 0.0.0-dev version rather than one from git. The remote Gradle build cache is the
 # GRADLE_CACHE_URL repository variable, passed as `cache-url`; it is anonymous-read always. The setup
@@ -15,13 +15,13 @@ name: CI
 # → no remote cache.
 #
 # Scope: no native code (so the setup installs no NDK/CMake), no js() target. The desktop app's
-# jpackage installers are built by .github/workflows/github-release.yml on a tag; the shared-build job
-# below assembles the app image (createDistributable) to prove it still packages.
+# jpackage installers are built by release.yml and nightly.yml on a tag and on a schedule; the
+# shared-build job below assembles the app image (createDistributable) to prove it still packages.
 
 on:
   pull_request:
   push:
-    branches: [beta, release]
+    branches: [main]
   workflow_dispatch:
 
 concurrency:

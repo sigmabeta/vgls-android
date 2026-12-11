@@ -2,11 +2,16 @@ import java.util.Properties
 import java.io.ByteArrayOutputStream
 import java.io.OutputStream
 import javax.inject.Inject
+import net.sigmabeta.sage.plugins.versioning.VersioningMode
+import net.sigmabeta.sage.plugins.versioning.versioningMode
 
 plugins {
     alias(libs.plugins.sage.android.app)
     alias(libs.plugins.sage.compose.android.app)
     alias(libs.plugins.sage.di)
+    // Reads this build's versioning mode (`sageAppVersion`): a nightly build is a separate app, with
+    // its own launcher label.
+    alias(libs.plugins.sage.app.versioning)
 
     alias(libs.plugins.gradle.publisher)
 //    alias(libs.plugins.licenses) //  No support for AGP 9 yet
@@ -18,14 +23,16 @@ if (checkShouldIncludeFirebase()) {
     apply(plugin = "com.google.gms.google-services")
 }
 
-val googlePlayTrack = System.getenv("TRACK")
-if (googlePlayTrack != null) {
-    apply(plugin = "com.github.triplet.play")
+/** The build's versioning mode: a release, a nightly, or a dev build. */
+val buildMode: VersioningMode = versioningMode()
 
-    play {
-        track.set(googlePlayTrack)
-        artifactDir.set(file("build/outputs/bundle/release/"))
-    }
+// gradle-play-publisher is applied for every build, not only a publishing one: Promote to production
+// runs its `promoteReleaseArtifact` task against the bundle Play already has, and a task missing from
+// the build could not be run. The release workflow sets TRACK=beta; the default is beta too, so a
+// hand-run upload never lands on production.
+play {
+    track.set(System.getenv("TRACK") ?: "beta")
+    artifactDir.set(file("build/outputs/bundle/release/"))
 }
 
 // Copies one Fixture part into a directory the benchmark variant adds to its assets, under assetPath.
@@ -208,10 +215,11 @@ abstract class GenerateBuildConfig : DefaultTask() {
 val unknownBuildBranch = "Unknown"
 
 /**
- * The branch a CI build is for: `SAGE_BRANCH` (set by the GitHub release workflow, where GITHUB_REF_NAME names
- * the default branch rather than the one being built), else GITHUB_REF_NAME; "Unknown" for local builds. The same
- * variables, in the same order, as SAGE's versioning reads for the version code's branch digit, so the build info
- * names the branch that digit describes. Lazy: only the build info task reads it, at execution time.
+ * The branch a CI build is for: `SAGE_BRANCH` (which a workflow running on another workflow's behalf sets, where
+ * GITHUB_REF_NAME names the default branch rather than the one being built), else GITHUB_REF_NAME; "Unknown" for
+ * local builds. The same variables, in the same order, as SAGE's versioning reads for the version code's branch
+ * digit, so the build info names the branch that digit describes. Lazy: only the build info task reads it, at
+ * execution time.
  */
 val ciBranch: Provider<String> = listOf("SAGE_BRANCH", "GITHUB_REF_NAME")
     .map { name -> providers.environmentVariable(name).map { value -> value.takeIf(String::isNotBlank) } }
@@ -255,6 +263,16 @@ androidComponents {
     }
 }
 
+// A nightly is a separate app: SAGE appends `.nightly` to the release variant's application id, so it
+// installs beside the release instead of over it, and this puts a label of its own on the launcher.
+androidComponents {
+    onVariants(selector().withBuildType("release")) { variant ->
+        if (sageAppVersion.nightly.get()) {
+            variant.manifestPlaceholders.put("appLabel", "VGLeadSheets Nightly")
+        }
+    }
+}
+
 // What the shared app plugins leave to the module: the test fork count and the Compose compiler's
 // stability config and reports. Warnings-as-errors comes from sage.android.app.
 tasks.withType<Test>().configureEach {
@@ -272,26 +290,32 @@ android {
 
     defaultConfig {
         applicationId = "com.vgleadsheets"
+        // The launcher label: `@string/app_name`, or this app's nightly name (set below). A nightly is
+        // a separate app, so it says so on the launcher rather than reading as the release.
+        manifestPlaceholders["appLabel"] = "@string/app_name"
     }
 
     signingConfigs {
-        signingConfigs {
-            val decodedPass = System.getenv("UPLOAD_KEYPASS")
+        // Upload-key signing. The keystore is committed (vgls-upload.jks), so only the alias and the
+        // passwords are secrets, and blank counts as unset: GitHub Actions maps an undefined secret to
+        // an empty string, and signing with one could only fail. A dev build without them falls back
+        // to the committed development keystore so a local release build installs; a release or
+        // nightly build without them fails its signing check (checkReleaseSigningForRelease below).
+        val uploadKey = providers.environmentVariable("UPLOAD_KEY")
+        val uploadKeyPass = providers.environmentVariable("UPLOAD_KEYPASS")
+        val signRelease = !uploadKey.orNull.isNullOrBlank() && !uploadKeyPass.orNull.isNullOrBlank()
 
-            if (decodedPass != null) {
-                create("release") {
-                    keyAlias = System.getenv("UPLOAD_KEY")
-                    keyPassword = decodedPass
-                    storeFile = file("vgls-upload.jks")
-                    storePassword = decodedPass
-                }
+        create("release") {
+            if (signRelease) {
+                keyAlias = uploadKey.get()
+                keyPassword = uploadKeyPass.get()
+                storeFile = file("vgls-upload.jks")
+                storePassword = uploadKeyPass.get()
             } else {
-                create("release") {
-                    keyAlias = "vgls-development"
-                    keyPassword = "vgls-development"
-                    storeFile = file("vgls-development.jks")
-                    storePassword = "vgls-development"
-                }
+                keyAlias = "vgls-development"
+                keyPassword = "vgls-development"
+                storeFile = file("vgls-development.jks")
+                storePassword = "vgls-development"
             }
         }
     }
@@ -538,4 +562,56 @@ fun vgmMetadataUrl(): String? {
     )
         ?.trim()
         ?.takeIf { it.isNotEmpty() }
+}
+
+// A release or nightly build is distributed, so its release variant must be signed with the upload key:
+// when UPLOAD_KEY/UPLOAD_KEYPASS are missing, building the variant fails here with a message that names
+// them, rather than shipping a development-signed APK. The variant's `preReleaseBuild` depends on the
+// task, so only a build that builds the variant runs it, and it reads the variables when it runs.
+val checkReleaseSigning = tasks.register("checkReleaseSigningForRelease", CheckReleaseSigning::class.java) {
+    group = "verification"
+    description = "Fails a release or nightly build of the release variant when the signing secrets are missing."
+    mode.set(
+        when (buildMode) {
+            VersioningMode.Dev -> "dev"
+            VersioningMode.Release -> "release"
+            is VersioningMode.Nightly -> "nightly"
+        },
+    )
+    keystorePath.set(layout.projectDirectory.file("vgls-upload.jks").asFile.absolutePath)
+    keyAlias.set(providers.environmentVariable("UPLOAD_KEY").orElse(""))
+    keyPassword.set(providers.environmentVariable("UPLOAD_KEYPASS").orElse(""))
+}
+tasks.matching { it.name == "preReleaseBuild" }.configureEach { dependsOn(checkReleaseSigning) }
+
+abstract class CheckReleaseSigning : DefaultTask() {
+    /** The build's versioning mode; a dev build signs nothing for distribution. */
+    @get:Input
+    abstract val mode: Property<String>
+
+    /** Where the upload keystore is, for the message. */
+    @get:Input
+    abstract val keystorePath: Property<String>
+
+    @get:Input
+    abstract val keyAlias: Property<String>
+
+    @get:Input
+    abstract val keyPassword: Property<String>
+
+    @TaskAction
+    fun check() {
+        // A dev build is not distributed: it ships development-signed, as before.
+        if (mode.get() == "dev") return
+        val missing = listOfNotNull(
+            "UPLOAD_KEY".takeIf { keyAlias.get().isBlank() },
+            "UPLOAD_KEYPASS".takeIf { keyPassword.get().isBlank() },
+        )
+        check(missing.isEmpty()) {
+            "This is a ${mode.get()} build, so the release APK is signed with the upload key, and " +
+                "${missing.joinToString(" and ")} ${if (missing.size == 1) "is" else "are"} not set. " +
+                "Set ${if (missing.size == 1) "it" else "them"} for the build. The keystore is " +
+                "${keystorePath.get()}."
+        }
+    }
 }

@@ -1,0 +1,40 @@
+name: Promote to production
+
+# The production step: moves the bundle that is on the Play beta track to production. Nothing is
+# rebuilt, so production gets the byte-identical bundle testers have been running. Run it by hand
+# once the beta build looks right; the process is sage/docs/releasing.md.
+#
+# A user fraction is a staged rollout, and Play accepts one only while the release is `inProgress`
+# or `halted` — leave the fraction empty for a full release, or set both.
+
+on:
+  workflow_dispatch:
+    inputs:
+      release-status:
+        description: The release status production gets (completed, draft, halted or inProgress).
+        type: choice
+        options: [completed, draft, halted, inProgress]
+        default: completed
+      user-fraction:
+        description: A fraction of users to roll out to, 0 to 1. Needs an inProgress or halted release.
+        type: string
+        default: ''
+
+# One promotion at a time: a later run would act on a track the earlier one is still changing.
+concurrency:
+  group: play-promote
+  cancel-in-progress: false
+
+permissions:
+  contents: read
+
+jobs:
+  promote:
+    permissions:
+      contents: read
+    uses: sigmabeta/sage/.github/workflows/play-promote.yml@v13
+    with:
+      release-status: ${{ inputs.release-status }}
+      user-fraction: ${{ inputs.user-fraction }}
+    secrets:
+      play-credentials: ${{ secrets.ANDROID_PUBLISHER_CREDENTIALS }}

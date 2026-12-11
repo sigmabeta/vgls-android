@@ -1,25 +1,24 @@
 #!/usr/bin/env bash
-# Generate docs/download.md from the repo's published GitHub Releases. Called by pages.yml before
-# `mkdocs build`, so the download page's links track each release automatically with no hand-editing
-# and no commit to any branch (the GitHub Release workflow dispatches a Pages deploy after publishing).
 #
-#   scripts/ci/gen-download-page.sh            # prints the page to stdout
+# gen-download-page.sh — print docs/download.md from this repository's published GitHub releases.
+#
+#   scripts/ci/gen-download-page.sh            # the page, on stdout
+#
+# pages.yml runs it before `mkdocs build`, so the site's download links always name the assets of the
+# current release and the current nightly. Nothing is committed: the page is a build artifact, and
+# the files it links are release assets, which GitHub serves.
 #
 # Google Play stays the primary Android path: the Play button and the beta-program tip are static and
-# are always printed. What the Releases feed is the direct downloads — a sideload APK, and the desktop
-# installers — each shown per channel, as content tabs:
-#   - Stable: the newest non-prerelease Release.
-#   - Prerelease: the newest alpha/beta/rc, shown only when it is newer than Stable. A prerelease that
-#                 a stable release already superseded is stale, not a channel.
-# Both are resolved from the Releases API on every run, so publishing a prerelease no longer replaces the
-# stable links (and vice versa). Links are built from each Release's real asset names, so the APKs'
-# app-versioning "<tag>.<commits>" suffix is picked up without reconstructing it, and a platform with no
-# asset in that Release (say macOS) is simply omitted.
+# are always printed. What the Releases feed is the direct downloads, in two channels:
+#   - Stable: the latest release, `GET /repos/<repo>/releases/latest`, from cut-release.yml's X.Y.Z
+#             tag;
+#   - Nightly: the rolling `nightly` prerelease, `GET /repos/<repo>/releases/tags/nightly`, replaced
+#              every night by nightly.yml.
+# A missing one is not an error — a repository that has not released yet renders "No release yet" —
+# and links are built from each release's real asset names, so nothing reconstructs a file name and
+# the APKs' app-versioning name (`vgleadsheets-<tag>-universal.apk`) is picked up as published.
 #
-# With no published Releases at all — a fresh repo — it prints the page as it stands without any direct
-# downloads (Play plus build-from-source) and exits 0, rather than failing the Pages build.
-#
-# Needs an authenticated `gh` (GH_TOKEN in CI). GH_REPO overrides the repo (default
+# Needs an authenticated `gh` (GH_TOKEN in CI). GH_REPO overrides the repository (default
 # sigmabeta/vgls-app).
 set -euo pipefail
 
@@ -28,159 +27,116 @@ RELEASES="https://github.com/$REPO/releases"
 PLAY="https://play.google.com/store/apps/details?id=com.vgleadsheets"
 PLAY_BETA="https://play.google.com/apps/testing/com.vgleadsheets"
 
-# Newest-first list of published (non-draft) Releases as "<tag> <isPrerelease>" lines.
-list=$(gh release list --repo "$REPO" --exclude-drafts --limit 100 \
-  --json tagName,isPrerelease --jq '.[] | "\(.tagName) \(.isPrerelease)"')
-
-stable=$(awk '$2 == "false" { print $1; exit }' <<<"$list")
-# The newest Release overall, if it's a prerelease, is the beta channel; otherwise there's no beta
-# newer than stable.
-beta=$(awk 'NR == 1 && $2 == "true" { print $1 }' <<<"$list")
-
-# label:tag, in channel order: what the tabs render, and the only thing the direct-download sections
-# need. Empty means no published Release, i.e. the no-downloads page.
-channels=()
-[ -n "$stable" ] && channels+=("Stable:$stable")
-[ -n "$beta" ] && channels+=("Prerelease:$beta")
-
-# button <label> <url> [extra-classes]
-button() { printf '[%s](%s){ .md-button%s }\n' "$1" "$2" "${3:-}"; }
-# Tab bodies are indented four spaces (pymdownx.tabbed); blank lines stay empty.
-indent() { sed 's/^\(.\)/    \1/'; }
-
-# The asset names of one Release, sorted, one per line.
-assets_of() {
-  gh release view "$1" --repo "$REPO" --json assets --jq '.assets[].name' | sort
+# tag_of <api-path>: the release's tag, or nothing when there is no such release (a 404). `gh api`
+# prints a 404's JSON body to stdout and exits 1, so output is kept only when the call succeeds; the
+# body would otherwise read as a release whose tag is {"message":"Not Found",…}.
+tag_of() {
+  local tag
+  tag="$(gh api "$1" --jq '.tag_name' 2>/dev/null)" || return 0
+  printf '%s\n' "$tag"
 }
-# First asset name matching a regex (empty if none). Every pattern is anchored on the file type, so the
-# vgleadsheets-<version>-mapping.txt.gz R8 mapping published beside the APKs is never picked.
-pick() { grep -E "$1" <<<"$2" | head -1 || true; }
 
-# render_android <tag>: the sideload APK for one channel.
-render_android() {
-  local tag="$1" base="$RELEASES/download/$1" assets apk
-  assets=$(assets_of "$tag")
-  apk=$(pick 'universal\.apk$' "$assets")
-  [ -n "$apk" ] || apk=$(pick '\.apk$' "$assets")
+# assets_of <tag>: the release's asset URLs, one per line. Empty when the release has none, and empty
+# when the release itself is missing, for the same reason.
+assets_of() {
+  local urls
+  urls="$(gh api "repos/$REPO/releases/tags/$1" --jq '.assets[].browser_download_url' 2>/dev/null)" || return 0
+  if [ -n "$urls" ]; then sort <<<"$urls"; fi
+}
 
-  printf 'Version **[%s](%s/tag/%s)**.\n' "$tag" "$RELEASES" "$tag"
+# one_channel <title> <tag> <blurb> <asset listing>: the section for one channel.
+one_channel() {
+  local title="$1" tag="$2" blurb="$3" listing="$4"
+  local base="$RELEASES/download/$tag"
+
+  printf '## %s\n\n' "$title"
+  printf '%s\n\n' "$blurb"
+  printf 'Version **[%s](%s/tag/%s)**; its release page has the changelog and every asset.\n\n' \
+    "$tag" "$RELEASES" "$tag"
+
+  # The first URL whose file name matches, or nothing. Every pattern is anchored on the extension,
+  # so a release's other assets (the R8 mapping, say) are never picked for a platform.
+  pick() { grep -E "$1" <<<"$listing" | head -1 || true; }
+  # button <label> <url> [extra-classes]
+  button() { printf '[%s](%s){ .md-button%s }\n' "$1" "$2" "${3:-}"; }
+
+  local apk deb rpm msi dmg
+  apk=$(pick 'universal\.apk$')
+  [ -n "$apk" ] || apk=$(pick '\.apk$')
+  deb=$(pick '\.deb$')
+  rpm=$(pick '\.rpm$')
+  msi=$(pick '\.msi$')
+  dmg=$(pick '\.dmg$')
+
+  printf '### Android\n\nAndroid 8.0 (API 26) or newer.\n\n'
   if [ -z "$apk" ]; then
-    printf 'This release has no APK; use Google Play above.\n'
+    printf 'No APK in this release.\n'
+  else
+    button ':material-android: Download the APK (sideload) :material-download:' "$apk" ' .md-button--primary'
+  fi
+
+  printf '\n### Desktop\n\nSelf-contained installers with a bundled Java runtime, so there is nothing else to install.\n'
+  if [ -z "$deb$rpm$msi$dmg" ]; then
+    printf '\nNo desktop installer in this release.\n\n'
     return 0
   fi
-  printf '\n'
-  button ":material-android: Download APK (sideload) :material-download:" "$base/$apk" " .md-button--primary"
-  return 0
-}
-
-# render_desktop <tag>: the installers for one channel, omitting any platform without an asset.
-render_desktop() {
-  local tag="$1" base="$RELEASES/download/$1" assets deb rpm msi dmg
-  assets=$(assets_of "$tag")
-  deb=$(pick '\.deb$' "$assets")
-  rpm=$(pick '\.rpm$' "$assets")
-  msi=$(pick '\.msi$' "$assets")
-  dmg=$(pick '\.dmg$' "$assets")
-
-  printf 'Version **[%s](%s/tag/%s)**.\n' "$tag" "$RELEASES" "$tag"
-
   if [ -n "$msi" ]; then
     printf '\n#### Windows\n\n'
-    button ":material-microsoft-windows: Download .msi :material-download:" "$base/$msi" " .md-button--primary"
+    button ':material-microsoft-windows: Download the .msi :material-download:' "$msi" ' .md-button--primary'
   fi
   if [ -n "$deb" ] || [ -n "$rpm" ]; then
     printf '\n#### Linux\n\n'
-    [ -n "$deb" ] && button ":material-debian: .deb (Debian / Ubuntu) :material-download:" "$base/$deb" " .md-button--primary"
-    [ -n "$rpm" ] && button ":material-redhat: .rpm (Fedora / RHEL) :material-download:" "$base/$rpm"
+    [ -n "$deb" ] && button ':material-debian: Download the .deb :material-download:' "$deb" ' .md-button--primary'
+    [ -n "$rpm" ] && button ':material-redhat: Download the .rpm :material-download:' "$rpm"
   fi
   if [ -n "$dmg" ]; then
     printf '\n#### macOS (Apple Silicon)\n\n'
-    button ":material-apple: Download .dmg :material-download:" "$base/$dmg" " .md-button--primary"
+    printf 'The .dmg is unsigned, so Gatekeeper warns on the first open: right-click then **Open**, or\nrun `xattr -dr com.apple.quarantine /Applications/vgleadsheets.app`.\n\n'
+    button ':material-apple: Download the .dmg :material-download:' "$dmg" ' .md-button--primary'
   fi
-  if [ -z "$msi$deb$rpm$dmg" ]; then
-    printf '\nThis release has no desktop installers.\n'
-  fi
-  return 0
+  printf '\n'
 }
-
-# tabs <renderer>: the channel tabs for one direct-download section.
-tabs() {
-  local render="$1" entry label tag
-  for entry in "${channels[@]}"; do
-    label=${entry%%:*}
-    tag=${entry#*:}
-    printf '=== "%s"\n\n' "$label"
-    if [ "$label" = "Prerelease" ]; then
-      {
-        printf '!!! warning\n'
-        printf '    Prereleases are less tested than stable releases. Installing one over stable keeps your\n'
-        printf '    data, but going back to an older stable APK means uninstalling first, which clears your\n'
-        printf '    favorites and offline sheets.\n\n'
-        "$render" "$tag"
-      } | indent
-    else
-      "$render" "$tag" | indent
-    fi
-    echo
-  done
-}
-
-printf '%s\n' '<!-- Generated by scripts/ci/gen-download-page.sh on each release. Do not edit by hand. -->'
-printf '# Download\n\n'
-
-if [ "${#channels[@]}" -gt 0 ]; then
-  cat <<EOF
-Google Play is the easiest way to install and update the Android app. The direct downloads below come
-from the newest GitHub Release; **Stable** is the recommended build, and **Prerelease** gets new
-features first and may have rough edges. Older builds are on the [releases page]($RELEASES).
-
-EOF
-fi
 
 cat <<EOF
+<!-- Generated by scripts/ci/gen-download-page.sh from the GitHub releases. Do not edit by hand. -->
+# Download
+
 ## Android
 
-Android 8.0 (API 26) or newer, on phones, tablets and foldables.
+Android 8.0 (API 26) or newer, on phones, tablets and foldables. Google Play is the easiest way to
+install and update the app:
 
 [:material-google-play: Get it on Google Play :material-open-in-new:]($PLAY){ .md-button .md-button--primary }
 [Build it yourself](build.md){ .md-button }
 
 !!! tip "Want new features first?"
-    Join the [beta testing program]($PLAY_BETA) on
-    Google Play. Beta builds come out of the \`beta\` branch and may have rough edges; you can leave
-    the program at any time and go back to the stable release.
+    Join the [beta testing program]($PLAY_BETA) on Google Play. Beta builds are each release before it
+    reaches everyone and may have rough edges; you can leave the program at any time and go back to the
+    stable release.
+
+The direct downloads below are the same app delivered by GitHub instead of Play: for a device without
+Play services, or to pin a version. If installing one over a Play-installed copy (or the reverse)
+fails with a signature error, uninstall the other copy first.
+
 EOF
 
-if [ "${#channels[@]}" -gt 0 ]; then
-  cat <<'EOF'
-
-### Sideload the APK
-
-The same app, delivered by GitHub instead of Play: for a device without Play services, or to pin a
-version. If installing it over a Play-installed copy (or the reverse) fails with a signature error,
-uninstall the other copy first.
-EOF
-  printf '\n'
-  tabs render_android
-  cat <<'EOF'
-## Desktop
-
-Self-contained installers with a bundled Java runtime, so there's nothing else to install.
-EOF
-  printf '\n'
-  tabs render_desktop
-  cat <<'EOF'
-The macOS build is Apple Silicon (arm64) and unsigned, so Gatekeeper warns on first open: right-click
-then **Open**, or run `xattr -dr com.apple.quarantine /Applications/vgleadsheets.app`.
-
-Prefer to build from source? See **[Build from source](build.md)**.
-EOF
+stable=$(tag_of "repos/$REPO/releases/latest")
+if [ -n "$stable" ]; then
+  one_channel 'Stable' "$stable" \
+    'The current release, cut from `main`.' "$(assets_of "$stable")"
 else
-  cat <<'EOF'
-
-## Desktop
-
-There are no prebuilt desktop installers yet. The desktop app runs on Windows, macOS and Linux
-from source; see **[Build from source](build.md#desktop)**.
-EOF
+  printf '## Stable\n\nNo release yet: nothing has been cut from `main`.\n\n'
 fi
+
+nightly=$(tag_of "repos/$REPO/releases/tags/nightly")
+if [ -n "$nightly" ]; then
+  # The tag is the literal `nightly`, which moves every night; the date is in each file's name
+  # (`vgleadsheets-nightly-<date>-…`), the nightly's version. It installs beside the release app.
+  one_channel 'Nightly' "$nightly" \
+    'What `main` has tonight, replaced every night. It installs beside the stable app and beside a build from source.' \
+    "$(assets_of "$nightly")"
+else
+  printf '## Nightly\n\nNo nightly yet: it is built every night from `main`.\n\n'
+fi
+
+printf 'Older builds are on the [releases page](%s). Prefer to build from source? See\n**[Build from source](build.md)**.\n' "$RELEASES"

@@ -1,0 +1,30 @@
+{
+  "tag_name": "3.1.0",
+  "name": "3.1.0",
+  "assets": [
+    {
+      "name": "vgleadsheets-3.1.0-universal.apk",
+      "browser_download_url": "https://github.com/owner/name/releases/download/3.1.0/vgleadsheets-3.1.0-universal.apk"
+    },
+    {
+      "name": "vgleadsheets-3.1.0-mapping.txt.gz",
+      "browser_download_url": "https://github.com/owner/name/releases/download/3.1.0/vgleadsheets-3.1.0-mapping.txt.gz"
+    },
+    {
+      "name": "vgleadsheets-3.1.0-amd64.deb",
+      "browser_download_url": "https://github.com/owner/name/releases/download/3.1.0/vgleadsheets-3.1.0-amd64.deb"
+    },
+    {
+      "name": "vgleadsheets-3.1.0-x86_64.rpm",
+      "browser_download_url": "https://github.com/owner/name/releases/download/3.1.0/vgleadsheets-3.1.0-x86_64.rpm"
+    },
+    {
+      "name": "vgleadsheets-3.1.0-x64.msi",
+      "browser_download_url": "https://github.com/owner/name/releases/download/3.1.0/vgleadsheets-3.1.0-x64.msi"
+    },
+    {
+      "name": "vgleadsheets-3.1.0-arm64.dmg",
+      "browser_download_url": "https://github.com/owner/name/releases/download/3.1.0/vgleadsheets-3.1.0-arm64.dmg"
+    }
+  ]
+}
