@@ -17,10 +17,10 @@ kotlin {
                 implementation(projects.vgls.common.strings.api)
                 implementation(libs.sage.common.ui.composables)
                 implementation(libs.sage.common.ui.searchScreen)
-                implementation(projects.vgls.android.ui.list.api)
+                implementation(projects.vgls.common.ui.list.api)
                 implementation(projects.vgls.common.nav.api)
-                implementation(projects.vgls.android.viewmodel.real)
-                implementation(projects.vgls.android.pdf.real)
+                implementation(projects.vgls.common.viewmodel.base.real)
+                implementation(projects.vgls.common.pdf.real)
                 implementation(projects.vgls.common.urlinfo.real)
                 implementation(libs.sage.common.appcomm)
                 implementation(libs.sage.common.search)
@@ -33,7 +33,7 @@ kotlin {
         named("androidMain") {
             dependencies {
                 // Previews only.
-                implementation(projects.vgls.android.ui.theme.api)
+                implementation(projects.vgls.common.ui.theme.api)
                 implementation(libs.androidx.compose.ui.tooling.preview)
             }
         }
