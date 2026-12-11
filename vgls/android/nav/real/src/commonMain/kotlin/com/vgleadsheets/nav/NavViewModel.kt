@@ -299,6 +299,6 @@ class NavViewModel(
     companion object {
         private const val URL_VGLS_WEBSITE = "https://www.vgleadsheets.com/"
         private const val URL_IGDB_WEBSITE = "https://www.igdb.com/"
-        private const val URL_PRIVACY = "https://github.com/sigmabeta/vgls-android/blob/beta/PRIVACY.md/"
+        private const val URL_PRIVACY = "https://github.com/sigmabeta/vgls-app/blob/beta/PRIVACY.md"
     }
 }

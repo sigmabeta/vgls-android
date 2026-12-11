@@ -1,9 +1,9 @@
 site_name: VGLeadSheets
-site_url: https://sigmabeta.github.io/vgls-android/
+site_url: https://sigmabeta.github.io/vgls-app/
 site_description: "Sheet music for video game songs, laid out for reading at a jam session. Kotlin Multiplatform, Compose UI, Android and desktop."
 site_author: sigmabeta
-repo_name: vgls-android
-repo_url: https://github.com/sigmabeta/vgls-android
+repo_name: vgls-app
+repo_url: https://github.com/sigmabeta/vgls-app
 edit_uri: edit/beta/docs/
 
 copyright: 'Copyright &copy; 2026 sigmabeta'
@@ -61,7 +61,7 @@ plugins:
 extra:
   social:
     - icon: fontawesome/brands/github
-      link: https://github.com/sigmabeta/vgls-android
+      link: https://github.com/sigmabeta/vgls-app
 
 markdown_extensions:
   - footnotes

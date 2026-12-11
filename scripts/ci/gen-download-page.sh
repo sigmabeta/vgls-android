@@ -20,10 +20,10 @@
 # downloads (Play plus build-from-source) and exits 0, rather than failing the Pages build.
 #
 # Needs an authenticated `gh` (GH_TOKEN in CI). GH_REPO overrides the repo (default
-# sigmabeta/vgls-android).
+# sigmabeta/vgls-app).
 set -euo pipefail
 
-REPO="${GH_REPO:-sigmabeta/vgls-android}"
+REPO="${GH_REPO:-sigmabeta/vgls-app}"
 RELEASES="https://github.com/$REPO/releases"
 PLAY="https://play.google.com/store/apps/details?id=com.vgleadsheets"
 PLAY_BETA="https://play.google.com/apps/testing/com.vgleadsheets"
