@@ -16,8 +16,8 @@ You need JDK 17 or newer and the Android SDK, with `sdk.dir` set in `local.prope
 Clone with the `sage` submodule:
 
 ```sh
-git clone --recurse-submodules https://github.com/sigmabeta/vgls-android.git
-cd vgls-android
+git clone --recurse-submodules https://github.com/sigmabeta/vgls-app.git
+cd vgls-app
 ```
 
 Already cloned without submodules? Initialize it first:

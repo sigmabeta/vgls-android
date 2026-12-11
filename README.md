@@ -21,8 +21,8 @@ for video game songs, laid out for reading at a jam session.
 You need JDK 17 or newer and the Android SDK, with `sdk.dir` set in `local.properties`.
 
 ```sh
-git clone --recurse-submodules https://github.com/sigmabeta/vgls-android.git
-cd vgls-android
+git clone --recurse-submodules https://github.com/sigmabeta/vgls-app.git
+cd vgls-app
 
 ./gradlew :apps:android:installDebug   # install on a connected Android device
 ./gradlew :apps:jvm:run                # run the desktop app
@@ -35,7 +35,7 @@ Builds without a `google-services.json` leave out Firebase and work without one.
 
 | Document | Covers |
 |----------|--------|
-| [Website](https://sigmabeta.github.io/vgls-android/) | The app's landing page, built from `docs/` with MkDocs (`mkdocs serve` to preview) |
+| [Website](https://sigmabeta.github.io/vgls-app/) | The app's landing page, built from `docs/` with MkDocs (`mkdocs serve` to preview) |
 | [Benchmarks](docs/benchmark-app.md) | Device scroll and startup benchmarks and the offline benchmark build |
 | [Benchmark module](benchmark/README.md) | The on-device benchmark module and its Scenarios |
 | [Decisions](docs/adr/) | Architecture decision records |
