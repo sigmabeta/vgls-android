@@ -94,7 +94,7 @@ assert_contains "both: the .dmg is linked and said to be unsigned" "$OUT" "Gatek
 assert_not_contains "both: the R8 mapping is never a platform link" "$OUT" "mapping.txt.gz"
 assert_contains "both: the nightly section names its tag" "$OUT" "Version **[nightly]($RELEASES/tag/nightly)**"
 assert_contains "both: the nightly APK is linked" "$OUT" \
-  "vgleadsheets-261210-universal.apk"
+  "vgleadsheets-nightly-261210-universal.apk"
 assert_contains "both: the nightly's desktop installers carry its name" "$OUT" \
   "vgleadsheets-nightly-261210-x64.msi"
 assert_not_contains "both: nothing says a channel is missing" "$OUT" "yet"
@@ -130,6 +130,6 @@ assert_rc "404: the page is still generated" 0 "$RC"
 assert_contains "404: the release is still named" "$OUT" "Version **[3.1.0]($RELEASES/tag/3.1.0)**"
 assert_not_contains "404: the JSON body never reaches the page" "$OUT" "Not Found"
 assert_contains "404: the section says the release has no APK" "$OUT" "No APK in this release"
-assert_contains "404: the nightly is unaffected" "$OUT" "vgleadsheets-261210-universal.apk"
+assert_contains "404: the nightly is unaffected" "$OUT" "vgleadsheets-nightly-261210-universal.apk"
 
 app_test_summary

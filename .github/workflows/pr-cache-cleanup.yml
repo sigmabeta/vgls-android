@@ -13,4 +13,4 @@ jobs:
   caches:
     permissions:
       actions: write
-    uses: sigmabeta/sage/.github/workflows/pr-cache-cleanup.yml@v13
+    uses: sigmabeta/sage/.github/workflows/pr-cache-cleanup.yml@v14
