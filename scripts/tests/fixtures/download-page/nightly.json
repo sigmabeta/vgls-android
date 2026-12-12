@@ -4,8 +4,8 @@
   "prerelease": true,
   "assets": [
     {
-      "name": "vgleadsheets-261210-universal.apk",
-      "browser_download_url": "https://github.com/owner/name/releases/download/nightly/vgleadsheets-261210-universal.apk"
+      "name": "vgleadsheets-nightly-261210-universal.apk",
+      "browser_download_url": "https://github.com/owner/name/releases/download/nightly/vgleadsheets-nightly-261210-universal.apk"
     },
     {
       "name": "vgleadsheets-nightly-261210-amd64.deb",

@@ -32,7 +32,7 @@ jobs:
   promote:
     permissions:
       contents: read
-    uses: sigmabeta/sage/.github/workflows/play-promote.yml@v13
+    uses: sigmabeta/sage/.github/workflows/play-promote.yml@v14
     with:
       release-status: ${{ inputs.release-status }}
       user-fraction: ${{ inputs.user-fraction }}
